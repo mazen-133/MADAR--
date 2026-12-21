@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Urban Broccoli | All-in-One Web Utilities Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <canvas id="bg-canvas"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-badge">UB</div>
+      <div>
+        <h1 data-i18n="siteTitle">Urban Broccoli Hub</h1>
+        <p data-i18n="siteSubtitle">All-in-One Open-Source Utilities for Writers, AI &amp; Developers</p>
+      </div>
+    </div>
+    <button id="lang-toggle" class="lang-btn" onclick="toggleLanguage()" aria-label="Switch Language">العربية</button>
+  </header>
+
+  <nav class="tabs-nav" role="tablist">
+    <button class="tab-btn active" data-tab="writing" onclick="switchTab('writing')" data-i18n="tabWriting">Writing &amp; Text</button>
+    <button class="tab-btn" data-tab="ai" onclick="switchTab('ai')" data-i18n="tabAi">AI &amp; LLM</button>
+    <button class="tab-btn" data-tab="security" onclick="switchTab('security')" data-i18n="tabSecurity">Security &amp; Privacy</button>
+    <button class="tab-btn" data-tab="dev" onclick="switchTab('dev')" data-i18n="tabDev">Developer Tools</button>
+  </nav>
+
+  <main class="container">
+    <!-- SECTION 1: WRITING & TEXT PROCESSING -->
+    <section id="section-writing" class="tab-panel active">
+      <div class="grid-2">
+        <!-- Story & Text Analyzer -->
+        <article class="card">
+          <div class="card-header">
+            <span class="tag tag-writing" data-i18n="tagWriting">Writing</span>
+            <h2 data-i18n="storyTitle">Story &amp; Text Analyzer</h2>
+          </div>
+          <textarea id="story-input" rows="5" data-i18n-placeholder="storyPlaceholder" placeholder="Paste your story chapter, article, or notes here..."></textarea>
+          <div class="stats-grid cols-4">
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="wordsLabel">Words</span>
+              <strong id="story-words">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="charsLabel">Chars</span>
+              <strong id="story-chars">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="parasLabel">Paragraphs</span>
+              <strong id="story-paras">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="readTimeLabel">Read Time</span>
+              <strong id="story-time">0 min</strong>
+            </div>
+          </div>
+          <div class="actions">
+            <button id="copy-story" class="btn primary" data-i18n="copyCleanBtn">Copy Clean Text</button>
+            <button id="clear-story" class="btn secondary" data-i18n="clearBtn">Clear</button>
+          </div>
+        </article>
+
+        <!-- Text Case & Cleaner -->
+        <article class="card">
+          <div class="card-header">
+            <span class="tag tag-writing" data-i18n="tagTextOps">Formatting</span>
+            <h2 data-i18n="cleanerTitle">Text Case &amp; Cleaner</h2>
+          </div>
+          <textarea id="cleaner-input" rows="5" data-i18n-placeholder="cleanerPlaceholder" placeholder="Enter messy text or English sentences to format..."></textarea>
+          <div class="actions">
+            <button id="clean-spaces" class="btn secondary" data-i18n="cleanSpacesBtn">Clean Spaces</button>
+            <button id="reverse-text" class="btn secondary" data-i18n="reverseBtn">Reverse</button>
+            <button id="upper-text" class="btn secondary">UPPERCASE</button>
+            <button id="lower-text" class="btn secondary">lowercase</button>
+            <button id="title-text" class="btn secondary">Title Case</button>
+            <button id="copy-cleaner" class="btn primary" data-i18n="copyShortBtn">Copy</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 2: AI & LLM UTILITIES -->
+    <section id="section-ai" class="tab-panel">
+      <div class="grid-2">
+        <!-- LLM Token & Cost Estimator -->
+        <article class="card">
+          <div class="card-header">
+            <span class="tag tag-ai" data-i18n="tagAi">AI &amp; LLM</span>
+            <h2 data-i18n="tokenTitle">LLM Token &amp; Cost Estimator</h2>
+          </div>
+          <textarea id="token-input" rows="5" data-i18n-placeholder="tokenPlaceholder" placeholder="Paste your Arabic or English prompt to estimate tokens & Claude costs..."></textarea>
+          <div class="stats-grid cols-2">
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="charsLabel">Characters</span>
+              <strong id="char-count">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="tokensLabel">Est. Tokens</span>
+              <strong id="token-count">0</strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="sonnetLabel">Claude Sonnet ($3/1M)</span>
+              <strong>$<span id="sonnet-cost">0.00000</span></strong>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label" data-i18n="haikuLabel">Claude Haiku ($0.80/1M)</span>
+              <strong>$<span id="haiku-cost">0.00000</span></strong>
+            </div>
+          </div>
+        </article>
+
+        <!-- Prompt Structurer -->
+        <article class="card">
+          <div class="card-header">
+            <span class="tag tag-ai" data-i18n="tagPrompt">Prompt Engineering</span>
+            <h2 data-i18n="promptTitle">Prompt Structurer</h2>
+          </div>
+          <div class="form-stack">
+            <input type="text" id="prompt-role" data-i18n-placeholder="rolePlaceholder" placeholder="Role (e.g. Senior Frontend Architect)" />
+            <input type="text" id="prompt-task" data-i18n-placeholder="taskPlaceholder" placeholder="Task (e.g. Build a responsive dashboard)" />
+            <input type="text" id="prompt-constraints" data-i18n-placeholder="constraintsPlaceholder" placeholder="Constraints (e.g. Vanilla JS only, RTL support)" />
+            <input type="text" id="prompt-format" data-i18n-placeholder="formatPlaceholder" placeholder="Output Format (e.g. 3 separate code blocks)" />
+          </div>
+          <textarea id="prompt-output" rows="3" readonly data-i18n-placeholder="promptOutputPlaceholder" placeholder="Structured prompt will appear here..."></textarea>
+          <div class="actions">
+            <button id="build-prompt" class="btn primary" data-i18n="buildPromptBtn">Build Prompt</button>
+            <button id="copy-prompt" class="btn secondary" data-i18n="copyShortBtn">Copy</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 3: SECURITY & PRIVACY -->
+    <section id="section-security" class="tab-panel">
+      <div class="grid-2">
+        <!-- Secure Password Generator -->
+        <article class="card">
+          <div class="card-header">
+            <span class="tag tag-security" data-i18n="tagSecurity">Security</span>
+            <h2 data-i18n="passTitle">Secure Password Generator</h2>
+          </div>
+          <div class="input-row">
+            <input type="text" id="password-output" readonly />
+            <button id="copy-pass" class="btn secondary" data-i18n="copyShortBtn">Copy</button>
+            <button id="generate-pass" class="btn primary" data-i18n="generatePassBtn">New</button>
+          </div>
+          <div class="strength-bar-wrap">
+            <div class="strength-meta">
+              <span data-i18n="strengthLabel">Strength:</span>
+              <strong id="strength-text">Strong</strong>
+            </div>
+            <div class="strength-track">
+              <div id="strength-fill" class="strength-fill"></div>
+            </div>
+          </div>
+          <label class="range-label">
+            <span data-i18n="lengthLabel">Length:</span> <strong id="length-val">16</strong>
+            <input type="range" id="pass-length" min="8" max="32" value="16" />
+          </label>
+          <div class="checkbox-row">
+            <label class="check-item">
+              <input type="checkbox" id="inc-numbers" checked />
+              <span data-i18n="incNumbers">Numbers (0-9)</span>
+            </label>
+            <label class="check-item">
+              <input type="checkbox" id="inc-symbols" checked />
+              <span data-i18n="incSymbols">Symbols (!@#$)</span>
+            </label>
+          </div>
+        </article>
+
+        <!-- Hash & Base64 Tool -->
+        <article class="card">
+          <div class="card-header">
+            <span class="tag tag-security" data-i18n="tagCrypto">Cryptography</span>
+            <h2 data-i18n="hashTitle">Hash &amp; Base64 Tool</h2>
+          </div>
+          <textarea id="crypto-input" rows="3" data-i18n-placeholder="cryptoPlaceholder" placeholder="Enter text to encode, decode, or hash..."></textarea>
+          <div class="actions">
+            <button id="b64-encode" class="btn secondary" data-i18n="b64EncodeBtn">Base64 Encode</button>
+            <button id="b64-decode" class="btn secondary" data-i18n="b64DecodeBtn">Base64 Decode</button>
+            <button id="sha256-btn" class="btn primary" data-i18n="sha256Btn">SHA-256 Hash</button>
+          </div>
+          <textarea id="crypto-output" rows="3" readonly data-i18n-placeholder="cryptoOutputPlaceholder" placeholder="Result will appear here..."></textarea>
+          <div class="actions">
+            <button id="copy-crypto" class="btn secondary" data-i18n="copyShortBtn">Copy</button>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 4: DEVELOPER TOOLS -->
+    <section id="section-dev" class="tab-panel">
+      <div class="grid-2">
+        <!-- JSON Formatter & Validator -->
+        <article class="card">
+          <div class="card-header">
+            <span class="tag tag-dev" data-i18n="tagDev">Developer</span>
+            <h2 data-i18n="jsonTitle">JSON Formatter &amp; Validator</h2>
+          </div>
+          <textarea id="json-input" rows="6" data-i18n-placeholder="jsonPlaceholder" placeholder='Paste raw JSON here, e.g. {"name":"Mazen","status":"active"}'></textarea>
+          <div class="actions">
+            <button id="format-json" class="btn primary" data-i18n="formatBtn">Format JSON</button>
+            <button id="minify-json" class="btn secondary" data-i18n="minifyBtn">Minify</button>
+            <button id="copy-json" class="btn secondary" data-i18n="copyShortBtn">Copy</button>
+          </div>
+          <p id="json-status" class="status"></p>
+        </article>
+
+        <!-- Instant QR Code Generator -->
+        <article class="card">
+          <div class="card-header">
+            <span class="tag tag-dev" data-i18n="tagQr">QR Utility</span>
+            <h2 data-i18n="qrTitle">Instant QR Code Generator</h2>
+          </div>
+          <div class="input-row">
+            <input type="text" id="qr-input" data-i18n-placeholder="qrPlaceholder" placeholder="Enter URL or text..." />
+            <button id="generate-qr" class="btn primary" data-i18n="generateQrBtn">Generate</button>
+          </div>
+          <div id="qr-result" class="qr-box hidden">
+            <img id="qr-image" alt="Generated QR Code" />
+            <a id="download-qr" download="qrcode.png" class="btn secondary" data-i18n="downloadQrBtn">Download PNG</a>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p data-i18n="footerText">Open Source under MIT License • 100% Client-Side Privacy</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
