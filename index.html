@@ -3,276 +3,325 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>#مَدار | MADAR — منصة بناء العوالم التفاعلية</title>
+  <title>#مَدار | MADAR — منصة بناء العوالم والكتب التفاعلية</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <!-- الخلفية الكرتوغرافية المتحركة -->
-  <canvas id="topo-canvas"></canvas>
-  <div class="topo-vignette"></div>
+  <canvas id="madar-bg-canvas"></canvas>
+  <div class="madar-vignette"></div>
 
-  <!-- الشريط العلوي -->
-  <header class="topbar entrance-item" style="--delay: 0.05s">
-    <div class="top-left">
-      <button id="lang-btn" class="pill-btn gold-outline" onclick="toggleLanguage()" aria-label="Switch Language">
-        English
+  <!-- شاشة الافتتاحية السينمائية (الدونات الذهبية -> مـ -> #مَدار) -->
+  <div id="madar-intro-overlay" class="intro-overlay">
+    <button type="button" class="skip-intro-btn" onclick="skipIntroAnimation()" data-i18n="skipBtn">تخطي</button>
+    <div class="intro-stage">
+      <div id="golden-torus" class="golden-torus"></div>
+      <div id="intro-wordmark" class="intro-wordmark">
+        <span id="intro-meem" class="intro-meem">مـ</span><span id="intro-rest" class="intro-rest">ـدار</span>
+      </div>
+      <p class="intro-sub" data-i18n="introTagline">عالمك الخيالي.. ينبض بالحياة</p>
+    </div>
+  </div>
+
+  <!-- الشريط العلوي الموحد -->
+  <header class="madar-header">
+    <div class="header-start">
+      <button type="button" id="lang-switch-btn" class="pill-btn gold-outline" onclick="toggleAppLanguage()">English</button>
+      <button type="button" class="icon-circle-btn" onclick="openSettingsModal()" title="الإعدادات">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
       </button>
     </div>
 
-    <div class="brand-center" onclick="goHome()">
-      <svg class="compass-logo" viewBox="0 0 64 64" width="38" height="38" fill="none">
-        <circle cx="32" cy="32" r="29" stroke="url(#goldGrad)" stroke-width="2" stroke-dasharray="4 3"/>
-        <circle cx="32" cy="32" r="22" stroke="#D4AF37" stroke-width="1.2" opacity="0.6"/>
-        <polygon points="32,6 37,27 32,32 27,27" fill="url(#goldGrad)"/>
-        <polygon points="32,58 37,37 32,32 27,37" fill="#AA7C11" opacity="0.75"/>
-        <polygon points="6,32 27,27 32,32 27,37" fill="#D4AF37" opacity="0.85"/>
-        <polygon points="58,32 37,27 32,32 37,37" fill="#D4AF37" opacity="0.85"/>
-        <circle cx="32" cy="32" r="3.5" fill="#090B10" stroke="#F3E5AB" stroke-width="1.5"/>
-        <defs>
-          <linearGradient id="goldGrad" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stop-color="#F3E5AB"/>
-            <stop offset="50%" stop-color="#D4AF37"/>
-            <stop offset="100%" stop-color="#AA7C11"/>
-          </linearGradient>
-        </defs>
+    <div class="brand-logo-wrap" onclick="navigateHome()">
+      <svg class="compass-spin" viewBox="0 0 64 64" width="34" height="34" fill="none">
+        <circle cx="32" cy="32" r="28" stroke="#D4AF37" stroke-width="2" stroke-dasharray="4 3"/>
+        <polygon points="32,7 36,28 32,32 28,28" fill="#F3E5AB"/>
+        <polygon points="32,57 36,36 32,32 28,36" fill="#AA7C11"/>
+        <polygon points="7,32 28,28 32,32 28,36" fill="#D4AF37"/>
+        <polygon points="57,32 36,28 32,32 36,36" fill="#D4AF37"/>
+        <circle cx="32" cy="32" r="3" fill="#090B10" stroke="#F3E5AB" stroke-width="1.5"/>
       </svg>
-      <span class="brand-title" data-i18n="brandName">#مَدار</span>
+      <span class="brand-wordmark glow-text" data-i18n="brandName">#مَدار</span>
     </div>
 
-    <div class="top-right" id="dashboard-top-actions" style="display: none;">
-      <button class="icon-circle-btn" onclick="openFaqModal()" title="كيفية البدء">
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
-          <circle cx="12" cy="12" r="10"/>
-          <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-          <line x1="12" y1="17" x2="12.01" y2="17"/>
+    <!-- أزرار أعلى اليمين (الرسائل، الملف الشخصي، تسجيل الدخول) -->
+    <div class="header-end">
+      <button type="button" id="inbox-btn" class="icon-circle-btn hidden" onclick="openInboxModal()" title="الرسائل">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
         </svg>
+        <span id="inbox-badge" class="notif-badge">1</span>
       </button>
-      <button class="icon-circle-btn gold-fill" onclick="openNewProjectModal()" title="عالم جديد">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#090B10" stroke-width="2.6">
-          <line x1="12" y1="5" x2="12" y2="19"/>
-          <line x1="5" y1="12" x2="19" y2="12"/>
-        </svg>
+
+      <button type="button" id="profile-top-btn" class="pill-btn gold-outline hidden" onclick="openProfileModal()">
+        <span id="header-user-name">حسابي</span>
       </button>
-      <button class="pill-btn ghost-btn" onclick="logoutUser()" data-i18n="logoutBtn">خروج</button>
+
+      <button type="button" id="header-login-btn" class="pill-btn gold-fill-sm" onclick="openAuthModal('login')" data-i18n="signInBtn">
+        تسجيل الدخول
+      </button>
     </div>
   </header>
 
-  <!-- 1. الواجهة الافتتاحية (Landing View) -->
-  <main id="view-landing" class="view-section active">
-    <div class="hero-card">
-      <div class="hero-badge entrance-item" style="--delay: 0.15s">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#D4AF37" stroke-width="2">
-          <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>
-        </svg>
-        <span data-i18n="heroBadge">منصة الكتّاب وبناة العوالم</span>
+  <!-- ==================== 1. الصفحة الرئيسية والمجتمع (HOME & DISCOVER) ==================== -->
+  <main id="view-home" class="page-view active">
+    <section class="hero-panel">
+      <div class="hero-pill">
+        <span data-i18n="heroBadge">منصة بناء العوالم والروايات التفاعلية</span>
       </div>
-
-      <h1 class="hero-headline entrance-item" style="--delay: 0.28s" data-i18n="heroHeadline">
+      <h1 class="hero-title glow-text" data-i18n="heroHeadline">
         قم ببناء تفاصيل عالمك واجعلها عامة للجميع! يفضل اختيار خريطة أفقية وأن تحتوي على تضاريس وتكون عالية الجودة.
       </h1>
 
-      <div class="hero-actions entrance-item" style="--delay: 0.42s">
-        <button class="btn-gold-lg" onclick="openAuthModal('login')" data-i18n="signInBtn">
-          تسجيل الدخول
+      <div class="hero-cta-stack">
+        <button type="button" id="hero-main-cta" class="btn-gold-lg" onclick="handleMainHeroCta()" data-i18n="startNowBtn">
+          ابدأ رحلتك الآن
         </button>
-
-        <button class="link-underlined" onclick="openAuthModal('register')" data-i18n="createAccountLink">
-          إنشاء حساب
-        </button>
-
-        <button class="how-to-start-btn" onclick="openFaqModal()">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"/>
-            <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-            <line x1="12" y1="17" x2="12.01" y2="17"/>
-          </svg>
-          <span data-i18n="howToStartBtn">كيفية البدء؟</span>
+        <button type="button" id="hero-register-link" class="link-underlined" onclick="openAuthModal('register')" data-i18n="createAccountLink">
+          إنشاء حساب جديد
         </button>
       </div>
 
-      <!-- معرض الأعمال المنشورة للقراء -->
-      <div class="showcase-preview entrance-item" style="--delay: 0.55s">
-        <h3 data-i18n="publicWorldsTitle">عوالم منشورة للقراء</h3>
-        <div id="public-worlds-list" class="public-worlds-grid"></div>
+      <!-- أزرار الإنشاء السريع للكاتب المسجل -->
+      <div id="creator-quick-bar" class="creator-quick-bar hidden">
+        <button type="button" class="pill-btn gold-outline" onclick="openDashboardView()" data-i18n="myMapsBtn">خرائطي وعوالمي</button>
+        <button type="button" class="pill-btn gold-fill-sm" onclick="startCreateBookFlow()" data-i18n="createBookBtn">إنشاء كتاب</button>
+        <button type="button" class="pill-btn gold-outline" onclick="openQuickArticleModal()" data-i18n="createArticleBtn">أنشئ مقالاتك</button>
       </div>
-    </div>
+    </section>
+
+    <!-- قسم الترتيب والتصنيف الأساسي والفرعي -->
+    <section class="discover-section">
+      <div class="discover-controls">
+        <!-- الخيار الأساسي في الأعلى -->
+        <div class="primary-ranking-bar">
+          <button type="button" class="rank-tab active" data-feed="books" onclick="switchDiscoverFeed('books', this)" data-i18n="topBooksTab">
+            أعلى الكتب تقييماً وإعجاباً
+          </button>
+          <button type="button" class="rank-tab" data-feed="articles" onclick="switchDiscoverFeed('articles', this)" data-i18n="topArticlesTab">
+            المقالات السريعة
+          </button>
+          <button type="button" class="rank-tab" data-feed="authors" onclick="switchDiscoverFeed('authors', this)" data-i18n="topAuthorsTab">
+            الحسابات الأكثر متابعين
+          </button>
+          <button type="button" class="rank-tab" data-feed="maps" onclick="switchDiscoverFeed('maps', this)" data-i18n="exploreMapsTab">
+            استكشاف الخرائط
+          </button>
+        </div>
+
+        <!-- شريط البحث والفلترة والفرز -->
+        <div class="filter-sort-bar">
+          <input type="text" id="discover-search" oninput="renderDiscoverFeed()" placeholder="ابحث عن كتاب، خريطة، مقال، أو كاتب..." />
+          <select id="discover-sort" onchange="renderDiscoverFeed()">
+            <option value="top" data-i18n="sortTop">الأعلى تقييماً وإعجاباً</option>
+            <option value="newest" data-i18n="sortNewest">الأحدث نشراً</option>
+            <option value="followers" data-i18n="sortFollowers">الأكثر متابعين</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="discover-grid" class="discover-grid"></div>
+    </section>
+
+    <!-- قسم: كيف تبدأ بأسهل طريقة (بطاقات خطوات مبسطة بدون شرح تحريك الخريطة) -->
+    <section class="easy-start-section">
+      <h2 class="section-heading glow-text" data-i18n="easyStartHeading">كيف تبدأ بأسهل طريقة؟</h2>
+      <div class="steps-cards-grid">
+        <div class="step-card">
+          <span class="step-num">01</span>
+          <h3 data-i18n="step1Title">ارفع خريطة عالمك</h3>
+          <p data-i18n="step1Desc">أنشئ مشروعاً جديداً وارفع صورة خريطتك الأفقية عالية الجودة لتبدأ التخصيص الفوري.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">02</span>
+          <h3 data-i18n="step2Title">أضف الحدود والشخصيات</h3>
+          <p data-i18n="step2Desc">حدد الممالك، ثبّت المدن والموانئ والمعارك، وأنشئ بطاقات شخصياتك بالخيارات التي تناسبك.</p>
+        </div>
+        <div class="step-card">
+          <span class="step-num">03</span>
+          <h3 data-i18n="step3Title">اكتب كتابك وانشره للقراء</h3>
+          <p data-i18n="step3Desc">اربط روايتك بخريطتك التفاعلية، فعّل حماية الحرق، وشارك إبداعك لترتقي في رتب الكتّاب.</p>
+        </div>
+      </div>
+
+      <div class="faq-trigger-wrap">
+        <button type="button" class="pill-btn gold-outline" onclick="openFaqModal()" data-i18n="allFaqBtn">
+          الأسئلة الشائعة والدليل الكامل (30 سؤالاً)
+        </button>
+        <button type="button" class="pill-btn ghost-btn" onclick="openSupportModal()" data-i18n="supportBtn">
+          اتصل بالدعم
+        </button>
+      </div>
+    </section>
+
+    <!-- التذييل ورابط حساب تويتر المباشر -->
+    <footer class="madar-footer">
+      <a href="https://x.com/nrth7z?s=11" target="_blank" rel="noopener noreferrer" class="x-follow-pill">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor">
+          <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+        </svg>
+        <span data-i18n="twitterAnnounce">كل تحديث يعلن عنه هنا 👈</span>
+      </a>
+      <p class="copyright-line">© 2026 #مَدار (MADAR) — جميع الحقوق محفوظة</p>
+    </footer>
   </main>
 
-  <!-- 2. لوحة تحكم الكاتب (Dashboard View) -->
-  <section id="view-dashboard" class="view-section">
-    <div class="dashboard-container">
-      <div class="dash-header">
+  <!-- ==================== 2. لوحة تحكم المشاريع والخرائط ==================== -->
+  <section id="view-dashboard" class="page-view">
+    <div class="dash-wrap">
+      <div class="dash-top-bar">
         <div>
-          <h2 id="welcome-user-title">مرحباً بك في #مَدار</h2>
-          <p class="muted-text" data-i18n="dashSubtitle">أدر عوالمك، خرائطك، شخصياتك، وحروبك في مكان واحد</p>
+          <h2 id="dash-greeting" class="glow-text">عوالمي وخرائطي</h2>
+          <p class="muted-text" data-i18n="dashSub">يمكنك إنشاء حتى 5 خرائط عوالم مستقلة</p>
         </div>
-        <div class="quota-pill">
-          <span data-i18n="quotaLabel">المشاريع المستخدمة:</span>
-          <strong id="project-quota-counter">0/5</strong>
+        <div class="dash-top-actions">
+          <span class="quota-badge"><span data-i18n="quotaWord">المشاريع:</span> <strong id="projects-quota">0/5</strong></span>
+          <button type="button" class="btn-gold-sm" onclick="openNewProjectModal()" data-i18n="newMapBtn">+ خريطة جديدة</button>
+          <button type="button" class="pill-btn ghost-btn" onclick="navigateHome()" data-i18n="homeBtn">الرئيسية</button>
         </div>
       </div>
 
-      <div id="projects-list" class="projects-pill-stack">
-        <!-- المشاريع الأسطوانية تُحقن هنا -->
+      <div id="user-projects-list" class="projects-stack"></div>
+    </div>
+  </section>
+
+  <!-- ==================== 3. استوديو الخريطة المبتكر ==================== -->
+  <section id="view-studio" class="page-view">
+    <div class="studio-header">
+      <div class="studio-head-group">
+        <button type="button" class="pill-btn ghost-btn" onclick="exitStudio()" data-i18n="backBtn">رجوع</button>
+        <h3 id="studio-world-title" class="glow-text">اسم العالم</h3>
+      </div>
+
+      <span id="autosave-status" class="autosave-pill">تم الحفظ</span>
+
+      <div class="studio-head-group">
+        <button type="button" class="icon-sq-btn" onclick="studioUndo()" title="تراجع">↶</button>
+        <button type="button" class="icon-sq-btn" onclick="studioRedo()" title="إعادة">↷</button>
+        <button type="button" class="pill-btn gold-outline" onclick="saveActiveProject(false)" data-i18n="saveBtn">حفظ</button>
+        <button type="button" class="pill-btn ghost-btn" onclick="exportMapImage()" data-i18n="exportBtn">تصدير</button>
+        <button type="button" class="pill-btn gold-fill-sm" onclick="publishMapToCommunity()" data-i18n="publishMapBtn">نشر للقراء</button>
+      </div>
+    </div>
+
+    <!-- رسالة التثبيت العائمة -->
+    <div id="studio-placement-bar" class="placement-toast hidden">
+      <span id="placement-toast-text">اضغط على الخريطة لتثبيت الموقع</span>
+      <button type="button" class="pill-btn ghost-btn" onclick="cancelMapPlacement()">إلغاء</button>
+    </div>
+
+    <!-- لوحة الأدوات الفرعية العائمة -->
+    <div id="floating-sub-panel" class="floating-sub-panel hidden"></div>
+
+    <!-- مساحة الخريطة الكاملة -->
+    <div id="studio-viewport" class="studio-viewport">
+      <div id="studio-canvas-stage" class="studio-canvas-stage">
+        <img id="studio-base-img" alt="Map" draggable="false" />
+        <canvas id="studio-draw-canvas"></canvas>
+        <svg id="studio-borders-svg"></svg>
+        <div id="studio-pins-container"></div>
+      </div>
+
+      <!-- نظام الخيارات المبتكر الجديد (شريط سفلي عائم مدمج وأنيق) -->
+      <nav class="innovative-bottom-dock" aria-label="أدوات الاستوديو">
+        <button type="button" class="dock-btn active" data-tool="pan" onclick="activateStudioTool('pan')">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 11 22 2 13 21 11 13 3 11"/></svg>
+          <span data-i18n="toolPan">تحريك</span>
+        </button>
+
+        <button type="button" class="dock-btn" data-tool="draw" onclick="activateStudioTool('draw')">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
+          <span data-i18n="toolDraw">الرسم</span>
+        </button>
+
+        <button type="button" class="dock-btn" data-tool="borders" onclick="activateStudioTool('borders')">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="4 6 12 3 20 7 18 18 9 21 3 15"/></svg>
+          <span data-i18n="toolBorders">الحدود</span>
+        </button>
+
+        <button type="button" class="dock-btn" data-tool="characters" onclick="openCharactersStudioModal()">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="7" r="4"/><path d="M5 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/></svg>
+          <span data-i18n="toolChars">الشخصيات</span>
+        </button>
+
+        <button type="button" class="dock-btn" data-tool="events" onclick="openEventsStudioModal()">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M9.5 17.5L21 6V3h-3L6.5 14.5"/></svg>
+          <span data-i18n="toolEvents">الأحداث</span>
+        </button>
+
+        <button type="button" class="dock-btn" data-tool="cities" onclick="openCitiesStudioModal()">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l4-2v16M15 21V5l4 2v14M9 21v-8h6v8"/></svg>
+          <span data-i18n="toolCities">المواقع</span>
+        </button>
+
+        <button type="button" class="dock-btn" data-tool="smart" onclick="toggleSmartLayersPopover()">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+          <span data-i18n="toolLayers">الطبقات</span>
+        </button>
+      </nav>
+
+      <!-- نافذة الطبقات والزمن العصرية -->
+      <div id="smart-layers-popover" class="smart-popover hidden">
+        <div class="popover-head">
+          <strong data-i18n="layersTitle">التحكم بالطبقات والزمن</strong>
+          <button type="button" class="close-x" onclick="toggleSmartLayersPopover()">×</button>
+        </div>
+        <div class="field-group">
+          <label><span data-i18n="yearLabel">السنة الزمنية:</span> <strong id="lbl-year">2000</strong></label>
+          <input type="range" min="1" max="2000" value="2000" oninput="updateTimelineFilter(this.value)" />
+        </div>
+        <div class="field-group">
+          <label><span data-i18n="labelScaleWord">حجم أسماء المدن والحدود:</span> <strong id="lbl-font-scale">100%</strong></label>
+          <input type="range" min="50" max="220" value="100" oninput="updateLabelsScale(this.value)" />
+        </div>
+        <div class="toggles-grid">
+          <label><input type="checkbox" checked onchange="toggleMapLayer('borders', this.checked)" /> <span data-i18n="layerBorders">الحدود</span></label>
+          <label><input type="checkbox" checked onchange="toggleMapLayer('cities', this.checked)" /> <span data-i18n="layerCities">المواقع</span></label>
+          <label><input type="checkbox" checked onchange="toggleMapLayer('chars', this.checked)" /> <span data-i18n="layerChars">الشخصيات</span></label>
+          <label><input type="checkbox" checked onchange="toggleMapLayer('events', this.checked)" /> <span data-i18n="layerEvents">الأحداث</span></label>
+        </div>
       </div>
     </div>
   </section>
 
-  <!-- 3. استوديو الخريطة التفاعلي (Interactive Map Studio View) -->
-  <section id="view-studio" class="view-section">
-    <!-- شريط أدوات الاستوديو العلوي -->
-    <div class="studio-topbar">
-      <div class="studio-left">
-        <button class="pill-btn ghost-btn" onclick="exitStudio()">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2">
-            <polyline points="15 18 9 12 15 6"/>
-          </svg>
-          <span data-i18n="backToDash">المشاريع</span>
-        </button>
-        <h3 id="studio-project-name" class="studio-title">اسم العالم</h3>
+  <!-- ==================== 4. محرر الكتب التفاعلي (صفحات الكتاب) ==================== -->
+  <section id="view-book-editor" class="page-view">
+    <div class="book-editor-container">
+      <div class="book-editor-top">
+        <button type="button" class="pill-btn ghost-btn" onclick="navigateHome()" data-i18n="cancelBtn">إلغاء</button>
+        <div class="book-meta-pills">
+          <span class="pill-badge" id="book-read-time">مدة القراءة: 1 دقيقة</span>
+          <span class="pill-badge" id="book-linked-map-badge">الخريطة: غير محددة</span>
+        </div>
+        <button type="button" class="btn-gold-sm" onclick="openFinishBookModal()" data-i18n="finishBookBtn">انهِ كتابك</button>
       </div>
 
-      <div class="studio-center">
-        <span id="autosave-indicator" class="autosave-badge">
-          <span class="pulse-dot"></span>
-          <span id="autosave-text">الحفظ التلقائي مفعل (كل 3 دقائق)</span>
-        </span>
+      <div class="field-group">
+        <input type="text" id="book-title-input" class="book-title-field" placeholder="اكتب عنوان كتابك أو روايتك هنا..." />
       </div>
 
-      <div class="studio-right">
-        <button class="icon-sq-btn" onclick="undoAction()" title="تراجع">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
-          </svg>
-        </button>
-        <button class="icon-sq-btn" onclick="redoAction()" title="إعادة">
-          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/>
-          </svg>
-        </button>
-        <button class="pill-btn gold-outline" onclick="manualSaveProject()" data-i18n="saveBtn">حفظ</button>
-        <button class="pill-btn ghost-btn" onclick="exportMapPNG()" data-i18n="exportImgBtn">تصدير صورة</button>
-        <button class="pill-btn gold-fill-sm" onclick="publishToShowcase()" data-i18n="publishBtn">نشر للقراء</button>
-      </div>
-    </div>
-
-    <!-- رسالة التثبيت التفاعلي العائمة -->
-    <div id="placement-banner" class="placement-banner hidden">
-      <span id="placement-msg">اضغط بإصبع واحد على موقع الحدث في الخريطة لتثبيته (استخدم إصبعين للتحريك والتكبير)</span>
-      <button class="pill-btn ghost-btn" onclick="cancelPlacement()">إلغاء</button>
-    </div>
-
-    <!-- مساحة عمل الخريطة -->
-    <div class="studio-workspace">
-      <!-- شريط الأدوات الجانبي (7 أدوات بأيقونات SVG مخصصة) -->
-      <aside class="tools-dock">
-        <button class="tool-item active" data-tool="navigate" onclick="selectTool('navigate')">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="3 11 22 2 13 21 11 13 3 11"/>
-          </svg>
-          <span data-i18n="toolNav">تحريك</span>
-        </button>
-
-        <button class="tool-item" data-tool="scale" onclick="openScaleModal()">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 6H3M21 12H9M21 18H5M3 4v4M9 10v4M5 16v4"/>
-          </svg>
-          <span data-i18n="toolScale">المقياس</span>
-        </button>
-
-        <button class="tool-item" data-tool="draw" onclick="selectTool('draw')">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/>
-          </svg>
-          <span data-i18n="toolDraw">الرسم</span>
-        </button>
-
-        <button class="tool-item" data-tool="borders" onclick="selectTool('borders')">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="4 6 12 3 20 7 18 18 9 21 3 15"/>
-            <circle cx="4" cy="6" r="1.5" fill="currentColor"/><circle cx="12" cy="3" r="1.5" fill="currentColor"/>
-            <circle cx="20" cy="7" r="1.5" fill="currentColor"/><circle cx="18" cy="18" r="1.5" fill="currentColor"/>
-          </svg>
-          <span data-i18n="toolBorders">الحدود</span>
-        </button>
-
-        <button class="tool-item" data-tool="characters" onclick="openCharactersModal()">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M12 2l2.4 4.8L20 7.6l-4 3.9.9 5.5L12 14.4 7.1 17l.9-5.5-4-3.9 5.6-.8L12 2z"/>
-            <path d="M5 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/>
-          </svg>
-          <span data-i18n="toolChars">الشخصيات</span>
-        </button>
-
-        <button class="tool-item" data-tool="events" onclick="openEventsModal()">
-          <!-- أيقونة السيفين المتقاطعين المخصصة -->
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14.5 17.5L3 6V3h3l11.5 11.5"/><path d="M13 19l6-6"/><path d="M16 16l4 4"/><path d="M19 21l2-2"/>
-            <path d="M9.5 17.5L21 6V3h-3L6.5 14.5"/><path d="M11 19l-6-6"/><path d="M8 16l-4 4"/><path d="M5 21l-2-2"/>
-          </svg>
-          <span data-i18n="toolEvents">الأحداث</span>
-        </button>
-
-        <button class="tool-item" data-tool="cities" onclick="openCityModal()">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M3 21h18"/><path d="M5 21V7l4-2v16"/><path d="M15 21V5l4 2v14"/><path d="M9 21v-8h6v8"/>
-          </svg>
-          <span data-i18n="toolCities">المدن</span>
-        </button>
-
-        <button class="tool-item" data-tool="layers" onclick="toggleSmartDrawer()">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>
-          </svg>
-          <span data-i18n="toolSmart">الزمن والطبقات</span>
-        </button>
-      </aside>
-
-      <!-- شريط خيارات فرعي للرسم والحدود -->
-      <div id="sub-toolbar" class="sub-toolbar hidden"></div>
-
-      <!-- لوحة الخريطة متعددة الطبقات -->
-      <div id="map-viewport" class="map-viewport">
-        <div id="map-transform-layer" class="map-transform-layer">
-          <img id="base-map-img" alt="World Map" draggable="false" />
-          <canvas id="draw-layer"></canvas>
-          <svg id="borders-layer"></svg>
-          <div id="pins-layer"></div>
+      <!-- ورقة الكتاب التفاعلية -->
+      <div class="book-sheet">
+        <div class="sheet-toolbar">
+          <label class="pill-btn gold-outline" style="cursor:pointer;">
+            <span>+ إرفاق صورة للصفحة</span>
+            <input type="file" accept="image/*" hidden onchange="attachImageToBookPage(event)" />
+          </label>
+          <span class="muted-text" id="book-page-indicator">صفحة 1 من 1 (الحد الأقصى 50)</span>
         </div>
+
+        <img id="book-page-image-preview" class="page-attached-img hidden" alt="Page visual" />
+        <textarea id="book-page-textarea" class="book-textarea" oninput="syncCurrentBookPage()" placeholder="ابدأ بسرد أحداث عالمك هنا..."></textarea>
       </div>
 
-      <!-- درج المزايا الذكية (الزمن، القارئ بدون حرق، الطبقات، المسافات) -->
-      <div id="smart-drawer" class="smart-drawer hidden">
-        <div class="drawer-header">
-          <h4 data-i18n="smartTitle">أدوات العالم الذكية</h4>
-          <button class="close-x" onclick="toggleSmartDrawer()">×</button>
-        </div>
-
-        <div class="drawer-block">
-          <label><span data-i18n="timelineYear">السنة الزمنية:</span> <strong id="timeline-year-val">1000</strong></label>
-          <input type="range" id="timeline-slider" min="1" max="2000" value="2000" oninput="filterByTimeline(this.value)" />
-        </div>
-
-        <div class="drawer-block">
-          <label><span data-i18n="spoilerChapter">وضع القارئ (إخفاء ما بعد الفصل):</span> <strong id="spoiler-chap-val">الكل</strong></label>
-          <input type="range" id="spoiler-slider" min="1" max="50" value="50" oninput="filterByChapter(this.value)" />
-        </div>
-
-        <div class="drawer-block layers-checks">
-          <label><input type="checkbox" checked onchange="toggleLayer('borders', this.checked)" /> <span data-i18n="layerBorders">الحدود السياسية</span></label>
-          <label><input type="checkbox" checked onchange="toggleLayer('cities', this.checked)" /> <span data-i18n="layerCities">المدن والثقافات</span></label>
-          <label><input type="checkbox" checked onchange="toggleLayer('chars', this.checked)" /> <span data-i18n="layerChars">الشخصيات</span></label>
-          <label><input type="checkbox" checked onchange="toggleLayer('events', this.checked)" /> <span data-i18n="layerEvents">الأحداث والمعارك</span></label>
-        </div>
-
-        <div class="drawer-block">
-          <button class="pill-btn gold-outline w-full" onclick="openRelationshipGraph()" data-i18n="relGraphBtn">
-            عرض شجرة العلاقات والتحالفات
-          </button>
-        </div>
+      <div class="book-bottom-nav">
+        <button type="button" class="pill-btn ghost-btn" onclick="prevBookPage()" data-i18n="prevPageBtn">← الصفحة السابقة</button>
+        <button type="button" class="btn-gold-sm" onclick="addNewBookPage()" data-i18n="nextPageBtn">+ صفحة جديدة</button>
       </div>
     </div>
   </section>
@@ -283,261 +332,400 @@
   <div id="modal-auth" class="modal-backdrop hidden">
     <div class="modal-box">
       <div class="modal-header">
-        <h3 id="auth-modal-title">تسجيل الدخول</h3>
-        <button class="close-x" onclick="closeModal('modal-auth')">×</button>
+        <h3 id="auth-title">تسجيل الدخول</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-auth')">×</button>
+      </div>
+      <div class="auth-switch-tabs">
+        <button type="button" id="auth-tab-login" class="auth-tab active" onclick="setAuthTab('login')">تسجيل الدخول</button>
+        <button type="button" id="auth-tab-register" class="auth-tab" onclick="setAuthTab('register')">إنشاء حساب</button>
       </div>
 
-      <div class="auth-tabs">
-        <button id="tab-login" class="auth-tab active" onclick="switchAuthMode('login')" data-i18n="signInBtn">تسجيل الدخول</button>
-        <button id="tab-register" class="auth-tab" onclick="switchAuthMode('register')" data-i18n="createAccountLink">إنشاء حساب</button>
-      </div>
-
-      <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+      <form onsubmit="submitAuthForm(event)">
         <div class="field-group">
-          <label data-i18n="emailLabel">البريد الإلكتروني</label>
-          <input type="email" id="auth-email" required placeholder="writer@madar.world" />
+          <label>البريد الإلكتروني</label>
+          <input type="email" id="input-email" required placeholder="author@madar.world" />
         </div>
-
         <div class="field-group">
-          <label data-i18n="passwordLabel">كلمة المرور</label>
-          <div class="password-wrap">
-            <input type="password" id="auth-password" required oninput="checkPasswordStrength(this.value)" placeholder="••••••••" />
-            <button type="button" class="eye-btn" onclick="togglePasswordVisibility()" aria-label="إظهار كلمة المرور">
-              <svg id="eye-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
-                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
-              </svg>
+          <label>كلمة المرور</label>
+          <div class="pwd-box">
+            <input type="password" id="input-password" required oninput="evaluatePasswordStrength(this.value)" />
+            <button type="button" class="eye-toggle" onclick="togglePwdView()">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
             </button>
           </div>
-          <!-- ثلاث شرطات قوة كلمة المرور -->
-          <div id="strength-bars" class="strength-bars">
-            <span class="bar" id="bar-1"></span>
-            <span class="bar" id="bar-2"></span>
-            <span class="bar" id="bar-3"></span>
+          <div class="pwd-bars">
+            <span id="pbar-1"></span><span id="pbar-2"></span><span id="pbar-3"></span>
           </div>
         </div>
 
-        <div id="register-only-fields" class="hidden">
+        <div id="reg-extra-fields" class="hidden">
           <div class="field-group">
-            <label data-i18n="usernameLabel">اسم المستخدم (حروف عربية أو إنجليزية وأرقام فقط)</label>
-            <input type="text" id="auth-username" oninput="sanitizeUsername(this)" placeholder="Mazen133" />
-            <small id="username-hint" class="error-hint hidden" data-i18n="usernameError">مسموح بالحروف العربية والإنجليزية والأرقام فقط بدون رموز أو مسافات.</small>
+            <label>اسم اليوزر (@Username — حروف وأرقام فقط)</label>
+            <input type="text" id="input-username" oninput="filterUsernameInput(this)" placeholder="Mazen133" />
+          </div>
+          <div class="field-group">
+            <label>الاسم المستعار (يظهر للقراء)</label>
+            <input type="text" id="input-nickname" placeholder="مازن فلاح" />
           </div>
 
-          <!-- البنود القانونية وإخلاء المسؤولية -->
           <div class="legal-box">
-            <h4 data-i18n="legalTitle">بنود السياسة وإخلاء المسؤولية وشروط الاستخدام</h4>
-            <div class="legal-scroll">
-              <p><strong>1. الملكية الفكرية:</strong> يحتفظ الكاتب بكامل حقوق الملكية الفكرية لخرائطه وقصصه وشخصياته، ويمنح منصة #مَدار ترخيصاً تقنياً لعرضها وفق إعدادات الخصوصية التي يختارها.</p>
-              <p><strong>2. إخلاء المسؤولية القانونية والتقنية:</strong> تُقدَّم المنصة "كما هي" دون أي ضمانات صريحة أو ضمنية. لا تتحمل إدارة #مَدار أي مسؤولية قانونية أو أدبية عن المحتوى الخيالي أو التاريخي المنشور من قِبل المستخدمين، كما لا تتحمل مسؤولية فقدان البيانات المحلية الناتج عن مسح ذاكرة المتصفح أو تلف جهاز المستخدم.</p>
-              <p><strong>3. سياسة المدفوعات (عدم الاسترداد والاستبدال):</strong> جميع المدفوعات، الاشتراكات، أو الخدمات الرقمية المستقبلية داخل منصة #مَدار نهائية وقطعية؛ <strong>الأموال لا تُرد ولا تُستبدل تحت أي ظرف</strong> بمجرد تفعيل الخدمة أو إتمام عملية الدفع.</p>
-              <p><strong>4. التعليق والإنهاء:</strong> يحق لإدارة المنصة إزالة أي محتوى ينتهك القوانين أو حقوق الآخرين دون إشعار مسبق.</p>
+            <div class="legal-text">
+              <p><strong>1. الملكية الفكرية:</strong> يحتفظ الكاتب بحقوق أعماله، وتُمنح المنصة حق عرضها.</p>
+              <p><strong>2. إخلاء المسؤولية والحماية:</strong> يُمنع منعاً باتاً نشر أي محتوى أو صور مخلة بالآداب؛ يطبق النظام حظراً تلقائياً تصاعدياً مرتبطاً بالجهاز (3 أيام، ثم 7 أيام، ثم حظر نهائي).</p>
+              <p><strong>3. السياسة المالية:</strong> جميع المدفوعات والخدمات الرقمية نهائية و<strong>الأموال لا تُرد ولا تُستبدل تحت أي ظرف</strong>.</p>
             </div>
-
-            <label class="legal-check">
-              <input type="checkbox" id="check-terms" onchange="validateRegisterChecks()" />
-              <span>أوافق على جميع بنود الاستخدام وسياسة الخصوصية وإخلاء المسؤولية القانونية.</span>
-            </label>
-
-            <label class="legal-check">
-              <input type="checkbox" id="check-refund" onchange="validateRegisterChecks()" />
-              <span>أقر وأوافق على أن جميع المدفوعات والخدمات الرقمية نهائية وأن <strong>الأموال لا تُرد ولا تُستبدل</strong>.</span>
-            </label>
+            <label class="check-row"><input type="checkbox" id="chk-legal-1" onchange="checkRegReady()" /> <span>أوافق على شروط الاستخدام وسياسة الخصوصية وإخلاء المسؤولية.</span></label>
+            <label class="check-row"><input type="checkbox" id="chk-legal-2" onchange="checkRegReady()" /> <span>أوافق على سياسة عدم استرداد أو استبدال الأموال.</span></label>
           </div>
         </div>
 
-        <p id="auth-error-msg" class="error-hint hidden"></p>
-
-        <button type="submit" id="auth-submit-btn" class="btn-gold-lg w-full">متابعة</button>
+        <p id="auth-err" class="err-msg hidden"></p>
+        <button type="submit" id="auth-btn-submit" class="btn-gold-lg w-full">دخول</button>
       </form>
     </div>
   </div>
 
-  <!-- نافذة كيفية البدء؟ (30 سؤالاً وجواباً) -->
+  <!-- نافذة إعدادات النظام العامة -->
+  <div id="modal-settings" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3 data-i18n="settingsTitle">إعدادات المنصة والاستوديو</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-settings')">×</button>
+      </div>
+      <div class="settings-list">
+        <label class="setting-row">
+          <span>تفعيل الخلفية الكرتوغرافية المتحركة</span>
+          <input type="checkbox" id="set-animated-bg" checked onchange="saveSystemSettings()" />
+        </label>
+        <label class="setting-row">
+          <span>تفعيل أنيميشن الافتتاحية عند دخول الموقع</span>
+          <input type="checkbox" id="set-intro-anim" checked onchange="saveSystemSettings()" />
+        </label>
+        <div class="field-group">
+          <label>الحفظ التلقائي داخل الاستوديو</label>
+          <select id="set-autosave-interval" onchange="saveSystemSettings()">
+            <option value="60000">كل دقيقة واحدة</option>
+            <option value="180000" selected>كل 3 دقائق</option>
+            <option value="300000">كل 5 دقائق</option>
+            <option value="0">تعطيل الحفظ التلقائي</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>حرية التكبير القصوى للخريطة (<span id="set-max-zoom-val">400%</span>)</label>
+          <input type="range" id="set-max-zoom" min="200" max="600" value="400" oninput="document.getElementById('set-max-zoom-val').textContent=this.value+'%'; saveSystemSettings()" />
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة الملف الشخصي والخبرة (XP 1-36) -->
+  <div id="modal-profile" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3>الملف الشخصي والرتبة</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-profile')">×</button>
+      </div>
+
+      <div id="profile-banner-preview" class="profile-banner-box">
+        <img id="profile-avatar-img" class="profile-avatar" alt="Avatar" />
+      </div>
+
+      <div class="profile-rank-card">
+        <div>
+          <h4 id="prof-display-nickname">اسم الكاتب</h4>
+          <small class="muted-text" id="prof-display-username">@username</small>
+          <div id="prof-rank-badge" class="rank-badge">كاتب مبتدئ (المستوى 1)</div>
+        </div>
+        <div class="xp-stats">
+          <span>المتابعون: <strong id="prof-followers-count">0</strong></span>
+          <span>الخبرة: <strong id="prof-xp-text">0 / 50 XP</strong></span>
+          <div class="xp-bar-bg"><div id="prof-xp-fill" class="xp-bar-fill"></div></div>
+        </div>
+      </div>
+
+      <form onsubmit="saveProfileChanges(event)" class="grid-2">
+        <div class="field-group"><label>الاسم المستعار</label><input type="text" id="edit-nickname" /></div>
+        <div class="field-group"><label>اسم اليوزر (متاح التغيير مرة كل 30 يوماً)</label><input type="text" id="edit-username" oninput="filterUsernameInput(this)" /></div>
+        <div class="field-group"><label>البريد الإلكتروني</label><input type="email" id="edit-email" /></div>
+        <div class="field-group"><label>كلمة المرور الجديدة (اختياري)</label><input type="password" id="edit-password" placeholder="اتركها فارغة للإبقاء عليها" /></div>
+        <div class="field-group"><label>تغيير الصورة الرمزية</label><input type="file" accept="image/*" onchange="handleProfileImageUpload(event, 'avatar')" /></div>
+        <div class="field-group"><label>تغيير صورة البانر الخلفية</label><input type="file" accept="image/*" onchange="handleProfileImageUpload(event, 'banner')" /></div>
+        <div style="grid-column: 1 / -1; display:flex; gap:10px;">
+          <button type="submit" class="btn-gold-sm">حفظ التعديلات</button>
+          <button type="button" class="pill-btn ghost-btn" onclick="logoutAccount()">تسجيل الخروج</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة تنبيه اكتمال الخريطة قبل إنشاء كتاب -->
+  <div id="modal-book-precheck" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>تنبيه قبل بدء الكتاب</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-book-precheck')">×</button>
+      </div>
+      <p class="precheck-msg">
+        عزيزي الكاتب، لضمان تقديم تجربة غامرة ومتكاملة لقرائك دون أي تعارض في الأحداث أو المواقع الجغرافية، يرجى التأكد من اكتمال خريطتك وتثبيت شخصياتك وأحداثك الرئيسية قبل البدء بكتابة فصول كتابك.
+      </p>
+      <div class="field-group">
+        <label>اختر الخريطة المرتبطة بهذا الكتاب *</label>
+        <select id="select-map-for-book"></select>
+      </div>
+      <button type="button" class="btn-gold-lg w-full" onclick="confirmBookMapAndOpenEditor()">موافق، ابدأ الكتابة</button>
+    </div>
+  </div>
+
+  <!-- نافذة "انهِ كتابك" (خيارات الحرق وحجب الخريطة) -->
+  <div id="modal-finish-book" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3>إعدادات نشر الكتاب وخيارات القارئ</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-finish-book')">×</button>
+      </div>
+      <div class="grid-2">
+        <label class="setting-row">
+          <span>تفعيل درع منع الحرق (Spoiler Shield)</span>
+          <input type="checkbox" id="bk-opt-spoiler" checked />
+        </label>
+        <label class="setting-row">
+          <span>إخفاء الخريطة عن القارئ حتى صفحة محددة</span>
+          <input type="checkbox" id="bk-opt-hide-map" onchange="document.getElementById('bk-unlock-page-wrap').classList.toggle('hidden', !this.checked)" />
+        </label>
+        <div id="bk-unlock-page-wrap" class="field-group hidden">
+          <label>إظهار الخريطة بدءاً من الصفحة رقم:</label>
+          <input type="number" id="bk-unlock-page" value="3" min="1" max="50" />
+        </div>
+        <label class="setting-row">
+          <span>السماح بالتعليقات والتقييم على الكتاب</span>
+          <input type="checkbox" id="bk-opt-comments" checked />
+        </label>
+      </div>
+      <button type="button" class="btn-gold-lg w-full" onclick="publishCompletedBook()">نشر الكتاب وكسب الخبرة</button>
+    </div>
+  </div>
+
+  <!-- نافذة المقالات السريعة (حد أقصى 6 مقالات، 1 يومياً) -->
+  <div id="modal-quick-article" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>إنشاء مقال سريع / نظرية</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-quick-article')">×</button>
+      </div>
+      <p class="muted-text" style="margin-bottom:10px;">الحد المسموح: مقال واحد يومياً (الحد الأقصى للحساب 6 مقالات).</p>
+      <form onsubmit="publishQuickArticle(event)">
+        <div class="field-group"><label>عنوان المقال *</label><input type="text" id="art-title" required /></div>
+        <div class="field-group"><label>صورة مرفقة (اختياري)</label><input type="file" id="art-image" accept="image/*" /></div>
+        <div class="field-group"><label>محتوى المقال (صفحة واحدة) *</label><textarea id="art-body" rows="6" required></textarea></div>
+        <button type="submit" class="btn-gold-lg w-full">نشر المقال (+1.5 XP)</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة إنشاء مشروع خريطة جديد -->
+  <div id="modal-new-map" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>إنشاء خريطة عالم جديد</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-new-map')">×</button>
+      </div>
+      <form onsubmit="createWorldProject(event)">
+        <div class="field-group"><label>اسم العالم *</label><input type="text" id="new-world-name" required /></div>
+        <div class="field-group"><label>صورة الخريطة *</label><input type="file" id="new-world-file" accept="image/*" required /></div>
+        <button type="submit" class="btn-gold-lg w-full">ابدأ عالمك</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة الحدود المطورة -->
+  <div id="modal-border-save" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>تخصيص الحدود السياسية</h3>
+        <button type="button" class="close-x" onclick="cancelPolygonDraft()">×</button>
+      </div>
+      <div class="field-group"><label>اسم المملكة / الإقليم *</label><input type="text" id="bdr-name" required /></div>
+      <div class="field-group"><label>الحاكم (اختياري)</label><input type="text" id="bdr-ruler" /></div>
+      <div class="field-group"><label>لون المنطقة</label><input type="color" id="bdr-color" value="#D4AF37" /></div>
+      <button type="button" class="btn-gold-lg w-full" onclick="confirmSaveBorder()">تثبيت الحدود</button>
+    </div>
+  </div>
+
+  <!-- نافذة الشخصيات المرنة (مع أزرار تفعيل/إلغاء لكل حقل) -->
+  <div id="modal-characters-studio" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3>الشخصيات (<span id="studio-char-counter">0/30</span>)</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-characters-studio')">×</button>
+      </div>
+      <form onsubmit="addStudioCharacter(event)">
+        <div class="grid-2">
+          <div class="field-group"><label>اسم الشخصية *</label><input type="text" id="ch-name" required /></div>
+          <div class="field-group">
+            <label><input type="checkbox" checked onchange="toggleFieldInput('ch-title', this.checked)" /> اللقب / الرتبة</label>
+            <input type="text" id="ch-title" />
+          </div>
+          <div class="field-group">
+            <label><input type="checkbox" checked onchange="toggleFieldInput('ch-house', this.checked)" /> العائلة / السلالة</label>
+            <input type="text" id="ch-house" />
+          </div>
+          <div class="field-group">
+            <label><input type="checkbox" onchange="toggleFieldInput('ch-culture', this.checked)" /> المعتقد / الثقافة</label>
+            <input type="text" id="ch-culture" disabled placeholder="معطّل — فعّل المربع للكتابة" />
+          </div>
+          <div class="field-group">
+            <label><input type="checkbox" checked onchange="toggleFieldInput('ch-status', this.checked)" /> الحالة</label>
+            <select id="ch-status"><option value="حي">حي</option><option value="متوفى">متوفى</option><option value="مفقود">مفقود</option></select>
+          </div>
+          <div class="field-group"><label>صورة الشخصية (اختياري)</label><input type="file" id="ch-img" accept="image/*" /></div>
+        </div>
+        <div class="field-group"><label>نبذة مختصرة</label><textarea id="ch-bio" rows="2"></textarea></div>
+        <button type="submit" class="btn-gold-sm">حفظ الشخصية</button>
+      </form>
+      <div id="studio-chars-grid" class="chars-grid"></div>
+    </div>
+  </div>
+
+  <!-- نافذة الأحداث المرنة -->
+  <div id="modal-events-studio" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>إضافة حدث تاريخي</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-events-studio')">×</button>
+      </div>
+      <form onsubmit="prepareStudioEvent(event)">
+        <div class="field-group"><label>نوع الحدث</label>
+          <select id="ev-kind">
+            <option value="معركة / حرب">معركة / حرب</option>
+            <option value="معاهدة سلام">معاهدة سلام</option>
+            <option value="تحالف سياسي">تحالف سياسي</option>
+            <option value="زواج ملكي">زواج ملكي</option>
+            <option value="تتويج / انقلاب">تتويج / انقلاب</option>
+          </select>
+        </div>
+        <div class="field-group"><label>اسم الحدث *</label><input type="text" id="ev-title" required /></div>
+        <div class="field-group"><label>السنة</label><input type="number" id="ev-yr" value="1000" /></div>
+        <div class="field-group">
+          <label><input type="checkbox" checked onchange="toggleFieldInput('ev-parties', this.checked)" /> الأطراف والنتائج</label>
+          <textarea id="ev-parties" rows="2"></textarea>
+        </div>
+        <button type="submit" class="btn-gold-lg w-full">تثبيت الحدث على الخريطة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة المواقع والمدن المتنوعة -->
+  <div id="modal-cities-studio" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>إضافة موقع جغرافي</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-cities-studio')">×</button>
+      </div>
+      <form onsubmit="prepareStudioCity(event)">
+        <div class="field-group"><label>اسم الموقع *</label><input type="text" id="loc-name" required /></div>
+        <div class="field-group"><label>تصنيف الموقع</label>
+          <select id="loc-category">
+            <option value="عاصمة ملكية">عاصمة ملكية</option>
+            <option value="مدينة تجارية">مدينة تجارية</option>
+            <option value="ميناء بحري">ميناء بحري</option>
+            <option value="مخيم عسكري">مخيم عسكري</option>
+            <option value="قلعة حصينة">قلعة حصينة</option>
+            <option value="قرية ريفية">قرية ريفية</option>
+            <option value="أطلال قديمة">أطلال قديمة</option>
+          </select>
+        </div>
+        <div class="field-group"><label>وصف الموقع (اختياري)</label><textarea id="loc-desc" rows="2"></textarea></div>
+        <button type="submit" class="btn-gold-lg w-full">تثبيت على الخريطة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة قارئ الكتاب / المقال / التعليقات والإبلاغ -->
+  <div id="modal-reader" class="modal-backdrop hidden">
+    <div class="modal-box modal-lg">
+      <div class="modal-header">
+        <h3 id="reader-title">عنوان العمل</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-reader')">×</button>
+      </div>
+      <div id="reader-author-bar" class="reader-author-bar"></div>
+      <div id="reader-content-area" class="reader-content-area"></div>
+      <div id="reader-pagination" class="book-bottom-nav hidden">
+        <button type="button" class="pill-btn ghost-btn" onclick="readerPrevPage()">السابقة</button>
+        <span id="reader-page-num">1 / 1</span>
+        <button type="button" class="pill-btn gold-outline" onclick="readerNextPage()">التالية</button>
+      </div>
+      <!-- التعليقات -->
+      <div class="comments-box">
+        <h4>التعليقات</h4>
+        <div id="reader-comments-list" class="comments-list"></div>
+        <div class="comment-input-row">
+          <input type="text" id="new-comment-input" placeholder="أضف تعليقك..." />
+          <button type="button" class="pill-btn gold-fill-sm" onclick="submitWorkComment()">إرسال</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة اتصل بالدعم (2000 حرف) -->
+  <div id="modal-support" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>اتصل بالدعم الفني</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-support')">×</button>
+      </div>
+      <form onsubmit="submitSupportTicket(event)">
+        <div class="field-group"><label>الاسم المستعار *</label><input type="text" id="sup-alias" required /></div>
+        <div class="field-group">
+          <label>اشرح المشكلة (<span id="sup-char-count">0</span> / 2000 حرف) *</label>
+          <textarea id="sup-msg" rows="5" maxlength="2000" required oninput="document.getElementById('sup-char-count').textContent=this.value.length"></textarea>
+        </div>
+        <button type="submit" class="btn-gold-lg w-full">إرسال التذكرة</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة الإبلاغ عن كاتب أو محتوى -->
+  <div id="modal-report" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>الإبلاغ عن مخالفة</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-report')">×</button>
+      </div>
+      <form onsubmit="submitUserReport(event)">
+        <div class="field-group"><label>سبب البلاغ *</label>
+          <select id="rep-reason">
+            <option value="نشر صور إباحية أو مخلة">نشر صور إباحية أو مخلة</option>
+            <option value="استعمال لغة مسيئة أو سب">استعمال لغة مسيئة أو سب</option>
+            <option value="سرقة أدبية أو انتحال محتوى">سرقة أدبية أو انتحال محتوى</option>
+            <option value="حرق متعمد للأحداث">حرق متعمد للأحداث</option>
+            <option value="محتوى مضلل أو سبام">محتوى مضلل أو سبام</option>
+          </select>
+        </div>
+        <div class="field-group"><label>تفاصيل إضافية</label><textarea id="rep-notes" rows="3"></textarea></div>
+        <button type="submit" class="btn-gold-lg w-full">إرسال البلاغ</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة الرسائل الواردة -->
+  <div id="modal-inbox" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h3>صندوق الرسائل</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-inbox')">×</button>
+      </div>
+      <div id="inbox-messages-list" class="settings-list"></div>
+    </div>
+  </div>
+
+  <!-- نافذة الأسئلة الشائعة (30 سؤال) -->
   <div id="modal-faq" class="modal-backdrop hidden">
     <div class="modal-box modal-lg">
       <div class="modal-header">
-        <h3 data-i18n="faqModalTitle">كيفية البدء؟ — الدليل الشامل لمنصة #مَدار (30 سؤالاً وجواباً)</h3>
-        <button class="close-x" onclick="closeModal('modal-faq')">×</button>
+        <h3>الدليل الشامل لمنصة #مَدار (30 سؤالاً وجواباً)</h3>
+        <button type="button" class="close-x" onclick="closeModal('modal-faq')">×</button>
       </div>
-      <div id="faq-accordion-list" class="faq-list">
-        <!-- الـ 30 سؤالاً تُولّد تلقائياً -->
-      </div>
-    </div>
-  </div>
-
-  <!-- نافذة إنشاء مشروع جديد (+) -->
-  <div id="modal-new-project" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 data-i18n="newWorldTitle">إنشاء عالم جديد</h3>
-        <button class="close-x" onclick="closeModal('modal-new-project')">×</button>
-      </div>
-      <form onsubmit="createNewProject(event)">
-        <div class="field-group">
-          <label data-i18n="projectNameLabel">اسم المشروع / العالم *</label>
-          <input type="text" id="new-project-name" required placeholder="مثال: ممالك الدماء — قارة لوناريس" />
-        </div>
-        <div class="field-group">
-          <label data-i18n="uploadMapLabel">ارفع صورة الخريطة (يفضل أفقية عالية الجودة) *</label>
-          <input type="file" id="new-project-map" accept="image/*" required onchange="previewUploadedMap(event)" />
-          <img id="new-map-preview" class="map-preview hidden" alt="Preview" />
-        </div>
-        <button type="submit" class="btn-gold-lg w-full start-world-btn">
-          <!-- أيقونة قلم ريشة ونجوم مخصصة -->
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#090B10" stroke-width="2">
-            <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/>
-            <line x1="16" y1="8" x2="2" y2="22"/>
-            <path d="M19 2l.6 1.4L21 4l-1.4.6L19 6l-.6-1.4L17 4l1.4-.6L19 2z" fill="#090B10"/>
-          </svg>
-          <span data-i18n="startWorldBtn">ابدأ عالمك</span>
-        </button>
-      </form>
-    </div>
-  </div>
-
-  <!-- نافذة تسمية الحدود السياسية -->
-  <div id="modal-border-info" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>تخصيص الحدود والمملكة</h3>
-        <button class="close-x" onclick="cancelCurrentPolygon()">×</button>
-      </div>
-      <div class="field-group">
-        <label>اسم المملكة / العائلة المالكة *</label>
-        <input type="text" id="border-name" placeholder="مثال: إمبراطورية هيسكار" />
-      </div>
-      <div class="field-group">
-        <label>الحاكم أو الأسرة الحاكمة</label>
-        <input type="text" id="border-ruler" placeholder="مثال: الملك أدريان" />
-      </div>
-      <div class="field-group">
-        <label>لون الحدود والمنطقة</label>
-        <input type="color" id="border-color" value="#D4AF37" />
-      </div>
-      <button class="btn-gold-lg w-full" onclick="saveCompletedBorder()">تثبيت الحدود على الخريطة</button>
-    </div>
-  </div>
-
-  <!-- نافذة إدارة الشخصيات (الحد الأقصى 30) -->
-  <div id="modal-characters" class="modal-backdrop hidden">
-    <div class="modal-box modal-lg">
-      <div class="modal-header">
-        <h3>سجل الشخصيات (<span id="char-count-badge">0/30</span>)</h3>
-        <div class="header-actions">
-          <button class="icon-circle-btn gold-fill" onclick="showCharacterForm()" title="إضافة شخصية">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#090B10" stroke-width="2.5">
-              <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-          </button>
-          <button class="close-x" onclick="closeModal('modal-characters')">×</button>
-        </div>
-      </div>
-
-      <!-- نموذج إضافة شخصية (10 حقول) -->
-      <form id="character-form" class="hidden" onsubmit="saveCharacter(event)">
-        <div class="grid-form-2">
-          <div class="field-group"><label>1. الاسم الكامل *</label><input type="text" id="char-name" required /></div>
-          <div class="field-group"><label>2. اللقب / الكنية</label><input type="text" id="char-title" /></div>
-          <div class="field-group"><label>3. العمر</label><input type="text" id="char-age" /></div>
-          <div class="field-group"><label>4. المنصب / الرتبة</label><input type="text" id="char-role" /></div>
-          <div class="field-group"><label>5. العائلة / السلالة</label><input type="text" id="char-house" /></div>
-          <div class="field-group"><label>6. المملكة / المدينة</label><input type="text" id="char-kingdom" /></div>
-          <div class="field-group"><label>7. الثقافة والمعتقد</label><input type="text" id="char-culture" /></div>
-          <div class="field-group"><label>8. الحالة</label>
-            <select id="char-status">
-              <option value="حي">حي</option>
-              <option value="متوفى">متوفى</option>
-              <option value="مفقود">مفقود</option>
-            </select>
-          </div>
-          <div class="field-group"><label>9. فصل الظهور (لمنع الحرق)</label><input type="number" id="char-chapter" value="1" min="1" /></div>
-          <div class="field-group"><label>10. صورة الشخصية</label><input type="file" id="char-avatar" accept="image/*" /></div>
-        </div>
-        <div class="field-group"><label>السيرة الذاتية والعلاقات</label><textarea id="char-bio" rows="3"></textarea></div>
-        <div class="form-btns">
-          <button type="submit" class="btn-gold-lg">حفظ الشخصية</button>
-          <button type="button" class="pill-btn ghost-btn" onclick="hideCharacterForm()">إلغاء</button>
-        </div>
-      </form>
-
-      <div id="characters-list-grid" class="chars-grid"></div>
-    </div>
-  </div>
-
-  <!-- نافذة إدارة الأحداث (المعارك، السلام، التحالفات، إلخ) -->
-  <div id="modal-events" class="modal-backdrop hidden">
-    <div class="modal-box modal-lg">
-      <div class="modal-header">
-        <h3>إنشاء حدث تاريخي في العالم</h3>
-        <button class="close-x" onclick="closeModal('modal-events')">×</button>
-      </div>
-
-      <div class="event-types-grid" id="event-type-selector">
-        <button type="button" class="ev-type-pill active" onclick="selectEventType('battle', this)">معركة / حرب</button>
-        <button type="button" class="ev-type-pill" onclick="selectEventType('peace', this)">معاهدة سلام</button>
-        <button type="button" class="ev-type-pill" onclick="selectEventType('alliance', this)">تحالف سياسي</button>
-        <button type="button" class="ev-type-pill" onclick="selectEventType('marriage', this)">زواج ملكي</button>
-        <button type="button" class="ev-type-pill" onclick="selectEventType('coronation', this)">تتويج / انقلاب</button>
-      </div>
-
-      <form id="event-form" onsubmit="prepareEventPlacement(event)">
-        <div id="dynamic-event-fields" class="grid-form-2"></div>
-        <button type="submit" class="btn-gold-lg w-full">إنشاء الحدث وتحديد مكانه على الخريطة</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- نافذة إضافة مدينة / قرية / ثقافة -->
-  <div id="modal-city" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>إضافة مدينة أو قرية</h3>
-        <button class="close-x" onclick="closeModal('modal-city')">×</button>
-      </div>
-      <form onsubmit="prepareCityPlacement(event)">
-        <div class="field-group"><label>اسم المدينة / القلعة *</label><input type="text" id="city-name" required /></div>
-        <div class="field-group"><label>النوع</label>
-          <select id="city-type">
-            <option value="عاصمة">عاصمة كبرى</option>
-            <option value="مدينة">مدينة</option>
-            <option value="قلعة">قلعة حصينة</option>
-            <option value="قرية">قرية</option>
-          </select>
-        </div>
-        <div class="field-group"><label>الثقافة والعملة</label><input type="text" id="city-culture" placeholder="مثال: الثقافة الشمالية — العملة: التاج الذهبي" /></div>
-        <div class="field-group"><label>عدد السكان والتفاصيل</label><textarea id="city-desc" rows="2"></textarea></div>
-        <button type="submit" class="btn-gold-lg w-full">تثبيت المدينة على الخريطة</button>
-      </form>
-    </div>
-  </div>
-
-  <!-- نافذة مقياس الخريطة وحاسبة السفر -->
-  <div id="modal-scale" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3>مقياس الخريطة وحاسبة السفر</h3>
-        <button class="close-x" onclick="closeModal('modal-scale')">×</button>
-      </div>
-      <div class="field-group">
-        <label>نسبة تكبير الخريطة (%)</label>
-        <input type="range" id="map-zoom-slider" min="50" max="250" value="100" oninput="setManualZoom(this.value)" />
-      </div>
-      <div class="field-group">
-        <label>كل 100 بكسل على الخريطة تعادل (بالكيلومتر):</label>
-        <input type="number" id="scale-km-input" value="50" min="1" />
-      </div>
-      <button class="btn-gold-lg w-full" onclick="saveScaleSettings()">حفظ المقياس</button>
-    </div>
-  </div>
-
-  <!-- نافذة عرض تفاصيل العنصر عند الضغط عليه في الخريطة -->
-  <div id="modal-pin-details" class="modal-backdrop hidden">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="pin-detail-title">تفاصيل</h3>
-        <button class="close-x" onclick="closeModal('modal-pin-details')">×</button>
-      </div>
-      <div id="pin-detail-body" class="pin-detail-body"></div>
+      <div id="faq-list-box" class="faq-stack"></div>
     </div>
   </div>
 
