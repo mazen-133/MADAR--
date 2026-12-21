@@ -1,154 +1,294 @@
 /* ==========================================================================
-   #مَدار (MADAR) — Core Architecture, Bilingual Engine & Map Studio
+   #مَدار (MADAR v2.0) — Complete Isolated Engine (Zero Conflict)
    ========================================================================== */
 
-let currentLang = localStorage.getItem("madar_lang") || "ar";
-let currentUser = JSON.parse(localStorage.getItem("madar_current_user") || "null");
-let projects = [];
-let activeProject = null;
-let autoSaveTimer = null;
+const DB_KEYS = {
+  LANG: "madar_v2_lang",
+  SETTINGS: "madar_v2_settings",
+  USERS: "madar_v2_users",
+  SESSION: "madar_v2_session",
+  WORKS: "madar_v2_works",
+  TICKETS: "madar_v2_tickets",
+  REPORTS: "madar_v2_reports",
+  DEVICE_BAN: "madar_v2_device_ban_record"
+};
 
-// حالة التفاعل على الخريطة
-let currentTool = "navigate";
-let mapTransform = { x: 0, y: 0, scale: 1 };
-let isPanning = false;
-let startPan = { x: 0, y: 0 };
-let initialPinchDist = 0;
-let initialPinchScale = 1;
+let appLang = localStorage.getItem(DB_KEYS.LANG) || "ar";
+let sysSettings = JSON.parse(localStorage.getItem(DB_KEYS.SETTINGS) || '{"animatedBg":true,"introAnim":true,"autoSaveMs":180000,"maxZoom":400}');
+let sessionUser = JSON.parse(localStorage.getItem(DB_KEYS.SESSION) || "null");
 
-// الرسم والحدود والتثبيت
-let isDrawing = false;
-let brushColor = "#D4AF37";
-let brushSize = 4;
-let drawMode = "brush"; // brush | eraser | bucket
-let activePolygonPoints = [];
-let pendingPlacement = null; // { kind: 'event' | 'city' | 'character', data: {...} }
-let undoStack = [];
-let redoStack = [];
+// حالة الاستوديو
+let activeWorld = null;
+let studioAutoSaveTimer = null;
+let studioTool = "pan";
+let cam = { x: 0, y: 0, scale: 1 };
+let isDraggingCam = false;
+let dragOrigin = { x: 0, y: 0 };
+let pinchStartDist = 0;
+let pinchStartScale = 1;
 
-// فلترة الزمن والفصول
-let filterMaxYear = 2000;
-let filterMaxChapter = 50;
+let isPainting = false;
+let paintMode = "brush"; // brush | bucket | eraser
+let paintColor = "#D4AF37";
+let paintBrushSize = 5;
+let polygonDraft = [];
+let mapPinPlacement = null;
+let studioUndoStack = [];
+let studioRedoStack = [];
+let studioYearFilter = 2000;
 
-// قاموس اللغتين
-const i18n = {
+// حالة محرر الكتب والقارئ
+let draftBook = null;
+let draftBookPageIdx = 0;
+let currentFeedTab = "books";
+let activeReaderWork = null;
+let activeReaderPage = 0;
+
+/* ==========================================================================
+   1. قاموس الترجمة الكامل (العربية / الإنجليزية 100%)
+   ========================================================================== */
+const TRANSLATIONS = {
   ar: {
     brandName: "#مَدار",
-    heroBadge: "منصة الكتّاب وبناة العوالم",
-    heroHeadline: "قم ببناء تفاصيل عالمك واجعلها عامة للجميع! يفضل اختيار خريطة أفقية وأن تحتوي على تضاريس وتكون عالية الجودة.",
+    skipBtn: "تخطي",
+    introTagline: "عالمك الخيالي.. ينبض بالحياة",
     signInBtn: "تسجيل الدخول",
-    createAccountLink: "إنشاء حساب",
-    howToStartBtn: "كيفية البدء؟",
-    publicWorldsTitle: "عوالم منشورة للقراء",
-    logoutBtn: "خروج",
-    dashSubtitle: "أدر عوالمك، خرائطك، شخصياتك، وحروبك في مكان واحد",
-    quotaLabel: "المشاريع المستخدمة:",
-    backToDash: "المشاريع",
+    heroBadge: "منصة بناء العوالم والروايات التفاعلية",
+    heroHeadline: "قم ببناء تفاصيل عالمك واجعلها عامة للجميع! يفضل اختيار خريطة أفقية وأن تحتوي على تضاريس وتكون عالية الجودة.",
+    startNowBtn: "ابدأ رحلتك الآن",
+    createAccountLink: "إنشاء حساب جديد",
+    myMapsBtn: "خرائطي وعوالمي",
+    createBookBtn: "إنشاء كتاب",
+    createArticleBtn: "أنشئ مقالاتك",
+    topBooksTab: "أعلى الكتب تقييماً وإعجاباً",
+    topArticlesTab: "المقالات السريعة",
+    topAuthorsTab: "الحسابات الأكثر متابعين",
+    exploreMapsTab: "استكشاف الخرائط",
+    sortTop: "الأعلى تقييماً وإعجاباً",
+    sortNewest: "الأحدث نشراً",
+    sortFollowers: "الأكثر متابعين",
+    easyStartHeading: "كيف تبدأ بأسهل طريقة؟",
+    step1Title: "ارفع خريطة عالمك",
+    step1Desc: "أنشئ مشروعاً جديداً وارفع صورة خريطتك الأفقية عالية الجودة لتبدأ التخصيص الفوري.",
+    step2Title: "أضف الحدود والشخصيات",
+    step2Desc: "حدد الممالك، ثبّت المدن والموانئ والمعارك، وأنشئ بطاقات شخصياتك بالخيارات التي تناسبك.",
+    step3Title: "اكتب كتابك وانشره للقراء",
+    step3Desc: "اربط روايتك بخريطتك التفاعلية، فعّل حماية الحرق، وشارك إبداعك لترتقي في رتب الكتّاب.",
+    allFaqBtn: "الأسئلة الشائعة والدليل الكامل (30 سؤالاً)",
+    supportBtn: "اتصل بالدعم",
+    twitterAnnounce: "كل تحديث يعلن عنه هنا 👈",
+    dashSub: "يمكنك إنشاء حتى 5 خرائط عوالم مستقلة",
+    quotaWord: "المشاريع:",
+    newMapBtn: "+ خريطة جديدة",
+    homeBtn: "الرئيسية",
+    backBtn: "رجوع",
     saveBtn: "حفظ",
-    exportImgBtn: "تصدير صورة",
-    publishBtn: "نشر للقراء",
-    toolNav: "تحريك",
-    toolScale: "المقياس",
+    exportBtn: "تصدير",
+    publishMapBtn: "نشر للقراء",
+    toolPan: "تحريك",
     toolDraw: "الرسم",
     toolBorders: "الحدود",
     toolChars: "الشخصيات",
     toolEvents: "الأحداث",
-    toolCities: "المدن",
-    toolSmart: "الزمن والطبقات",
-    smartTitle: "أدوات العالم الذكية",
-    timelineYear: "السنة الزمنية:",
-    spoilerChapter: "وضع القارئ (الفصل):",
-    layerBorders: "الحدود السياسية",
-    layerCities: "المدن والثقافات",
+    toolCities: "المواقع",
+    toolLayers: "الطبقات",
+    layersTitle: "التحكم بالطبقات والزمن",
+    yearLabel: "السنة الزمنية:",
+    labelScaleWord: "حجم الأسماء والرموز:",
+    layerBorders: "الحدود",
+    layerCities: "المواقع",
     layerChars: "الشخصيات",
-    layerEvents: "الأحداث والمعارك",
-    relGraphBtn: "عرض شجرة العلاقات والتحالفات",
-    faqModalTitle: "كيفية البدء؟ — الدليل الشامل لمنصة #مَدار (30 سؤالاً وجواباً)",
-    newWorldTitle: "إنشاء عالم جديد",
-    projectNameLabel: "اسم المشروع / العالم *",
-    uploadMapLabel: "ارفع صورة الخريطة (يفضل أفقية عالية الجودة) *",
-    startWorldBtn: "ابدأ عالمك"
+    layerEvents: "الأحداث",
+    cancelBtn: "إلغاء",
+    finishBookBtn: "انهِ كتابك",
+    prevPageBtn: "← الصفحة السابقة",
+    nextPageBtn: "+ صفحة جديدة",
+    settingsTitle: "إعدادات المنصة والاستوديو"
   },
   en: {
     brandName: "#MADAR",
-    heroBadge: "Worldbuilding Platform for Authors",
-    heroHeadline: "Build your world's details and make them public for everyone! It is recommended to choose a horizontal, high-quality topographic map.",
+    skipBtn: "Skip",
+    introTagline: "Your Fictional World.. Comes Alive",
     signInBtn: "Sign In",
-    createAccountLink: "Create Account",
-    howToStartBtn: "How to Start?",
-    publicWorldsTitle: "Published Worlds for Readers",
-    logoutBtn: "Logout",
-    dashSubtitle: "Manage your worlds, maps, characters, and wars in one place",
-    quotaLabel: "Projects Used:",
-    backToDash: "Projects",
+    heroBadge: "Interactive Worldbuilding & Novel Platform",
+    heroHeadline: "Build your world's details and make them public for everyone! Choose a horizontal, high-quality topographic map.",
+    startNowBtn: "Start Your Journey",
+    createAccountLink: "Create New Account",
+    myMapsBtn: "My Maps & Worlds",
+    createBookBtn: "Create Book",
+    createArticleBtn: "Write Quick Article",
+    topBooksTab: "Top Rated & Liked Books",
+    topArticlesTab: "Quick Articles",
+    topAuthorsTab: "Most Followed Authors",
+    exploreMapsTab: "Explore Maps",
+    sortTop: "Highest Rated & Liked",
+    sortNewest: "Newest First",
+    sortFollowers: "Most Followed",
+    easyStartHeading: "How to Start in the Easiest Way?",
+    step1Title: "Upload Your World Map",
+    step1Desc: "Create a new world project and upload a high-resolution horizontal map to start customizing.",
+    step2Title: "Add Borders & Characters",
+    step2Desc: "Draw kingdoms, pin cities, ports, and battles, and customize character cards with flexible fields.",
+    step3Title: "Write & Publish Your Book",
+    step3Desc: "Link your novel to your interactive map, enable spoiler protection, and rank up as an author.",
+    allFaqBtn: "Complete FAQ Guide (30 Questions)",
+    supportBtn: "Contact Support",
+    twitterAnnounce: "Every update is announced here 👈",
+    dashSub: "Create and manage up to 5 independent world maps",
+    quotaWord: "Projects:",
+    newMapBtn: "+ New Map",
+    homeBtn: "Home",
+    backBtn: "Back",
     saveBtn: "Save",
-    exportImgBtn: "Export PNG",
-    publishBtn: "Publish",
-    toolNav: "Pan",
-    toolScale: "Scale",
+    exportBtn: "Export",
+    publishMapBtn: "Publish",
+    toolPan: "Pan",
     toolDraw: "Draw",
     toolBorders: "Borders",
     toolChars: "Characters",
     toolEvents: "Events",
-    toolCities: "Cities",
-    toolSmart: "Timeline & Layers",
-    smartTitle: "Smart World Tools",
-    timelineYear: "Timeline Year:",
-    spoilerChapter: "Spoiler-Free Chapter:",
-    layerBorders: "Political Borders",
-    layerCities: "Cities & Cultures",
+    toolCities: "Locations",
+    toolLayers: "Layers",
+    layersTitle: "Layers & Timeline Control",
+    yearLabel: "Timeline Year:",
+    labelScaleWord: "Labels & Pins Scale:",
+    layerBorders: "Borders",
+    layerCities: "Locations",
     layerChars: "Characters",
-    layerEvents: "Events & Battles",
-    relGraphBtn: "View Relationship & Alliance Web",
-    faqModalTitle: "How to Start? — Complete #MADAR Guide (30 Q&As)",
-    newWorldTitle: "Create a New World",
-    projectNameLabel: "Project / World Name *",
-    uploadMapLabel: "Upload Map Image (Horizontal HD recommended) *",
-    startWorldBtn: "Start Your World"
+    layerEvents: "Events",
+    cancelBtn: "Cancel",
+    finishBookBtn: "Finish Book",
+    prevPageBtn: "← Previous Page",
+    nextPageBtn: "+ New Page",
+    settingsTitle: "Platform & Studio Settings"
   }
 };
 
-// 30 سؤالاً وجواباً لقسم "كيفية البدء؟"
-const faqData = [
-  { q: "1. ما هي منصة #مَدار وكيف تخدم الكتّاب والروائيين؟", a: "منصة تفاعلية تتيح للكتّاب رفع خرائط عوالمهم الخيالية أو التاريخية وإضافة الحدود، الشخصيات، المعارك، والمدن لمشاركتها مع القراء بسهولة." },
-  { q: "2. ما هي أفضل مواصفات لصورة الخريطة قبل رفعها؟", a: "يُفضل اختيار صورة أفقية (Landscape) عالية الدقة وتحتوي على تضاريس واضحة (جبال، أنهار، بحار) لتسهيل رسم الحدود وتوزيع المدن." },
-  { q: "3. كيف أنشئ حساباً جديداً في المنصة؟", a: "اضغط على (إنشاء حساب) في الواجهة الرئيسية، أدخل بريدك الإلكتروني، كلمة مرور قوية، واسم مستخدم بالحروف العربية أو الإنجليزية والأرقام فقط، ثم وافق على الشروط." },
-  { q: "4. لماذا يُرفض اسم المستخدم أحياناً عند التسجيل؟", a: "للحفاظ على أمن وهوية المنصة، يُسمح فقط بالحروف العربية أو الإنجليزية والأرقام، ويُمنع استخدام المسافات أو الرموز الخاصة." },
-  { q: "5. كيف أعرف أن كلمة المرور التي اخترتها قوية؟", a: "تظهر أسفل خانة كلمة المرور ثلاث شرطات: حمراء (ضعيفة)، صفراء (متوسطة)، وخضراء (قوية جداً عند دمج الحروف والأرقام والرموز)." },
-  { q: "6. كم عدد المشاريع أو العوالم التي يمكنني إنشاؤها؟", a: "يتيح لك الحساب إنشاء وإدارة ما يصل إلى 5 مشاريع (عوالم) مستقلة في نفس الوقت مع عداد يوضح حصتك (مثل 1/5)." },
-  { q: "7. كيف أعدل اسم مشروعي أو أحذفه؟", a: "من لوحة المشاريع الرئيسية، ستجد بجانب كل مشروع أيقونة قلم لتعديل الاسم فوراً وأيقونة سلة مهملات لحذفه." },
-  { q: "8. كيف أحرك الخريطة وأكبرها على الجوال دون وضع نقاط بالخطأ؟", a: "استخدم إصبعين معاً للتحريك والتكبير (Pinch & Pan)، بينما تُستخدم اللمسة الواحدة بإصبع واحد لتنفيذ الأداة المختارة." },
-  { q: "9. كيف يعمل الحفظ التلقائي في الاستوديو؟", a: "يقوم النظام بحفظ جميع تعديلاتك تلقائياً كل 3 دقائق، بالإضافة إلى إمكانية الحفظ اليدوي في أي لحظة." },
-  { q: "10. هل يمكنني التراجع عن خطوة رسم قمت بها بالخطأ؟", a: "نعم، يوفر الشريط العلوي في الاستوديو أزرار تراجع (Undo) وإعادة (Redo) فورية." },
-  { q: "11. كيف أرسم حدود الممالك والعائلات الحاكمة؟", a: "اختر أداة (الحدود) من القائمة الجانبية، ثم اضغط نقاطاً متتالية حول حدود المملكة، وعند إغلاق المسار ستتمكن من تسمية المملكة واختيار لونها." },
-  { q: "12. ما الفرق بين أداة الرسم العادية وأداة الحدود؟", a: "أداة الرسم تمنحك فرشاة ودلو تعبئة لرسم التضاريس والأنهار، أما أداة الحدود فتبني مناطق سياسية تفاعلية تحمل اسم المملكة وحاكمها." },
-  { q: "13. كم شخصية يمكنني إضافتها في العالم الواحد؟", a: "يمكنك بناء سجل يضم حتى 30 شخصية في كل عالم، مع صورة وتفاصيل كاملة لكل شخصية." },
-  { q: "14. ما هي البيانات التي يمكنني تسجيلها لكل شخصية؟", a: "الاسم، اللقب، العمر، المنصب، العائلة، المملكة، الثقافة، الحالة (حي/متوفى)، فصل الظهور، والسيرة الذاتية، مع إمكانية تثبيتها على الخريطة." },
-  { q: "15. كيف أضيف معركة أو حرباً تاريخية على الخريطة؟", a: "اختر أداة (الأحداث) ذات أيقونة السيفين المتقاطعين، اختر (معركة / حرب)، املأ تفاصيل الجيوش والمنتصر والخسائر، ثم اضغط على موقعها في الخريطة لتثبيتها." },
-  { q: "16. هل توجد أحداث أخرى غير المعارك؟", a: "نعم، تشمل معاهدات السلام، التحالفات السياسية، الزواج الملكي، والتتويج أو الانقلابات، ولكل حدث حقوله الخاصة." },
-  { q: "17. كيف أضيف المدن والقرى والقلاع؟", a: "من أداة (المدن)، أدخل اسم المدينة ونوعها وثقافتها وعملتها، ثم اضغط على موقعها في الخريطة لتثبيتها." },
-  { q: "18. ما فائدة مقياس الخريطة (Map Scale)؟", a: "يسمح لك بتحديد كم كيلومتراً يعادل كل 100 بكسل على خريطتك لضبط أبعاد عالمك بدقة." },
-  { q: "19. كيف يعمل شريط الزمن التفاعلي (Timeline)؟", a: "من قائمة (الزمن والطبقات)، حرك شريط السنوات لتصفية الأحداث المعروضة على الخريطة حسب الحقبة الزمنية." },
-  { q: "20. ما هو وضع القارئ الخالي من الحرق (Spoiler-Free)؟", a: "ميزة تتيح للقارئ تحديد الفصل الذي وصل إليه في الرواية فتختفي الأحداث والشخصيات التي تظهر في الفصول اللاحقة." },
-  { q: "21. كيف أخفي بعض الطبقات إذا كثرت التفاصيل على الخريطة؟", a: "افتح (الزمن والطبقات) وأزل علامة الصح عن الطبقة التي تريد إخفاءها مؤقتاً مثل الحدود أو الشخصيات." },
-  { q: "22. كيف أعرض شجرة العلاقات بين الشخصيات؟", a: "من قائمة (الزمن والطبقات)، اضغط على (عرض شجرة العلاقات والتحالفات) لرؤية ارتباطات الشخصيات وعائلاتهم." },
-  { q: "23. كيف أصدّر خريطتي كصورة لحفظها أو طباعتها؟", a: "اضغط على زر (تصدير صورة) في الشريط العلوي للاستوديو لتحميل نسخة PNG عالية الجودة." },
-  { q: "24. كيف أنشر عالمي ليراه القراء في الواجهة الرئيسية؟", a: "اضغط على زر (نشر للقراء) داخل الاستوديو ليظهر عالمك في معرض العوالم العامة." },
-  { q: "25. هل يدعم الموقع اللغة الإنجليزية بالكامل؟", a: "نعم، زر تغيير اللغة في أعلى اليسار يحول الواجهة والاتجاه فوراً بين العربية والإنجليزية." },
-  { q: "26. أين تُحفظ بياناتي وصوري؟", a: "تُحفظ محلياً في قاعدة بيانات متصفحك (IndexedDB) لضمان السرعة والخصوصية التامة دون الحاجة لرفع ملفاتك لخوادم خارجية." },
-  { q: "27. هل تُرد الأموال في حال وجود خدمات مدفوعة مستقبلاً؟", a: "وفقاً لبنود السياسة، جميع المدفوعات والخدمات الرقمية نهائية والأموال لا تُرد ولا تُستبدل." },
-  { q: "28. ماذا يحدث إذا مسحت بيانات المتصفح؟", a: "بما أن التخزين محلي لخصوصيتك، مسح بيانات الموقع يحذف المشاريع المحفوظة محلياً، لذا ننصح بتصدير صور خرائطك دورياً." },
-  { q: "29. هل أستطيع استخدام #مَدار على الجوال والآيباد والكمبيوتر؟", a: "نعم، التصميم متجاوب بالكامل ويدعم اللمس المزدوج على الهواتف والأجهزة اللوحية." },
-  { q: "30. كيف أبدأ الآن بأسرع خطوة؟", a: "أنشئ حسابك مجاناً، اضغط علامة (+) لرفع صورة خريطتك، وابدأ بوضع أول مدينة أو معركة في عالمك!" }
-];
+window.toggleAppLanguage = function () {
+  appLang = appLang === "ar" ? "en" : "ar";
+  localStorage.setItem(DB_KEYS.LANG, appLang);
+  applyTranslations();
+  renderDiscoverFeed();
+};
+
+function applyTranslations() {
+  document.documentElement.lang = appLang;
+  document.documentElement.dir = appLang === "ar" ? "rtl" : "ltr";
+  document.getElementById("lang-switch-btn").textContent = appLang === "ar" ? "English" : "العربية";
+
+  const dict = TRANSLATIONS[appLang];
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key]) el.textContent = dict[key];
+  });
+}
 
 /* ==========================================================================
-   1. الخلفية الكرتوغرافية المتحركة (Animated Topographic Canvas)
+   2. بصمة الجهاز والحماية التلقائية ضد المحتوى الإباحي
    ========================================================================== */
-function initTopographicBackground() {
-  const canvas = document.getElementById("topo-canvas");
+function getDeviceFingerprint() {
+  const raw = [
+    navigator.userAgent,
+    screen.width + "x" + screen.height,
+    Intl.DateTimeFormat().resolvedOptions().timeZone,
+    navigator.language
+  ].join("|");
+  let hash = 0;
+  for (let i = 0; i < raw.length; i++) {
+    hash = (hash << 5) - hash + raw.charCodeAt(i);
+    hash |= 0;
+  }
+  return "DEV_" + Math.abs(hash);
+}
+
+function checkDeviceBanStatus() {
+  const devId = getDeviceFingerprint();
+  const bans = JSON.parse(localStorage.getItem(DB_KEYS.DEVICE_BAN) || "{}");
+  const rec = bans[devId];
+  if (!rec) return false;
+
+  if (rec.permanent) {
+    alert("هذا الجهاز محظور نهائياً من استخدام منصة #مَدار بسبب تكرار مخالفات المحتوى.");
+    return true;
+  }
+  if (rec.until && Date.now() < rec.until) {
+    const daysLeft = Math.ceil((rec.until - Date.now()) / (1000 * 60 * 60 * 24));
+    alert(`هذا الجهاز محظور مؤقتاً لمدة ${daysLeft} يوم/أيام بسبب مخالفة سياسة المحتوى.`);
+    return true;
+  }
+  return false;
+}
+
+function triggerViolationStrike(reasonText) {
+  const devId = getDeviceFingerprint();
+  const bans = JSON.parse(localStorage.getItem(DB_KEYS.DEVICE_BAN) || "{}");
+  const rec = bans[devId] || { strikes: 0, until: 0, permanent: false };
+  rec.strikes += 1;
+
+  if (rec.strikes === 1) {
+    rec.until = Date.now() + 3 * 24 * 60 * 60 * 1000;
+    alert(`تم رصد وحذف محتوى مخالف (${reasonText}). تم حظر الجهاز لمدة 3 أيام (المخالفة الأولى).`);
+  } else if (rec.strikes === 2) {
+    rec.until = Date.now() + 7 * 24 * 60 * 60 * 1000;
+    alert(`المخالفة الثانية: تم حظر الجهاز لمدة 7 أيام.`);
+  } else {
+    rec.permanent = true;
+    alert(`المخالفة الثالثة: تم حظر هذا الجهاز نهائياً من المنصة.`);
+  }
+
+  bans[devId] = rec;
+  localStorage.setItem(DB_KEYS.DEVICE_BAN, JSON.stringify(bans));
+  logoutAccount();
+}
+
+// فحص سريع للصورة المرفوعة (فحص نسبة درجات البشرة العارية والكلمات المحظورة في اسم الملف)
+async function scanUploadedImageSafety(file) {
+  const badWords = ["nsfw", "porn", "nude", "xxx", "sex", "اباحي", "عاري"];
+  const fname = file.name.toLowerCase();
+  if (badWords.some((w) => fname.includes(w))) {
+    triggerViolationStrike("اسم ملف غير لائق");
+    return false;
+  }
+
+  return new Promise((resolve) => {
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const c = document.createElement("canvas");
+        c.width = 64;
+        c.height = 64;
+        const ctx = c.getContext("2d");
+        ctx.drawImage(img, 0, 0, 64, 64);
+        const data = ctx.getImageData(0, 0, 64, 64).data;
+        let skinPixels = 0;
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i], g = data[i + 1], b = data[i + 2];
+          if (r > 95 && g > 40 && b > 20 && r > g && r > b && Math.abs(r - g) > 15) {
+            skinPixels++;
+          }
+        }
+        const ratio = skinPixels / (64 * 64);
+        if (ratio > 0.72) {
+          triggerViolationStrike("محتوى بصري مخالف للسياسة");
+          resolve(false);
+        } else {
+          resolve(ev.target.result);
+        }
+      };
+      img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ==========================================================================
+   3. الافتتاحية والخلفية الكرتوغرافية والإعدادات
+   ========================================================================== */
+function initBackgroundCanvas() {
+  const canvas = document.getElementById("madar-bg-canvas");
   const ctx = canvas.getContext("2d");
-  let time = 0;
+  let t = 0;
 
   function resize() {
     canvas.width = window.innerWidth;
@@ -157,283 +297,360 @@ function initTopographicBackground() {
   resize();
   window.addEventListener("resize", resize);
 
-  function render() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    time += 0.004;
-
-    // رسم خطوط تضاريس كرتوغرافية متموجة
-    const lines = 14;
-    for (let i = 0; i < lines; i++) {
-      ctx.beginPath();
-      ctx.strokeStyle = i % 3 === 0 ? "rgba(212, 175, 55, 0.35)" : "rgba(148, 163, 184, 0.16)";
-      ctx.lineWidth = i % 3 === 0 ? 1.4 : 0.9;
-
-      const baseY = (canvas.height / (lines + 1)) * (i + 1);
-      for (let x = 0; x <= canvas.width; x += 24) {
-        const wave1 = Math.sin(x * 0.003 + time + i * 0.6) * 32;
-        const wave2 = Math.cos(x * 0.007 - time * 0.8 + i) * 16;
-        const y = baseY + wave1 + wave2;
-        if (x === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+  function loop() {
+    if (sysSettings.animatedBg) {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      t += 0.005;
+      for (let i = 0; i < 12; i++) {
+        ctx.beginPath();
+        ctx.strokeStyle = i % 3 === 0 ? "rgba(212, 175, 55, 0.32)" : "rgba(148, 163, 184, 0.14)";
+        ctx.lineWidth = 1.2;
+        const baseY = (canvas.height / 13) * (i + 1);
+        for (let x = 0; x <= canvas.width; x += 26) {
+          const y = baseY + Math.sin(x * 0.003 + t + i * 0.6) * 28;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
       }
-      ctx.stroke();
+    } else {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
     }
-
-    // خطوط طول وعرض ملاحية خفيفة
-    ctx.strokeStyle = "rgba(212, 175, 55, 0.07)";
-    ctx.lineWidth = 1;
-    const step = 140;
-    for (let gx = (time * 15) % step; gx < canvas.width; gx += step) {
-      ctx.beginPath();
-      ctx.moveTo(gx, 0);
-      ctx.lineTo(gx, canvas.height);
-      ctx.stroke();
-    }
-
-    requestAnimationFrame(render);
+    requestAnimationFrame(loop);
   }
-  render();
+  loop();
 }
 
-/* ==========================================================================
-   2. نظام اللغات والتنقل بين الواجهات
-   ========================================================================== */
-function applyLanguage(lang) {
-  currentLang = lang;
-  localStorage.setItem("madar_lang", lang);
-  document.documentElement.lang = lang;
-  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-
-  const langBtn = document.getElementById("lang-btn");
-  if (langBtn) langBtn.textContent = lang === "ar" ? "English" : "العربية";
-
-  const dict = i18n[lang];
-  document.querySelectorAll("[data-i18n]").forEach((el) => {
-    const key = el.getAttribute("data-i18n");
-    if (dict[key]) el.textContent = dict[key];
-  });
+function handleIntroSequence() {
+  const overlay = document.getElementById("madar-intro-overlay");
+  if (!sysSettings.introAnim) {
+    overlay.classList.add("hidden");
+    return;
+  }
+  setTimeout(() => {
+    overlay.classList.add("fade-out");
+  }, 3600);
 }
 
-window.toggleLanguage = function () {
-  applyLanguage(currentLang === "ar" ? "en" : "ar");
+window.skipIntroAnimation = function () {
+  document.getElementById("madar-intro-overlay").classList.add("fade-out");
 };
 
-function switchView(viewId) {
-  document.querySelectorAll(".view-section").forEach((sec) => sec.classList.remove("active"));
-  document.getElementById(viewId).classList.add("active");
+window.openSettingsModal = function () {
+  document.getElementById("set-animated-bg").checked = sysSettings.animatedBg;
+  document.getElementById("set-intro-anim").checked = sysSettings.introAnim;
+  document.getElementById("set-autosave-interval").value = String(sysSettings.autoSaveMs);
+  document.getElementById("set-max-zoom").value = sysSettings.maxZoom;
+  document.getElementById("set-max-zoom-val").textContent = sysSettings.maxZoom + "%";
+  document.getElementById("modal-settings").classList.remove("hidden");
+};
 
-  const dashTop = document.getElementById("dashboard-top-actions");
-  dashTop.style.display = currentUser && viewId === "view-dashboard" ? "flex" : "none";
-}
-
-window.goHome = function () {
-  if (currentUser) switchView("view-dashboard");
-  else switchView("view-landing");
+window.saveSystemSettings = function () {
+  sysSettings.animatedBg = document.getElementById("set-animated-bg").checked;
+  sysSettings.introAnim = document.getElementById("set-intro-anim").checked;
+  sysSettings.autoSaveMs = Number(document.getElementById("set-autosave-interval").value);
+  sysSettings.maxZoom = Number(document.getElementById("set-max-zoom").value);
+  localStorage.setItem(DB_KEYS.SETTINGS, JSON.stringify(sysSettings));
 };
 
 /* ==========================================================================
-   3. الأسئلة الشائعة (30 سؤالاً وجواباً)
+   4. نظام الخبرة والرتب التصاعدي (المستوى 1 إلى 36)
    ========================================================================== */
-function buildFaqAccordion() {
-  const container = document.getElementById("faq-accordion-list");
-  container.innerHTML = faqData
-    .map(
-      (item, idx) => `
-      <div class="faq-item" id="faq-${idx}">
-        <button type="button" class="faq-question" onclick="toggleFaqItem(${idx})">
-          <span>${item.q}</span>
-          <span class="faq-plus">+</span>
-        </button>
-        <div class="faq-answer">${item.a}</div>
-      </div>
-    `
-    )
-    .join("");
+function calculateLevelFromXP(xp) {
+  let level = 1;
+  let required = 50;
+  let remaining = xp;
+  while (remaining >= required && level < 36) {
+    remaining -= required;
+    level++;
+    required = Math.round(50 * Math.pow(level, 1.45));
+  }
+  if (level >= 36) return { level: 36, current: 12500, nextReq: 12500 };
+  return { level, current: Math.round(remaining), nextReq: required };
 }
 
-window.toggleFaqItem = function (idx) {
-  document.getElementById(`faq-${idx}`).classList.toggle("open");
-};
+function getRankMetadata(level) {
+  if (level >= 36) return { title: "كاتبٍ المفضل", color: "#F3E5AB", bg: "rgba(212,175,55,0.28)" };
+  if (level >= 27) return { title: "الأقلام تكتب", color: "#FB7185", bg: "rgba(225,29,72,0.22)" };
+  if (level >= 20) return { title: "رهيب بالكتابة", color: "#FB923C", bg: "rgba(249,115,22,0.22)" };
+  if (level >= 14) return { title: "كاتب جيد", color: "#C084FC", bg: "rgba(168,85,247,0.22)" };
+  if (level >= 9)  return { title: "كاتب متفاعل", color: "#38BDF8", bg: "rgba(56,189,248,0.22)" };
+  if (level >= 4)  return { title: "كاتب صاعد", color: "#34D399", bg: "rgba(16,185,129,0.22)" };
+  return { title: "كاتب مبتدئ", color: "#94A3B8", bg: "rgba(148,163,184,0.18)" };
+}
 
-window.openFaqModal = function () {
-  document.getElementById("modal-faq").classList.remove("hidden");
-};
-
-window.closeModal = function (id) {
-  document.getElementById(id).classList.add("hidden");
-};
+function awardUserXP(amount) {
+  if (!sessionUser) return;
+  const users = JSON.parse(localStorage.getItem(DB_KEYS.USERS) || "{}");
+  const u = users[sessionUser.email];
+  if (!u) return;
+  u.xp = (u.xp || 0) + amount;
+  users[sessionUser.email] = u;
+  localStorage.setItem(DB_KEYS.USERS, JSON.stringify(users));
+  sessionUser = u;
+  localStorage.setItem(DB_KEYS.SESSION, JSON.stringify(u));
+}
 
 /* ==========================================================================
-   4. التسجيل، قوة كلمة المرور، والبنود القانونية
+   5. الحسابات، الملف الشخصي (تغيير اليوزر كل شهر)، والرسائل
    ========================================================================== */
-let authMode = "login";
+let currentAuthMode = "login";
 
 window.openAuthModal = function (mode) {
-  switchAuthMode(mode);
+  if (checkDeviceBanStatus()) return;
+  setAuthTab(mode);
   document.getElementById("modal-auth").classList.remove("hidden");
 };
 
-window.switchAuthMode = function (mode) {
-  authMode = mode;
-  document.getElementById("tab-login").classList.toggle("active", mode === "login");
-  document.getElementById("tab-register").classList.toggle("active", mode === "register");
-  document.getElementById("auth-modal-title").textContent = mode === "login" ? "تسجيل الدخول" : "إنشاء حساب جديد";
-
-  const regFields = document.getElementById("register-only-fields");
-  const submitBtn = document.getElementById("auth-submit-btn");
-
-  if (mode === "register") {
-    regFields.classList.remove("hidden");
-    submitBtn.textContent = "إنشاء حساب";
-    validateRegisterChecks();
-  } else {
-    regFields.classList.add("hidden");
-    submitBtn.textContent = "تسجيل الدخول";
-    submitBtn.disabled = false;
-  }
+window.setAuthTab = function (mode) {
+  currentAuthMode = mode;
+  document.getElementById("auth-tab-login").classList.toggle("active", mode === "login");
+  document.getElementById("auth-tab-register").classList.toggle("active", mode === "register");
+  document.getElementById("auth-title").textContent = mode === "login" ? "تسجيل الدخول" : "إنشاء حساب جديد";
+  document.getElementById("reg-extra-fields").classList.toggle("hidden", mode === "login");
+  document.getElementById("auth-btn-submit").disabled = mode === "register";
 };
 
-window.togglePasswordVisibility = function () {
-  const pwd = document.getElementById("auth-password");
-  pwd.type = pwd.type === "password" ? "text" : "password";
+window.togglePwdView = function () {
+  const inp = document.getElementById("input-password");
+  inp.type = inp.type === "password" ? "text" : "password";
 };
 
-window.checkPasswordStrength = function (val) {
-  const b1 = document.getElementById("bar-1");
-  const b2 = document.getElementById("bar-2");
-  const b3 = document.getElementById("bar-3");
-  [b1, b2, b3].forEach((b) => (b.style.backgroundColor = "rgba(255,255,255,0.12)"));
-
-  if (!val) return;
-  let score = 0;
-  if (val.length >= 6) score++;
-  if (val.length >= 10 && /[0-9]/.test(val)) score++;
-  if (/[^A-Za-z0-9]/.test(val) && /[A-Z]/.test(val)) score++;
-
-  if (score <= 1) {
-    b1.style.backgroundColor = "#EF4444"; // أحمر
-  } else if (score === 2) {
-    b1.style.backgroundColor = "#F59E0B"; // أصفر
-    b2.style.backgroundColor = "#F59E0B";
-  } else {
-    b1.style.backgroundColor = "#10B981"; // أخضر
-    b2.style.backgroundColor = "#10B981";
-    b3.style.backgroundColor = "#10B981";
-  }
+window.evaluatePasswordStrength = function (v) {
+  const bars = [document.getElementById("pbar-1"), document.getElementById("pbar-2"), document.getElementById("pbar-3")];
+  bars.forEach((b) => (b.style.background = "rgba(255,255,255,0.12)"));
+  if (!v) return;
+  let s = 0;
+  if (v.length >= 6) s++;
+  if (v.length >= 9 && /\d/.test(v)) s++;
+  if (/[A-Z]/.test(v) && /[^a-zA-Z0-9]/.test(v)) s++;
+  if (s <= 1) bars[0].style.background = "#EF4444";
+  else if (s === 2) { bars[0].style.background = "#F59E0B"; bars[1].style.background = "#F59E0B"; }
+  else bars.forEach((b) => (b.style.background = "#10B981"));
 };
 
-window.sanitizeUsername = function (input) {
-  // مسموح فقط بالحروف العربية والإنجليزية والأرقام
-  const clean = input.value.replace(/[^a-zA-Z0-9\u0621-\u064A]/g, "");
-  const hint = document.getElementById("username-hint");
-  if (input.value !== clean) {
-    hint.classList.remove("hidden");
-    input.value = clean;
-  } else {
-    hint.classList.add("hidden");
-  }
+window.filterUsernameInput = function (el) {
+  el.value = el.value.replace(/[^a-zA-Z0-9\u0621-\u064A]/g, "");
 };
 
-window.validateRegisterChecks = function () {
-  if (authMode !== "register") return;
-  const c1 = document.getElementById("check-terms").checked;
-  const c2 = document.getElementById("check-refund").checked;
-  document.getElementById("auth-submit-btn").disabled = !(c1 && c2);
+window.checkRegReady = function () {
+  const ok = document.getElementById("chk-legal-1").checked && document.getElementById("chk-legal-2").checked;
+  document.getElementById("auth-btn-submit").disabled = !ok;
 };
 
-window.handleAuthSubmit = function (e) {
+window.submitAuthForm = function (e) {
   e.preventDefault();
-  const email = document.getElementById("auth-email").value.trim().toLowerCase();
-  const password = document.getElementById("auth-password").value;
-  const errEl = document.getElementById("auth-error-msg");
-  errEl.classList.add("hidden");
+  if (checkDeviceBanStatus()) return;
 
-  const users = JSON.parse(localStorage.getItem("madar_users") || "{}");
+  const email = document.getElementById("input-email").value.trim().toLowerCase();
+  const password = document.getElementById("input-password").value;
+  const err = document.getElementById("auth-err");
+  err.classList.add("hidden");
 
-  if (authMode === "register") {
-    const username = document.getElementById("auth-username").value.trim();
+  const users = JSON.parse(localStorage.getItem(DB_KEYS.USERS) || "{}");
+
+  if (currentAuthMode === "register") {
+    const username = document.getElementById("input-username").value.trim();
+    const nickname = document.getElementById("input-nickname").value.trim() || username;
     if (!username) {
-      errEl.textContent = "يرجى إدخال اسم المستخدم.";
-      errEl.classList.remove("hidden");
+      err.textContent = "يرجى كتابة اسم اليوزر.";
+      err.classList.remove("hidden");
       return;
     }
     if (users[email]) {
-      errEl.textContent = "هذا البريد الإلكتروني مسجل مسبقاً.";
-      errEl.classList.remove("hidden");
+      err.textContent = "البريد الإلكتروني مستخدم بالفعل.";
+      err.classList.remove("hidden");
       return;
     }
-    users[email] = { email, password, username };
-    localStorage.setItem("madar_users", JSON.stringify(users));
-    currentUser = users[email];
+    users[email] = {
+      email,
+      password,
+      username,
+      nickname,
+      lastUsernameChange: 0,
+      xp: 0,
+      followers: [],
+      avatar: "",
+      banner: "",
+      messages: [
+        { from: "إدارة #مَدار", text: `مرحباً بك يا ${nickname} في منصة #مَدار! ابدأ برفع خريطتك وكتابة أولى رواياتك.`, date: "اليوم" }
+      ],
+      projects: [],
+      dailyBookDate: "",
+      dailyArticleDate: ""
+    };
+    localStorage.setItem(DB_KEYS.USERS, JSON.stringify(users));
+    sessionUser = users[email];
   } else {
-    const found = users[email];
-    if (!found || found.password !== password) {
-      errEl.textContent = "البريد الإلكتروني أو كلمة المرور غير صحيحة.";
-      errEl.classList.remove("hidden");
+    if (!users[email] || users[email].password !== password) {
+      err.textContent = "بيانات الدخول غير صحيحة.";
+      err.classList.remove("hidden");
       return;
     }
-    currentUser = found;
+    sessionUser = users[email];
   }
 
-  localStorage.setItem("madar_current_user", JSON.stringify(currentUser));
+  localStorage.setItem(DB_KEYS.SESSION, JSON.stringify(sessionUser));
   closeModal("modal-auth");
-  loadUserDashboard();
+  syncSessionUI();
 };
 
-window.logoutUser = function () {
-  currentUser = null;
-  localStorage.removeItem("madar_current_user");
-  clearInterval(autoSaveTimer);
-  switchView("view-landing");
+function syncSessionUI() {
+  const loggedIn = Boolean(sessionUser);
+  document.getElementById("header-login-btn").classList.toggle("hidden", loggedIn);
+  document.getElementById("profile-top-btn").classList.toggle("hidden", !loggedIn);
+  document.getElementById("inbox-btn").classList.toggle("hidden", !loggedIn);
+  document.getElementById("creator-quick-bar").classList.toggle("hidden", !loggedIn);
+  document.getElementById("hero-register-link").classList.toggle("hidden", loggedIn);
+
+  if (loggedIn) {
+    document.getElementById("header-user-name").textContent = sessionUser.nickname;
+    const unread = (sessionUser.messages || []).length;
+    document.getElementById("inbox-badge").textContent = unread;
+  }
+}
+
+window.handleMainHeroCta = function () {
+  if (sessionUser) openDashboardView();
+  else openAuthModal("login");
+};
+
+window.openProfileModal = function () {
+  if (!sessionUser) return;
+  const info = calculateLevelFromXP(sessionUser.xp || 0);
+  const rank = getRankMetadata(info.level);
+
+  document.getElementById("prof-display-nickname").textContent = sessionUser.nickname;
+  document.getElementById("prof-display-username").textContent = "@" + sessionUser.username;
+  const badge = document.getElementById("prof-rank-badge");
+  badge.textContent = `${rank.title} (المستوى ${info.level})`;
+  badge.style.color = rank.color;
+  badge.style.background = rank.bg;
+
+  document.getElementById("prof-followers-count").textContent = (sessionUser.followers || []).length;
+  document.getElementById("prof-xp-text").textContent = `${info.current} / ${info.nextReq} XP`;
+  document.getElementById("prof-xp-fill").style.width = Math.min(100, (info.current / info.nextReq) * 100) + "%";
+
+  document.getElementById("edit-nickname").value = sessionUser.nickname;
+  document.getElementById("edit-username").value = sessionUser.username;
+  document.getElementById("edit-email").value = sessionUser.email;
+  if (sessionUser.banner) document.getElementById("profile-banner-preview").style.backgroundImage = `url(${sessionUser.banner})`;
+  if (sessionUser.avatar) document.getElementById("profile-avatar-img").src = sessionUser.avatar;
+
+  document.getElementById("modal-profile").classList.remove("hidden");
+};
+
+window.handleProfileImageUpload = async function (e, kind) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const safeData = await scanUploadedImageSafety(file);
+  if (!safeData) return;
+  if (kind === "avatar") {
+    sessionUser.avatar = safeData;
+    document.getElementById("profile-avatar-img").src = safeData;
+  } else {
+    sessionUser.banner = safeData;
+    document.getElementById("profile-banner-preview").style.backgroundImage = `url(${safeData})`;
+  }
+};
+
+window.saveProfileChanges = function (e) {
+  e.preventDefault();
+  const users = JSON.parse(localStorage.getItem(DB_KEYS.USERS) || "{}");
+  const oldEmail = sessionUser.email;
+  const newUsername = document.getElementById("edit-username").value.trim();
+
+  // قيد تغيير اسم اليوزر مرة واحدة كل 30 يوماً
+  if (newUsername && newUsername !== sessionUser.username) {
+    const thirtyDaysMs = 30 * 24 * 60 * 60 * 1000;
+    if (Date.now() - (sessionUser.lastUsernameChange || 0) < thirtyDaysMs) {
+      alert("يمكنك تغيير اسم اليوزر (@Username) مرة واحدة فقط كل شهر (30 يوماً).");
+      return;
+    }
+    sessionUser.username = newUsername;
+    sessionUser.lastUsernameChange = Date.now();
+  }
+
+  sessionUser.nickname = document.getElementById("edit-nickname").value.trim() || sessionUser.nickname;
+  const newPwd = document.getElementById("edit-password").value;
+  if (newPwd) sessionUser.password = newPwd;
+
+  users[oldEmail] = sessionUser;
+  localStorage.setItem(DB_KEYS.USERS, JSON.stringify(users));
+  localStorage.setItem(DB_KEYS.SESSION, JSON.stringify(sessionUser));
+  syncSessionUI();
+  closeModal("modal-profile");
+  alert("تم تحديث الملف الشخصي بنجاح!");
+};
+
+window.logoutAccount = function () {
+  sessionUser = null;
+  localStorage.removeItem(DB_KEYS.SESSION);
+  syncSessionUI();
+  closeModal("modal-profile");
+  navigateHome();
+};
+
+window.openInboxModal = function () {
+  const list = document.getElementById("inbox-messages-list");
+  const msgs = sessionUser?.messages || [];
+  list.innerHTML = msgs.length
+    ? msgs.map((m) => `<div class="step-card"><strong>${m.from}</strong> <small class="muted-text">(${m.date})</small><p style="margin-top:6px;">${m.text}</p></div>`).join("")
+    : `<p class="muted-text">لا توجد رسائل حالياً.</p>`;
+  document.getElementById("modal-inbox").classList.remove("hidden");
 };
 
 /* ==========================================================================
-   5. إدارة المشاريع (الحد الأقصى 5 مشاريع + تعديل + حذف)
+   6. إدارة المشاريع والخرائط (الحد الأقصى 5 + حل مشكلة تكرار الأسماء)
    ========================================================================== */
-function getUserProjectsKey() {
-  return `madar_projects_${currentUser.email}`;
+function switchPageView(id) {
+  document.querySelectorAll(".page-view").forEach((v) => v.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
 }
 
-function loadUserDashboard() {
-  document.getElementById("welcome-user-title").textContent = `مرحباً ${currentUser.username} في #مَدار`;
-  projects = JSON.parse(localStorage.getItem(getUserProjectsKey()) || "[]");
-  renderProjectsList();
-  switchView("view-dashboard");
+window.navigateHome = function () {
+  clearInterval(studioAutoSaveTimer);
+  switchPageView("view-home");
+  renderDiscoverFeed();
+};
+
+window.openDashboardView = function () {
+  if (!sessionUser) return openAuthModal("login");
+  switchPageView("view-dashboard");
+  renderUserProjects();
+};
+
+function saveUserRecord() {
+  const users = JSON.parse(localStorage.getItem(DB_KEYS.USERS) || "{}");
+  users[sessionUser.email] = sessionUser;
+  localStorage.setItem(DB_KEYS.USERS, JSON.stringify(users));
+  localStorage.setItem(DB_KEYS.SESSION, JSON.stringify(sessionUser));
 }
 
-function renderProjectsList() {
-  const list = document.getElementById("projects-list");
-  document.getElementById("project-quota-counter").textContent = `${projects.length}/5`;
+function renderUserProjects() {
+  const list = document.getElementById("user-projects-list");
+  const projs = sessionUser.projects || [];
+  document.getElementById("projects-quota").textContent = `${projs.length}/5`;
 
-  if (projects.length === 0) {
-    list.innerHTML = `<p class="muted-text" style="text-align:center;padding:30px;">لا توجد عوالم بعد. اضغط على علامة (+) في الأعلى لبدء أول عالم لك!</p>`;
+  if (projs.length === 0) {
+    list.innerHTML = `<p class="muted-text" style="text-align:center;padding:24px;">لا توجد خرائط بعد. اضغط (+ خريطة جديدة) للبدء.</p>`;
     return;
   }
 
-  list.innerHTML = projects
+  list.innerHTML = projs
     .map(
-      (proj) => `
-      <div class="project-cylinder">
-        <div class="project-info-click" onclick="openProjectStudio('${proj.id}')">
-          <img src="${proj.mapImage}" class="project-thumb" alt="${proj.name}" />
+      (p) => `
+      <div class="project-row-pill">
+        <div style="display:flex;align-items:center;gap:12px;cursor:pointer;flex:1;" onclick="enterWorldStudio('${p.id}')">
+          <img src="${p.mapImage}" style="width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid #D4AF37;" />
           <div>
-            <h4>${proj.name}</h4>
-            <small class="muted-text">آخر حفظ: ${proj.updatedAt}</small>
+            <strong>${p.name}</strong>
+            <small class="muted-text" style="display:block;">آخر حفظ: ${p.updatedAt}</small>
           </div>
         </div>
-        <div class="project-actions-icons">
-          <button class="icon-circle-btn" onclick="renameProject('${proj.id}')" title="تعديل الاسم">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-            </svg>
-          </button>
-          <button class="icon-circle-btn" onclick="deleteProject('${proj.id}')" title="حذف المشروع">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#EF4444" stroke-width="2">
-              <polyline points="3 6 5 6 21 6"/>
-              <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
-            </svg>
-          </button>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="pill-btn gold-outline" onclick="renameWorldProject('${p.id}')">تعديل الاسم</button>
+          <button type="button" class="pill-btn ghost-btn" style="color:#EF4444;" onclick="deleteWorldProject('${p.id}')">حذف</button>
         </div>
       </div>
     `
@@ -442,742 +659,989 @@ function renderProjectsList() {
 }
 
 window.openNewProjectModal = function () {
-  if (projects.length >= 5) {
-    alert("لقد وصلت إلى الحد الأقصى وهو 5 مشاريع (5/5). يرجى حذف مشروع قديم لإنشاء عالم جديد.");
+  if ((sessionUser.projects || []).length >= 5) {
+    alert("الحد الأقصى هو 5 مشاريع (5/5). احذف مشروعاً قديماً أولاً.");
     return;
   }
-  document.getElementById("new-project-name").value = "";
-  document.getElementById("new-project-map").value = "";
-  document.getElementById("new-map-preview").classList.add("hidden");
-  document.getElementById("modal-new-project").classList.remove("hidden");
+  document.getElementById("modal-new-map").classList.remove("hidden");
 };
 
-window.previewUploadedMap = function (e) {
-  const file = e.target.files[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = (ev) => {
-    const prev = document.getElementById("new-map-preview");
-    prev.src = ev.target.result;
-    prev.classList.remove("hidden");
-  };
-  reader.readAsDataURL(file);
-};
-
-window.createNewProject = function (e) {
+window.createWorldProject = async function (e) {
   e.preventDefault();
-  const name = document.getElementById("new-project-name").value.trim();
-  const previewSrc = document.getElementById("new-map-preview").src;
-  if (!name || !previewSrc) return;
+  const name = document.getElementById("new-world-name").value.trim();
+  const file = document.getElementById("new-world-file").files[0];
+  if (!name || !file) return;
 
-  const newProj = {
-    id: "world_" + Date.now(),
+  const safeImg = await scanUploadedImageSafety(file);
+  if (!safeImg) return;
+
+  // توليد معرف فريد بالوقت حتى لا يتعارض أي اسم مستعمل سابقاً
+  const newWorld = {
+    id: "w_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
     name,
-    mapImage: previewSrc,
+    mapImage: safeImg,
     updatedAt: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
-    scaleKm: 50,
-    drawingDataUrl: null,
+    drawingUrl: null,
     borders: [],
     characters: [],
     events: [],
     cities: []
   };
 
-  projects.push(newProj);
-  persistProjects();
-  closeModal("modal-new-project");
-  openProjectStudio(newProj.id);
+  sessionUser.projects.push(newWorld);
+  saveUserRecord();
+  closeModal("modal-new-map");
+  enterWorldStudio(newWorld.id);
 };
 
-window.renameProject = function (id) {
-  const proj = projects.find((p) => p.id === id);
-  if (!proj) return;
-  const nextName = prompt("أدخل الاسم الجديد للمشروع:", proj.name);
-  if (nextName && nextName.trim()) {
-    proj.name = nextName.trim();
-    persistProjects();
-    renderProjectsList();
+window.renameWorldProject = function (id) {
+  const w = sessionUser.projects.find((x) => x.id === id);
+  if (!w) return;
+  const next = prompt("الاسم الجديد للعالم:", w.name);
+  if (next && next.trim()) {
+    w.name = next.trim();
+    saveUserRecord();
+    renderUserProjects();
   }
 };
 
-window.deleteProject = function (id) {
-  if (!confirm("هل أنت متأكد من حذف هذا العالم نهائياً؟")) return;
-  projects = projects.filter((p) => p.id !== id);
-  persistProjects();
-  renderProjectsList();
+window.deleteWorldProject = function (id) {
+  if (!confirm("هل تريد حذف هذه الخريطة؟")) return;
+  sessionUser.projects = sessionUser.projects.filter((x) => x.id !== id);
+  saveUserRecord();
+  renderUserProjects();
 };
 
-function persistProjects() {
-  localStorage.setItem(getUserProjectsKey(), JSON.stringify(projects));
-}
-
 /* ==========================================================================
-   6. استوديو الخريطة التفاعلي (اللمس المزدوج، الرسم، الحدود، الشخصيات، الأحداث)
+   7. استوديو الخريطة المبتكر (تحريك سلس 60fps، أدوات سفلية عائمة)
    ========================================================================== */
-window.openProjectStudio = function (id) {
-  activeProject = projects.find((p) => p.id === id);
-  if (!activeProject) return;
+window.enterWorldStudio = function (id) {
+  activeWorld = sessionUser.projects.find((x) => x.id === id);
+  if (!activeWorld) return;
 
-  document.getElementById("studio-project-name").textContent = activeProject.name;
-  const baseImg = document.getElementById("base-map-img");
-  baseImg.src = activeProject.mapImage;
+  document.getElementById("studio-world-title").textContent = activeWorld.name;
+  const img = document.getElementById("studio-base-img");
+  img.src = activeWorld.mapImage;
 
-  baseImg.onload = () => {
-    const drawCanvas = document.getElementById("draw-layer");
-    const bordersSvg = document.getElementById("borders-layer");
-    drawCanvas.width = baseImg.naturalWidth;
-    drawCanvas.height = baseImg.naturalHeight;
-    bordersSvg.setAttribute("viewBox", `0 0 ${baseImg.naturalWidth} ${baseImg.naturalHeight}`);
+  img.onload = () => {
+    const canvas = document.getElementById("studio-draw-canvas");
+    const svg = document.getElementById("studio-borders-svg");
+    canvas.width = img.naturalWidth;
+    canvas.height = img.naturalHeight;
+    svg.setAttribute("viewBox", `0 0 ${img.naturalWidth} ${img.naturalHeight}`);
 
-    const ctx = drawCanvas.getContext("2d");
-    ctx.clearRect(0, 0, drawCanvas.width, drawCanvas.height);
-    if (activeProject.drawingDataUrl) {
-      const savedImg = new Image();
-      savedImg.onload = () => ctx.drawImage(savedImg, 0, 0);
-      savedImg.src = activeProject.drawingDataUrl;
+    const ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (activeWorld.drawingUrl) {
+      const saved = new Image();
+      saved.onload = () => ctx.drawImage(saved, 0, 0);
+      saved.src = activeWorld.drawingUrl;
     }
 
-    // توسيط الخريطة
-    const vp = document.getElementById("map-viewport");
-    const fitScale = Math.min(vp.clientWidth / baseImg.naturalWidth, vp.clientHeight / baseImg.naturalHeight, 1);
-    mapTransform = { x: 20, y: 20, scale: fitScale || 0.6 };
-    applyMapTransform();
-
-    renderAllBorders();
-    renderAllPins();
+    const vp = document.getElementById("studio-viewport");
+    const initialScale = Math.min(vp.clientWidth / img.naturalWidth, vp.clientHeight / img.naturalHeight, 1) || 0.7;
+    cam = { x: 16, y: 16, scale: initialScale };
+    updateCameraTransform();
+    drawBordersLayer();
+    drawPinsLayer();
   };
 
-  switchView("view-studio");
+  switchPageView("view-studio");
 
-  // تفعيل الحفظ التلقائي كل 3 دقائق (180,000 مللي ثانية)
-  clearInterval(autoSaveTimer);
-  autoSaveTimer = setInterval(() => {
-    manualSaveProject(true);
-  }, 180000);
+  clearInterval(studioAutoSaveTimer);
+  if (sysSettings.autoSaveMs > 0) {
+    studioAutoSaveTimer = setInterval(() => saveActiveProject(true), sysSettings.autoSaveMs);
+  }
 };
 
 window.exitStudio = function () {
-  manualSaveProject(true);
-  clearInterval(autoSaveTimer);
-  loadUserDashboard();
+  saveActiveProject(true);
+  openDashboardView();
 };
 
-function applyMapTransform() {
-  const layer = document.getElementById("map-transform-layer");
-  layer.style.transform = `translate(${mapTransform.x}px, ${mapTransform.y}px) scale(${mapTransform.scale})`;
+function updateCameraTransform() {
+  const stage = document.getElementById("studio-canvas-stage");
+  stage.style.transform = `translate3d(${cam.x}px, ${cam.y}px, 0) scale(${cam.scale})`;
 }
 
-// تحويل إحداثيات الشاشة إلى إحداثيات الخريطة الحقيقية
-function screenToMapCoords(clientX, clientY) {
-  const vp = document.getElementById("map-viewport").getBoundingClientRect();
+function toMapCoordinates(clientX, clientY) {
+  const rect = document.getElementById("studio-viewport").getBoundingClientRect();
   return {
-    x: (clientX - vp.left - mapTransform.x) / mapTransform.scale,
-    y: (clientY - vp.top - mapTransform.y) / mapTransform.scale
+    x: (clientX - rect.left - cam.x) / cam.scale,
+    y: (clientY - rect.top - cam.y) / cam.scale
   };
 }
 
-// تهيئة محرك اللمس المزدوج (إصبعين للتحريك والتكبير، إصبع واحد للتنفيذ)
-function initMapGestures() {
-  const vp = document.getElementById("map-viewport");
-  const drawCanvas = document.getElementById("draw-layer");
-  const ctx = drawCanvas.getContext("2d");
+function setupSmoothStudioGestures() {
+  const vp = document.getElementById("studio-viewport");
+  const canvas = document.getElementById("studio-draw-canvas");
+  const ctx = canvas.getContext("2d");
+  const maxScale = () => (sysSettings.maxZoom || 400) / 100;
 
   vp.addEventListener("touchstart", (e) => {
     if (e.touches.length >= 2) {
-      // إصبعان: تحريك وتكبير فقط بدون وضع أي نقطة
-      isPanning = true;
-      isDrawing = false;
-      const t1 = e.touches[0];
-      const t2 = e.touches[1];
-      initialPinchDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-      initialPinchScale = mapTransform.scale;
-      startPan = {
-        x: (t1.clientX + t2.clientX) / 2 - mapTransform.x,
-        y: (t1.clientY + t2.clientY) / 2 - mapTransform.y
-      };
+      isDraggingCam = true;
+      isPainting = false;
+      const [a, b] = e.touches;
+      pinchStartDist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+      pinchStartScale = cam.scale;
+      dragOrigin = { x: (a.clientX + b.clientX) / 2 - cam.x, y: (a.clientY + b.clientY) / 2 - cam.y };
     } else if (e.touches.length === 1) {
-      handleSingleTapOrStart(e.touches[0].clientX, e.touches[0].clientY, ctx);
+      if (studioTool === "pan" && !mapPinPlacement) {
+        isDraggingCam = true;
+        dragOrigin = { x: e.touches[0].clientX - cam.x, y: e.touches[0].clientY - cam.y };
+      } else {
+        onMapTapAction(e.touches[0].clientX, e.touches[0].clientY, ctx);
+      }
     }
   }, { passive: false });
 
   vp.addEventListener("touchmove", (e) => {
     e.preventDefault();
-    if (e.touches.length >= 2 && isPanning) {
-      const t1 = e.touches[0];
-      const t2 = e.touches[1];
-      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY);
-      const midX = (t1.clientX + t2.clientX) / 2;
-      const midY = (t1.clientY + t2.clientY) / 2;
-
-      mapTransform.scale = Math.min(3, Math.max(0.25, initialPinchScale * (dist / initialPinchDist)));
-      mapTransform.x = midX - startPan.x;
-      mapTransform.y = midY - startPan.y;
-      applyMapTransform();
-    } else if (e.touches.length === 1 && isDrawing && currentTool === "draw") {
-      const pt = screenToMapCoords(e.touches[0].clientX, e.touches[0].clientY);
-      ctx.lineTo(pt.x, pt.y);
-      ctx.stroke();
+    if (e.touches.length >= 2 && isDraggingCam) {
+      const [a, b] = e.touches;
+      const dist = Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY);
+      const midX = (a.clientX + b.clientX) / 2;
+      const midY = (a.clientY + b.clientY) / 2;
+      cam.scale = Math.min(maxScale(), Math.max(0.2, pinchStartScale * (dist / pinchStartDist)));
+      cam.x = midX - dragOrigin.x;
+      cam.y = midY - dragOrigin.y;
+      requestAnimationFrame(updateCameraTransform);
+    } else if (e.touches.length === 1) {
+      if (isDraggingCam && studioTool === "pan") {
+        cam.x = e.touches[0].clientX - dragOrigin.x;
+        cam.y = e.touches[0].clientY - dragOrigin.y;
+        requestAnimationFrame(updateCameraTransform);
+      } else if (isPainting && studioTool === "draw") {
+        const pt = toMapCoordinates(e.touches[0].clientX, e.touches[0].clientY);
+        ctx.lineTo(pt.x, pt.y);
+        ctx.stroke();
+      }
     }
   }, { passive: false });
 
   vp.addEventListener("touchend", () => {
-    if (isDrawing) {
-      isDrawing = false;
-      saveCanvasSnapshot();
-    }
-    isPanning = false;
+    if (isPainting) { isPainting = false; pushUndoState(); }
+    isDraggingCam = false;
   });
 
-  // دعم الماوس للكمبيوتر
+  // دعم الماوس السلس للكمبيوتر
   vp.addEventListener("mousedown", (e) => {
-    if (e.button === 1 || currentTool === "navigate") {
-      isPanning = true;
-      startPan = { x: e.clientX - mapTransform.x, y: e.clientY - mapTransform.y };
+    if (studioTool === "pan" && !mapPinPlacement) {
+      isDraggingCam = true;
+      dragOrigin = { x: e.clientX - cam.x, y: e.clientY - cam.y };
     } else {
-      handleSingleTapOrStart(e.clientX, e.clientY, ctx);
+      onMapTapAction(e.clientX, e.clientY, ctx);
     }
   });
 
   vp.addEventListener("mousemove", (e) => {
-    if (isPanning) {
-      mapTransform.x = e.clientX - startPan.x;
-      mapTransform.y = e.clientY - startPan.y;
-      applyMapTransform();
-    } else if (isDrawing && currentTool === "draw") {
-      const pt = screenToMapCoords(e.clientX, e.clientY);
+    if (isDraggingCam) {
+      cam.x = e.clientX - dragOrigin.x;
+      cam.y = e.clientY - dragOrigin.y;
+      requestAnimationFrame(updateCameraTransform);
+    } else if (isPainting && studioTool === "draw") {
+      const pt = toMapCoordinates(e.clientX, e.clientY);
       ctx.lineTo(pt.x, pt.y);
       ctx.stroke();
     }
   });
 
   window.addEventListener("mouseup", () => {
-    if (isDrawing) {
-      isDrawing = false;
-      saveCanvasSnapshot();
-    }
-    isPanning = false;
+    if (isPainting) { isPainting = false; pushUndoState(); }
+    isDraggingCam = false;
   });
 
   vp.addEventListener("wheel", (e) => {
     e.preventDefault();
-    const delta = e.deltaY < 0 ? 1.1 : 0.9;
-    mapTransform.scale = Math.min(3, Math.max(0.25, mapTransform.scale * delta));
-    applyMapTransform();
+    const factor = e.deltaY < 0 ? 1.12 : 0.88;
+    cam.scale = Math.min(maxScale(), Math.max(0.2, cam.scale * factor));
+    requestAnimationFrame(updateCameraTransform);
   }, { passive: false });
 }
 
-function handleSingleTapOrStart(clientX, clientY, ctx) {
-  const pt = screenToMapCoords(clientX, clientY);
+function onMapTapAction(clientX, clientY, ctx) {
+  const pt = toMapCoordinates(clientX, clientY);
 
-  // 1. إذا كان هناك حدث أو مدينة أو شخصية بانتظار التثبيت
-  if (pendingPlacement) {
-    const item = { ...pendingPlacement.data, x: pt.x, y: pt.y, id: "pin_" + Date.now() };
-    if (pendingPlacement.kind === "event") activeProject.events.push(item);
-    if (pendingPlacement.kind === "city") activeProject.cities.push(item);
-    if (pendingPlacement.kind === "character") {
-      const charObj = activeProject.characters.find((c) => c.id === pendingPlacement.data.id);
-      if (charObj) { charObj.x = pt.x; charObj.y = pt.y; }
+  if (mapPinPlacement) {
+    const item = { ...mapPinPlacement.data, x: pt.x, y: pt.y, id: "p_" + Date.now() };
+    if (mapPinPlacement.kind === "event") activeWorld.events.push(item);
+    if (mapPinPlacement.kind === "city") activeWorld.cities.push(item);
+    if (mapPinPlacement.kind === "char") {
+      const ch = activeWorld.characters.find((c) => c.id === mapPinPlacement.data.id);
+      if (ch) { ch.x = pt.x; ch.y = pt.y; }
     }
-    cancelPlacement();
-    renderAllPins();
-    manualSaveProject(true);
+    cancelMapPlacement();
+    drawPinsLayer();
+    saveActiveProject(true);
     return;
   }
 
-  // 2. أداة رسم الحدود التفاعلية (تحديد من هنا إلى هنا)
-  if (currentTool === "borders") {
-    activePolygonPoints.push(pt);
-    renderAllBorders();
+  if (studioTool === "borders") {
+    polygonDraft.push(pt);
+    drawBordersLayer();
     return;
   }
 
-  // 3. أدوات الرسم (الفرشاة، الممحاة، الدلو)
-  if (currentTool === "draw") {
-    if (drawMode === "bucket") {
-      ctx.fillStyle = brushColor;
-      ctx.globalAlpha = 0.35;
+  if (studioTool === "draw") {
+    if (paintMode === "bucket") {
+      ctx.fillStyle = paintColor;
+      ctx.globalAlpha = 0.3;
       ctx.fillRect(0, 0, ctx.canvas.width, ctx.canvas.height);
       ctx.globalAlpha = 1;
-      saveCanvasSnapshot();
+      pushUndoState();
       return;
     }
-    isDrawing = true;
+    isPainting = true;
     ctx.beginPath();
     ctx.moveTo(pt.x, pt.y);
     ctx.lineCap = "round";
     ctx.lineJoin = "round";
-    ctx.lineWidth = brushSize;
-    if (drawMode === "eraser") {
-      ctx.globalCompositeOperation = "destination-out";
-    } else {
-      ctx.globalCompositeOperation = "source-over";
-      ctx.strokeStyle = brushColor;
-    }
+    ctx.lineWidth = paintBrushSize;
+    ctx.globalCompositeOperation = paintMode === "eraser" ? "destination-out" : "source-over";
+    ctx.strokeStyle = paintColor;
   }
 }
 
-/* ==========================================================================
-   7. إدارة الأدوات (الرسم، الحدود، الشخصيات، الأحداث، المدن)
-   ========================================================================== */
-window.selectTool = function (tool) {
-  currentTool = tool;
-  document.querySelectorAll(".tool-item").forEach((b) => b.classList.toggle("active", b.dataset.tool === tool));
-  const sub = document.getElementById("sub-toolbar");
+window.activateStudioTool = function (tool) {
+  studioTool = tool;
+  document.querySelectorAll(".dock-btn").forEach((b) => b.classList.toggle("active", b.dataset.tool === tool));
+  const sub = document.getElementById("floating-sub-panel");
 
   if (tool === "draw") {
     sub.classList.remove("hidden");
     sub.innerHTML = `
-      <button class="pill-btn gold-outline" onclick="drawMode='brush'">فرشاة</button>
-      <button class="pill-btn gold-outline" onclick="drawMode='bucket'">دلو تعبئة</button>
-      <button class="pill-btn gold-outline" onclick="drawMode='eraser'">ممحاة</button>
-      <input type="color" value="${brushColor}" onchange="brushColor=this.value" />
-      <input type="range" min="2" max="24" value="${brushSize}" oninput="brushSize=this.value" style="width:80px" />
+      <button type="button" class="draw-tool-pill ${paintMode === "brush" ? "active" : ""}" onclick="setPaintMode('brush', this)">فرشاة</button>
+      <button type="button" class="draw-tool-pill ${paintMode === "bucket" ? "active" : ""}" onclick="setPaintMode('bucket', this)">دلو</button>
+      <button type="button" class="draw-tool-pill ${paintMode === "eraser" ? "active" : ""}" onclick="setPaintMode('eraser', this)">ممحاة</button>
+      <input type="color" value="${paintColor}" onchange="paintColor=this.value" style="width:28px;height:28px;border:none;background:none;" />
+      <input type="range" min="2" max="28" value="${paintBrushSize}" oninput="paintBrushSize=this.value" style="width:75px;" />
     `;
   } else if (tool === "borders") {
     sub.classList.remove("hidden");
     sub.innerHTML = `
-      <span style="font-size:0.8rem">اضغط نقاط الحدود على الخريطة ثم:</span>
-      <button class="pill-btn gold-fill-sm" onclick="finishPolygonBorder()">إغلاق وتسمية الحدود</button>
-      <button class="pill-btn ghost-btn" onclick="cancelCurrentPolygon()">إلغاء</button>
+      <span style="font-size:0.75rem;color:#F3E5AB;">حدد نقاط الحدود ثم:</span>
+      <button type="button" class="draw-tool-pill active" onclick="openSaveBorderModal()">إغلاق وتسمية</button>
+      <button type="button" class="draw-tool-pill" onclick="cancelPolygonDraft()">إلغاء</button>
     `;
   } else {
     sub.classList.add("hidden");
   }
 };
 
-window.finishPolygonBorder = function () {
-  if (activePolygonPoints.length < 3) {
-    alert("يرجى تحديد 3 نقاط على الأقل لرسم حدود المملكة.");
-    return;
-  }
-  document.getElementById("modal-border-info").classList.remove("hidden");
+window.setPaintMode = function (mode, btn) {
+  paintMode = mode;
+  document.querySelectorAll(".draw-tool-pill").forEach((b) => b.classList.remove("active"));
+  btn.classList.add("active");
 };
 
-window.cancelCurrentPolygon = function () {
-  activePolygonPoints = [];
-  closeModal("modal-border-info");
-  renderAllBorders();
+window.openSaveBorderModal = function () {
+  if (polygonDraft.length < 3) return alert("حدد 3 نقاط على الأقل لرسم حدود المملكة.");
+  document.getElementById("modal-border-save").classList.remove("hidden");
 };
 
-window.saveCompletedBorder = function () {
-  const name = document.getElementById("border-name").value.trim() || "مملكة جديدة";
-  const ruler = document.getElementById("border-ruler").value.trim() || "غير محدد";
-  const color = document.getElementById("border-color").value;
-
-  activeProject.borders.push({
-    id: "border_" + Date.now(),
-    name,
-    ruler,
-    color,
-    points: [...activePolygonPoints]
-  });
-  activePolygonPoints = [];
-  closeModal("modal-border-info");
-  renderAllBorders();
-  manualSaveProject(true);
+window.cancelPolygonDraft = function () {
+  polygonDraft = [];
+  closeModal("modal-border-save");
+  drawBordersLayer();
 };
 
-function renderAllBorders() {
-  const svg = document.getElementById("borders-layer");
-  let html = activeProject.borders
+window.confirmSaveBorder = function () {
+  const name = document.getElementById("bdr-name").value.trim() || "مملكة";
+  const ruler = document.getElementById("bdr-ruler").value.trim();
+  const color = document.getElementById("bdr-color").value;
+  activeWorld.borders.push({ id: "b_" + Date.now(), name, ruler, color, points: [...polygonDraft] });
+  polygonDraft = [];
+  closeModal("modal-border-save");
+  drawBordersLayer();
+  saveActiveProject(true);
+};
+
+function drawBordersLayer() {
+  const svg = document.getElementById("studio-borders-svg");
+  let out = activeWorld.borders
     .map((b) => {
       const pts = b.points.map((p) => `${p.x},${p.y}`).join(" ");
       const cx = b.points.reduce((s, p) => s + p.x, 0) / b.points.length;
       const cy = b.points.reduce((s, p) => s + p.y, 0) / b.points.length;
-      return `
-        <polygon points="${pts}" fill="${b.color}" fill-opacity="0.24" stroke="${b.color}" stroke-width="3" />
-        <text x="${cx}" y="${cy}" fill="#F3E5AB" font-size="18" font-weight="bold" text-anchor="middle">${b.name}</text>
-      `;
+      return `<polygon points="${pts}" fill="${b.color}" fill-opacity="0.24" stroke="${b.color}" stroke-width="3" />
+              <text x="${cx}" y="${cy}" text-anchor="middle" class="border-label-svg">${b.name}</text>`;
     })
     .join("");
 
-  if (activePolygonPoints.length > 0) {
-    const pts = activePolygonPoints.map((p) => `${p.x},${p.y}`).join(" ");
-    html += `<polyline points="${pts}" fill="none" stroke="#D4AF37" stroke-width="3" stroke-dasharray="6 4" />`;
+  if (polygonDraft.length) {
+    const pts = polygonDraft.map((p) => `${p.x},${p.y}`).join(" ");
+    out += `<polyline points="${pts}" fill="none" stroke="#F3E5AB" stroke-width="3" stroke-dasharray="6 4" />`;
   }
-  svg.innerHTML = html;
+  svg.innerHTML = out;
 }
 
-// الشخصيات (حتى 30 شخصية)
-window.openCharactersModal = function () {
-  renderCharactersList();
-  document.getElementById("modal-characters").classList.remove("hidden");
+// الشخصيات والأحداث والمواقع المرنة
+window.toggleFieldInput = function (inputId, enabled) {
+  const el = document.getElementById(inputId);
+  el.disabled = !enabled;
+  if (!enabled) el.value = "";
 };
 
-window.showCharacterForm = function () {
-  if (activeProject.characters.length >= 30) {
-    alert("الحد الأقصى المسموح به هو 30 شخصية في العالم الواحد.");
-    return;
-  }
-  document.getElementById("character-form").classList.remove("hidden");
+window.openCharactersStudioModal = function () {
+  renderStudioCharacters();
+  document.getElementById("modal-characters-studio").classList.remove("hidden");
 };
 
-window.hideCharacterForm = function () {
-  document.getElementById("character-form").classList.add("hidden");
-};
-
-window.saveCharacter = function (e) {
+window.addStudioCharacter = async function (e) {
   e.preventDefault();
-  const charObj = {
-    id: "char_" + Date.now(),
-    name: document.getElementById("char-name").value.trim(),
-    title: document.getElementById("char-title").value.trim(),
-    age: document.getElementById("char-age").value.trim(),
-    role: document.getElementById("char-role").value.trim(),
-    house: document.getElementById("char-house").value.trim(),
-    kingdom: document.getElementById("char-kingdom").value.trim(),
-    culture: document.getElementById("char-culture").value.trim(),
-    status: document.getElementById("char-status").value,
-    chapter: Number(document.getElementById("char-chapter").value) || 1,
-    bio: document.getElementById("char-bio").value.trim(),
+  if (activeWorld.characters.length >= 30) return alert("الحد الأقصى 30 شخصية.");
+  const file = document.getElementById("ch-img").files[0];
+  let avatar = "";
+  if (file) {
+    const res = await scanUploadedImageSafety(file);
+    if (!res) return;
+    avatar = res;
+  }
+
+  activeWorld.characters.push({
+    id: "c_" + Date.now(),
+    name: document.getElementById("ch-name").value.trim(),
+    title: document.getElementById("ch-title").value.trim(),
+    house: document.getElementById("ch-house").value.trim(),
+    culture: document.getElementById("ch-culture").value.trim(),
+    status: document.getElementById("ch-status").value,
+    bio: document.getElementById("ch-bio").value.trim(),
+    avatar,
     x: null,
     y: null
-  };
-
-  activeProject.characters.push(charObj);
-  hideCharacterForm();
-  renderCharactersList();
-  manualSaveProject(true);
+  });
+  e.target.reset();
+  renderStudioCharacters();
+  saveActiveProject(true);
 };
 
-function renderCharactersList() {
-  document.getElementById("char-count-badge").textContent = `${activeProject.characters.length}/30`;
-  const grid = document.getElementById("characters-list-grid");
-  if (activeProject.characters.length === 0) {
-    grid.innerHTML = `<p class="muted-text">القائمة فارغة حالياً. اضغط (+) لإضافة أول شخصية.</p>`;
-    return;
-  }
-  grid.innerHTML = activeProject.characters
+function renderStudioCharacters() {
+  document.getElementById("studio-char-counter").textContent = `${activeWorld.characters.length}/30`;
+  document.getElementById("studio-chars-grid").innerHTML = activeWorld.characters
     .map(
       (c) => `
-      <div class="char-card">
-        <strong>${c.name}</strong>
-        <small class="muted-text">${c.role || ""} • ${c.house || ""}</small>
-        <small>الحالة: ${c.status} | الفصل: ${c.chapter}</small>
-        <button class="pill-btn gold-outline" onclick="pinCharacterOnMap('${c.id}')">تثبيت على الخريطة</button>
+      <div class="step-card" style="margin-top:10px;">
+        <strong>${c.name}</strong> <small class="muted-text">${c.title || ""}</small>
+        <p style="font-size:0.8rem;">${c.house || ""} • ${c.status || ""}</p>
+        <button type="button" class="pill-btn gold-outline" style="margin-top:6px;" onclick="pinCharToMap('${c.id}')">تثبيت على الخريطة</button>
       </div>
     `
     )
     .join("");
 }
 
-window.pinCharacterOnMap = function (charId) {
-  const c = activeProject.characters.find((x) => x.id === charId);
+window.pinCharToMap = function (id) {
+  const c = activeWorld.characters.find((x) => x.id === id);
   if (!c) return;
-  closeModal("modal-characters");
-  startPlacement("character", c, `اضغط بإصبع واحد على الخريطة لتثبيت موقع الشخصية (${c.name})`);
+  closeModal("modal-characters-studio");
+  beginMapPlacement("char", c, `اضغط على الخريطة لتثبيت (${c.name})`);
 };
 
-// الأحداث التاريخية (معارك، سلام، تحالف، زواج، تتويج)
-let selectedEventType = "battle";
-
-window.openEventsModal = function () {
-  renderDynamicEventFields("battle");
-  document.getElementById("modal-events").classList.remove("hidden");
+window.openEventsStudioModal = function () {
+  document.getElementById("modal-events-studio").classList.remove("hidden");
 };
 
-window.selectEventType = function (type, btn) {
-  selectedEventType = type;
-  document.querySelectorAll(".ev-type-pill").forEach((b) => b.classList.remove("active"));
-  btn.classList.add("active");
-  renderDynamicEventFields(type);
-};
-
-function renderDynamicEventFields(type) {
-  const box = document.getElementById("dynamic-event-fields");
-  const common = `
-    <div class="field-group"><label>اسم الحدث *</label><input type="text" id="ev-name" required /></div>
-    <div class="field-group"><label>السنة الزمنية</label><input type="number" id="ev-year" value="1000" /></div>
-    <div class="field-group"><label>فصل الظهور (لمنع الحرق)</label><input type="number" id="ev-chapter" value="1" min="1" /></div>
-  `;
-
-  if (type === "battle") {
-    box.innerHTML = common + `
-      <div class="field-group"><label>الممالك المشاركة</label><input type="text" id="ev-kingdoms" placeholder="مملكة الشمال ضد الجنوب" /></div>
-      <div class="field-group"><label>الجيوش والقادة</label><input type="text" id="ev-armies" /></div>
-      <div class="field-group"><label>عدد القوات لكل طرف</label><input type="text" id="ev-forces" placeholder="25,000 ضد 18,000" /></div>
-      <div class="field-group"><label>الطرف المنتصر</label><input type="text" id="ev-winner" /></div>
-      <div class="field-group"><label>عدد القتلى والخسائر</label><input type="text" id="ev-casualties" /></div>
-      <div class="field-group"><label>سبب الحرب ونتائجها</label><textarea id="ev-details" rows="2"></textarea></div>
-    `;
-  } else {
-    box.innerHTML = common + `
-      <div class="field-group"><label>الأطراف / العائلات المشاركة</label><input type="text" id="ev-kingdoms" /></div>
-      <div class="field-group"><label>شروط وتفاصيل الحدث</label><textarea id="ev-details" rows="3"></textarea></div>
-    `;
-  }
-}
-
-window.prepareEventPlacement = function (e) {
+window.prepareStudioEvent = function (e) {
   e.preventDefault();
   const data = {
-    type: selectedEventType,
-    name: document.getElementById("ev-name").value.trim(),
-    year: Number(document.getElementById("ev-year").value) || 1000,
-    chapter: Number(document.getElementById("ev-chapter").value) || 1,
-    kingdoms: document.getElementById("ev-kingdoms")?.value || "",
-    armies: document.getElementById("ev-armies")?.value || "",
-    forces: document.getElementById("ev-forces")?.value || "",
-    winner: document.getElementById("ev-winner")?.value || "",
-    casualties: document.getElementById("ev-casualties")?.value || "",
-    details: document.getElementById("ev-details")?.value || ""
+    kind: document.getElementById("ev-kind").value,
+    name: document.getElementById("ev-title").value.trim(),
+    year: Number(document.getElementById("ev-yr").value) || 1000,
+    details: document.getElementById("ev-parties").value.trim()
   };
-  closeModal("modal-events");
-  startPlacement("event", data, "اضغط بإصبع واحد على موقع الحدث في الخريطة لتثبيته (استخدم إصبعين للتحريك والتكبير)");
+  closeModal("modal-events-studio");
+  beginMapPlacement("event", data, `اضغط على الخريطة لتثبيت الحدث (${data.name})`);
 };
 
-// المدن والقرى
-window.openCityModal = function () {
-  document.getElementById("modal-city").classList.remove("hidden");
+window.openCitiesStudioModal = function () {
+  document.getElementById("modal-cities-studio").classList.remove("hidden");
 };
 
-window.prepareCityPlacement = function (e) {
+window.prepareStudioCity = function (e) {
   e.preventDefault();
   const data = {
-    name: document.getElementById("city-name").value.trim(),
-    cityType: document.getElementById("city-type").value,
-    culture: document.getElementById("city-culture").value.trim(),
-    details: document.getElementById("city-desc").value.trim()
+    name: document.getElementById("loc-name").value.trim(),
+    category: document.getElementById("loc-category").value,
+    desc: document.getElementById("loc-desc").value.trim()
   };
-  closeModal("modal-city");
-  startPlacement("city", data, "اضغط بإصبع واحد على الخريطة لتثبيت موقع المدينة");
+  closeModal("modal-cities-studio");
+  beginMapPlacement("city", data, `اضغط على الخريطة لتثبيت الموقع (${data.name})`);
 };
 
-function startPlacement(kind, data, msg) {
-  pendingPlacement = { kind, data };
-  document.getElementById("placement-msg").textContent = msg;
-  document.getElementById("placement-banner").classList.remove("hidden");
+function beginMapPlacement(kind, data, text) {
+  mapPinPlacement = { kind, data };
+  document.getElementById("placement-toast-text").textContent = text;
+  document.getElementById("studio-placement-bar").classList.remove("hidden");
 }
 
-window.cancelPlacement = function () {
-  pendingPlacement = null;
-  document.getElementById("placement-banner").classList.add("hidden");
+window.cancelMapPlacement = function () {
+  mapPinPlacement = null;
+  document.getElementById("studio-placement-bar").classList.add("hidden");
 };
 
-// رسم جميع الدبابيس على الخريطة
-function renderAllPins() {
-  const layer = document.getElementById("pins-layer");
+function drawPinsLayer() {
+  const box = document.getElementById("studio-pins-container");
   let html = "";
 
-  // الأحداث (أيقونة السيفين المتقاطعين)
-  activeProject.events.forEach((ev) => {
-    if (ev.year > filterMaxYear || ev.chapter > filterMaxChapter) return;
-    html += `
-      <div class="map-pin layer-events" style="left:${ev.x}px; top:${ev.y}px" onclick='showPinDetails("حدث: ${ev.name}", ${JSON.stringify(ev).replace(/'/g, "&apos;")})'>
-        <svg viewBox="0 0 24 24" width="28" height="28" fill="#E11D48" stroke="#F3E5AB" stroke-width="1.6">
-          <circle cx="12" cy="12" r="11" fill="#090B10"/>
-          <path d="M14.5 17.5L5 8V5h3l9.5 9.5M9.5 17.5L19 8V5h-3L6.5 14.5"/>
-        </svg>
-        <span class="pin-label">${ev.name}</span>
-      </div>
-    `;
+  activeWorld.events.forEach((ev) => {
+    if (ev.year > studioYearFilter) return;
+    html += `<div class="map-pin-node layer-events" style="left:${ev.x}px;top:${ev.y}px" onclick="alert('${ev.kind}: ${ev.name}\\n${ev.details}')">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="#E11D48" stroke="#F3E5AB" stroke-width="1.6"><circle cx="12" cy="12" r="10"/></svg>
+      <span class="pin-tag">${ev.name}</span>
+    </div>`;
   });
 
-  // المدن
-  activeProject.cities.forEach((c) => {
-    html += `
-      <div class="map-pin layer-cities" style="left:${c.x}px; top:${c.y}px" onclick='showPinDetails("مدينة: ${c.name}", ${JSON.stringify(c).replace(/'/g, "&apos;")})'>
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="#38BDF8" stroke="#090B10" stroke-width="1.5">
-          <path d="M3 21h18M5 21V7l4-2v16M15 21V5l4 2v14M9 21v-8h6v8"/>
-        </svg>
-        <span class="pin-label">${c.name}</span>
-      </div>
-    `;
+  activeWorld.cities.forEach((c) => {
+    html += `<div class="map-pin-node layer-cities" style="left:${c.x}px;top:${c.y}px" onclick="alert('${c.category}: ${c.name}\\n${c.desc}')">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="#38BDF8" stroke="#090B10" stroke-width="1.6"><path d="M3 21h18M5 21V7l7-4 7 4v14"/></svg>
+      <span class="pin-tag">${c.name} (${c.category})</span>
+    </div>`;
   });
 
-  // الشخصيات المثبتة
-  activeProject.characters.forEach((ch) => {
-    if (ch.x === null || ch.chapter > filterMaxChapter) return;
-    html += `
-      <div class="map-pin layer-chars" style="left:${ch.x}px; top:${ch.y}px" onclick='showPinDetails("شخصية: ${ch.name}", ${JSON.stringify(ch).replace(/'/g, "&apos;")})'>
-        <svg viewBox="0 0 24 24" width="26" height="26" fill="#D4AF37" stroke="#090B10" stroke-width="1.5">
-          <circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/>
-        </svg>
-        <span class="pin-label">${ch.name}</span>
-      </div>
-    `;
+  activeWorld.characters.forEach((ch) => {
+    if (ch.x === null) return;
+    html += `<div class="map-pin-node layer-chars" style="left:${ch.x}px;top:${ch.y}px" onclick="alert('${ch.name} (${ch.title})\\n${ch.bio}')">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="#D4AF37" stroke="#090B10" stroke-width="1.6"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg>
+      <span class="pin-tag">${ch.name}</span>
+    </div>`;
   });
 
-  layer.innerHTML = html;
+  box.innerHTML = html;
 }
 
-window.showPinDetails = function (title, obj) {
-  document.getElementById("pin-detail-title").textContent = title;
-  const entries = Object.entries(obj)
-    .filter(([k, v]) => v && !["id", "x", "y"].includes(k))
-    .map(([k, v]) => `<p style="margin-bottom:6px"><strong>${k}:</strong> ${v}</p>`)
-    .join("");
-  document.getElementById("pin-detail-body").innerHTML = entries;
-  document.getElementById("modal-pin-details").classList.remove("hidden");
+window.toggleSmartLayersPopover = function () {
+  document.getElementById("smart-layers-popover").classList.toggle("hidden");
+};
+
+window.updateTimelineFilter = function (y) {
+  studioYearFilter = Number(y);
+  document.getElementById("lbl-year").textContent = y;
+  drawPinsLayer();
+};
+
+window.updateLabelsScale = function (pct) {
+  document.getElementById("lbl-font-scale").textContent = pct + "%";
+  document.documentElement.style.setProperty("--label-scale", Number(pct) / 100);
+};
+
+window.toggleMapLayer = function (name, show) {
+  if (name === "borders") document.getElementById("studio-borders-svg").style.display = show ? "block" : "none";
+  else document.querySelectorAll(`.layer-${name}`).forEach((el) => (el.style.display = show ? "flex" : "none"));
+};
+
+function pushUndoState() {
+  const c = document.getElementById("studio-draw-canvas");
+  studioUndoStack.push(c.toDataURL());
+  if (studioUndoStack.length > 15) studioUndoStack.shift();
+}
+
+window.studioUndo = function () {
+  if (!studioUndoStack.length) return;
+  const c = document.getElementById("studio-draw-canvas");
+  studioRedoStack.push(c.toDataURL());
+  const img = new Image();
+  img.onload = () => { const ctx = c.getContext("2d"); ctx.clearRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0); };
+  img.src = studioUndoStack.pop();
+};
+
+window.studioRedo = function () {
+  if (!studioRedoStack.length) return;
+  const c = document.getElementById("studio-draw-canvas");
+  studioUndoStack.push(c.toDataURL());
+  const img = new Image();
+  img.onload = () => { const ctx = c.getContext("2d"); ctx.clearRect(0, 0, c.width, c.height); ctx.drawImage(img, 0, 0); };
+  img.src = studioRedoStack.pop();
+};
+
+window.saveActiveProject = function (silent = false) {
+  if (!activeWorld) return;
+  activeWorld.drawingUrl = document.getElementById("studio-draw-canvas").toDataURL();
+  activeWorld.updatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+  saveUserRecord();
+  document.getElementById("autosave-status").textContent = `تم الحفظ • ${activeWorld.updatedAt}`;
+  if (!silent) alert("تم حفظ الخريطة بنجاح!");
+};
+
+window.exportMapImage = function () {
+  const base = document.getElementById("studio-base-img");
+  const draw = document.getElementById("studio-draw-canvas");
+  const out = document.createElement("canvas");
+  out.width = base.naturalWidth;
+  out.height = base.naturalHeight;
+  const ctx = out.getContext("2d");
+  ctx.drawImage(base, 0, 0);
+  ctx.drawImage(draw, 0, 0);
+  const a = document.createElement("a");
+  a.download = `${activeWorld.name}.png`;
+  a.href = out.toDataURL("image/png");
+  a.click();
+};
+
+window.publishMapToCommunity = function () {
+  saveActiveProject(true);
+  const works = JSON.parse(localStorage.getItem(DB_KEYS.WORKS) || "[]");
+  const idx = works.findIndex((w) => w.id === activeWorld.id);
+  const entry = {
+    id: activeWorld.id,
+    type: "maps",
+    title: activeWorld.name,
+    authorEmail: sessionUser.email,
+    authorName: sessionUser.nickname,
+    authorUsername: sessionUser.username,
+    cover: activeWorld.mapImage,
+    likes: idx >= 0 ? works[idx].likes : [],
+    rating: idx >= 0 ? works[idx].rating : 5.0,
+    comments: idx >= 0 ? works[idx].comments : [],
+    createdAt: Date.now()
+  };
+  if (idx >= 0) works[idx] = entry;
+  else works.unshift(entry);
+  localStorage.setItem(DB_KEYS.WORKS, JSON.stringify(works));
+  alert("تم نشر خريطتك بنجاح للقراء في الصفحة الرئيسية!");
 };
 
 /* ==========================================================================
-   8. المزايا الذكية (الزمن، منع الحرق، الطبقات، الحفظ والتصدير)
+   8. نظام إنشاء الكتب (حد 50 صفحة، كتابين للحساب، 1 يومياً) والمقالات السريعة
    ========================================================================== */
-window.toggleSmartDrawer = function () {
-  document.getElementById("smart-drawer").classList.toggle("hidden");
-};
+window.startCreateBookFlow = function () {
+  if (!sessionUser) return openAuthModal("login");
+  const works = JSON.parse(localStorage.getItem(DB_KEYS.WORKS) || "[]");
+  const myBooks = works.filter((w) => w.type === "books" && w.authorEmail === sessionUser.email);
 
-window.filterByTimeline = function (yr) {
-  filterMaxYear = Number(yr);
-  document.getElementById("timeline-year-val").textContent = yr;
-  renderAllPins();
-};
-
-window.filterByChapter = function (ch) {
-  filterMaxChapter = Number(ch);
-  document.getElementById("spoiler-chap-val").textContent = ch == 50 ? "الكل" : `حتى الفصل ${ch}`;
-  renderAllPins();
-};
-
-window.toggleLayer = function (layerName, visible) {
-  if (layerName === "borders") {
-    document.getElementById("borders-layer").style.display = visible ? "block" : "none";
-  } else {
-    document.querySelectorAll(`.layer-${layerName}`).forEach((el) => {
-      el.style.display = visible ? "flex" : "none";
-    });
-  }
-};
-
-window.openRelationshipGraph = function () {
-  const list = activeProject.characters
-    .map((c) => `<li><strong>${c.name}</strong> — العائلة: ${c.house || "غير محدد"} | المملكة: ${c.kingdom || "غير محدد"}</li>`)
-    .join("");
-  document.getElementById("pin-detail-title").textContent = "شجرة العائلات والولاءات";
-  document.getElementById("pin-detail-body").innerHTML = list ? `<ul style="padding-inline-start:18px">${list}</ul>` : "<p>أضف شخصيات أولاً لعرض روابطهم.</p>";
-  document.getElementById("modal-pin-details").classList.remove("hidden");
-};
-
-window.openScaleModal = function () {
-  document.getElementById("modal-scale").classList.remove("hidden");
-};
-
-window.setManualZoom = function (val) {
-  mapTransform.scale = Number(val) / 100;
-  applyMapTransform();
-};
-
-window.saveScaleSettings = function () {
-  activeProject.scaleKm = Number(document.getElementById("scale-km-input").value) || 50;
-  closeModal("modal-scale");
-  manualSaveProject(true);
-};
-
-// التراجع والإعادة
-function saveCanvasSnapshot() {
-  const canvas = document.getElementById("draw-layer");
-  undoStack.push(canvas.toDataURL());
-  if (undoStack.length > 15) undoStack.shift();
-}
-
-window.undoAction = function () {
-  if (undoStack.length === 0) return;
-  const canvas = document.getElementById("draw-layer");
-  redoStack.push(canvas.toDataURL());
-  const prev = undoStack.pop();
-  const img = new Image();
-  img.onload = () => {
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0);
-  };
-  img.src = prev;
-};
-
-window.redoAction = function () {
-  if (redoStack.length === 0) return;
-  const canvas = document.getElementById("draw-layer");
-  undoStack.push(canvas.toDataURL());
-  const next = redoStack.pop();
-  const img = new Image();
-  img.onload = () => {
-    const ctx = canvas.getContext("2d");
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(img, 0, 0);
-  };
-  img.src = next;
-};
-
-// الحفظ اليدوي والتلقائي
-window.manualSaveProject = function (silent = false) {
-  if (!activeProject) return;
-  const canvas = document.getElementById("draw-layer");
-  activeProject.drawingDataUrl = canvas.toDataURL();
-  activeProject.updatedAt = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  persistProjects();
-
-  const ind = document.getElementById("autosave-text");
-  if (ind) ind.textContent = `تم الحفظ • ${activeProject.updatedAt}`;
-  if (!silent) alert("تم حفظ جميع تفاصيل العالم بنجاح!");
-};
-
-// تصدير الخريطة كصورة PNG
-window.exportMapPNG = function () {
-  const baseImg = document.getElementById("base-map-img");
-  const drawCanvas = document.getElementById("draw-layer");
-  const out = document.createElement("canvas");
-  out.width = baseImg.naturalWidth;
-  out.height = baseImg.naturalHeight;
-  const ctx = out.getContext("2d");
-  ctx.drawImage(baseImg, 0, 0);
-  ctx.drawImage(drawCanvas, 0, 0);
-
-  const link = document.createElement("a");
-  link.download = `${activeProject.name}-madar.png`;
-  link.href = out.toDataURL("image/png");
-  link.click();
-};
-
-// النشر في معرض الأعمال داخل الموقع
-window.publishToShowcase = function () {
-  manualSaveProject(true);
-  const showcase = JSON.parse(localStorage.getItem("madar_public_showcase") || "[]");
-  const filtered = showcase.filter((item) => item.id !== activeProject.id);
-  filtered.unshift({
-    id: activeProject.id,
-    name: activeProject.name,
-    author: currentUser.username,
-    mapImage: activeProject.mapImage
-  });
-  localStorage.setItem("madar_public_showcase", JSON.stringify(filtered.slice(0, 12)));
-  renderPublicShowcase();
-  alert("تم نشر عالمك بنجاح في معرض القراء بالصفحة الرئيسية!");
-};
-
-function renderPublicShowcase() {
-  const box = document.getElementById("public-worlds-list");
-  const showcase = JSON.parse(localStorage.getItem("madar_public_showcase") || "[]");
-  if (showcase.length === 0) {
-    box.innerHTML = `<p class="muted-text" style="font-size:0.85rem">كن أول كاتب ينشر عالمه التفاعلي هنا!</p>`;
+  if (myBooks.length >= 2) {
+    alert("الحد الأقصى للحساب هو كتابان فقط (2/2).");
     return;
   }
-  box.innerHTML = showcase
+  const today = new Date().toDateString();
+  if (sessionUser.dailyBookDate === today) {
+    alert("يمكنك نشر كتاب واحد فقط في اليوم. عد غداً لنشر كتاب جديد!");
+    return;
+  }
+  if (!sessionUser.projects || sessionUser.projects.length === 0) {
+    alert("يجب إنشاء خريطة لعالمك أولاً قبل إنشاء كتاب!");
+    return openDashboardView();
+  }
+
+  const sel = document.getElementById("select-map-for-book");
+  sel.innerHTML = sessionUser.projects.map((p) => `<option value="${p.id}">${p.name}</option>`).join("");
+  document.getElementById("modal-book-precheck").classList.remove("hidden");
+};
+
+window.confirmBookMapAndOpenEditor = function () {
+  const mapId = document.getElementById("select-map-for-book").value;
+  const world = sessionUser.projects.find((p) => p.id === mapId);
+  closeModal("modal-book-precheck");
+
+  draftBook = {
+    mapId: world.id,
+    mapName: world.name,
+    mapCover: world.mapImage,
+    title: "",
+    pages: [{ text: "", image: "" }]
+  };
+  draftBookPageIdx = 0;
+  document.getElementById("book-title-input").value = "";
+  document.getElementById("book-linked-map-badge").textContent = `الخريطة: ${world.name}`;
+  renderBookEditorPage();
+  switchPageView("view-book-editor");
+};
+
+function renderBookEditorPage() {
+  const pg = draftBook.pages[draftBookPageIdx];
+  document.getElementById("book-page-indicator").textContent = `صفحة ${draftBookPageIdx + 1} من ${draftBook.pages.length} (الحد الأقصى 50)`;
+  document.getElementById("book-page-textarea").value = pg.text;
+
+  const imgEl = document.getElementById("book-page-image-preview");
+  if (pg.image) {
+    imgEl.src = pg.image;
+    imgEl.classList.remove("hidden");
+  } else {
+    imgEl.classList.add("hidden");
+  }
+
+  // حساب مدة القراءة بالدقائق (متوسط 180 كلمة في الدقيقة)
+  const totalWords = draftBook.pages.reduce((sum, p) => sum + (p.text.trim().split(/\s+/).filter(Boolean).length), 0);
+  const mins = Math.max(1, Math.ceil(totalWords / 180));
+  document.getElementById("book-read-time").textContent = `مدة القراءة: ${mins} دقيقة`;
+}
+
+window.syncCurrentBookPage = function () {
+  draftBook.pages[draftBookPageIdx].text = document.getElementById("book-page-textarea").value;
+  const totalWords = draftBook.pages.reduce((sum, p) => sum + (p.text.trim().split(/\s+/).filter(Boolean).length), 0);
+  const mins = Math.max(1, Math.ceil(totalWords / 180));
+  document.getElementById("book-read-time").textContent = `مدة القراءة: ${mins} دقيقة`;
+};
+
+window.attachImageToBookPage = async function (e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const safeImg = await scanUploadedImageSafety(file);
+  if (!safeImg) return;
+  draftBook.pages[draftBookPageIdx].image = safeImg;
+  renderBookEditorPage();
+};
+
+window.addNewBookPage = function () {
+  if (draftBook.pages.length >= 50) {
+    alert("وصلت إلى الحد الأقصى وهو 50 صفحة للكتاب الواحد.");
+    return;
+  }
+  draftBook.pages.push({ text: "", image: "" });
+  draftBookPageIdx = draftBook.pages.length - 1;
+  renderBookEditorPage();
+};
+
+window.prevBookPage = function () {
+  if (draftBookPageIdx > 0) {
+    draftBookPageIdx--;
+    renderBookEditorPage();
+  }
+};
+
+window.openFinishBookModal = function () {
+  const title = document.getElementById("book-title-input").value.trim();
+  if (!title) return alert("يرجى كتابة عنوان الكتاب أولاً.");
+  draftBook.title = title;
+  document.getElementById("modal-finish-book").classList.remove("hidden");
+};
+
+window.publishCompletedBook = function () {
+  const works = JSON.parse(localStorage.getItem(DB_KEYS.WORKS) || "[]");
+  const totalWords = draftBook.pages.reduce((sum, p) => sum + (p.text.trim().split(/\s+/).filter(Boolean).length), 0);
+  const readMins = Math.max(1, Math.ceil(totalWords / 180));
+
+  works.unshift({
+    id: "bk_" + Date.now(),
+    type: "books",
+    title: draftBook.title,
+    authorEmail: sessionUser.email,
+    authorName: sessionUser.nickname,
+    authorUsername: sessionUser.username,
+    cover: draftBook.mapCover,
+    pages: draftBook.pages,
+    readMins,
+    spoilerShield: document.getElementById("bk-opt-spoiler").checked,
+    hideMapUntilPage: document.getElementById("bk-opt-hide-map").checked ? Number(document.getElementById("bk-unlock-page").value) : 0,
+    likes: [],
+    rating: 5.0,
+    comments: [],
+    createdAt: Date.now()
+  });
+
+  localStorage.setItem(DB_KEYS.WORKS, JSON.stringify(works));
+  sessionUser.dailyBookDate = new Date().toDateString();
+  awardUserXP(25); // خبرة نشر كتاب
+  closeModal("modal-finish-book");
+  alert("تم نشر كتابك بنجاح وحصلت على +25 نقطة خبرة!");
+  navigateHome();
+};
+
+// المقالات السريعة (حد 6 للحساب، 1 يومياً)
+window.openQuickArticleModal = function () {
+  if (!sessionUser) return openAuthModal("login");
+  const works = JSON.parse(localStorage.getItem(DB_KEYS.WORKS) || "[]");
+  const myArts = works.filter((w) => w.type === "articles" && w.authorEmail === sessionUser.email);
+
+  if (myArts.length >= 6) return alert("وصلت إلى الحد الأقصى للحساب وهو 6 مقالات (6/6).");
+  if (sessionUser.dailyArticleDate === new Date().toDateString()) {
+    return alert("يمكنك نشر مقال واحد فقط في اليوم.");
+  }
+  document.getElementById("modal-quick-article").classList.remove("hidden");
+};
+
+window.publishQuickArticle = async function (e) {
+  e.preventDefault();
+  const title = document.getElementById("art-title").value.trim();
+  const body = document.getElementById("art-body").value.trim();
+  const file = document.getElementById("art-image").files[0];
+  let cover = "";
+  if (file) {
+    const safe = await scanUploadedImageSafety(file);
+    if (!safe) return;
+    cover = safe;
+  }
+
+  const works = JSON.parse(localStorage.getItem(DB_KEYS.WORKS) || "[]");
+  works.unshift({
+    id: "art_" + Date.now(),
+    type: "articles",
+    title,
+    authorEmail: sessionUser.email,
+    authorName: sessionUser.nickname,
+    authorUsername: sessionUser.username,
+    cover,
+    pages: [{ text: body, image: cover }],
+    readMins: Math.max(1, Math.ceil(body.split(/\s+/).length / 180)),
+    likes: [],
+    rating: 5.0,
+    comments: [],
+    createdAt: Date.now()
+  });
+
+  localStorage.setItem(DB_KEYS.WORKS, JSON.stringify(works));
+  sessionUser.dailyArticleDate = new Date().toDateString();
+  awardUserXP(1.5);
+  closeModal("modal-quick-article");
+  alert("تم نشر مقالك السريع (+1.5 XP)!");
+  renderDiscoverFeed();
+};
+
+/* ==========================================================================
+   9. الصفحة الرئيسية: الترتيب، الفلترة، الإعجاب، التعليقات، المتابعة
+   ========================================================================== */
+window.switchDiscoverFeed = function (feed, btn) {
+  currentFeedTab = feed;
+  document.querySelectorAll(".rank-tab").forEach((t) => t.classList.remove("active"));
+  btn.classList.add("active");
+  renderDiscoverFeed();
+};
+
+window.renderDiscoverFeed = function () {
+  const grid = document.getElementById("discover-grid");
+  const q = (document.getElementById("discover-search")?.value || "").trim().toLowerCase();
+  const sort = document.getElementById("discover-sort")?.value || "top";
+
+  if (currentFeedTab === "authors") {
+    const users = Object.values(JSON.parse(localStorage.getItem(DB_KEYS.USERS) || "{}"));
+    const filtered = users
+      .filter((u) => u.nickname.toLowerCase().includes(q) || u.username.toLowerCase().includes(q))
+      .sort((a, b) => (b.followers?.length || 0) - (a.followers?.length || 0));
+
+    grid.innerHTML = filtered.length
+      ? filtered
+          .map((u) => {
+            const lvl = calculateLevelFromXP(u.xp || 0).level;
+            const rk = getRankMetadata(lvl);
+            const isFollowing = sessionUser && (u.followers || []).includes(sessionUser.email);
+            return `
+              <div class="work-card">
+                <div>
+                  <strong>${u.nickname}</strong> <small class="muted-text">@${u.username}</small>
+                  <div class="rank-badge" style="color:${rk.color};background:${rk.bg}">${rk.title} • Lv.${lvl}</div>
+                </div>
+                <div class="work-actions-row">
+                  <span>المتابعون: <strong>${(u.followers || []).length}</strong></span>
+                  <button type="button" class="pill-btn gold-outline" onclick="toggleFollowAuthor('${u.email}')">${isFollowing ? "متابَع ✓" : "+ متابعة"}</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("")
+      : `<p class="muted-text">لا يوجد كتّاب مسجلون بعد.</p>`;
+    return;
+  }
+
+  const works = JSON.parse(localStorage.getItem(DB_KEYS.WORKS) || "[]");
+  let list = works.filter((w) => w.type === currentFeedTab && (w.title.toLowerCase().includes(q) || w.authorName.toLowerCase().includes(q)));
+
+  if (sort === "top") list.sort((a, b) => (b.likes?.length || 0) - (a.likes?.length || 0));
+  else list.sort((a, b) => b.createdAt - a.createdAt);
+
+  grid.innerHTML = list.length
+    ? list
+        .map((w) => {
+          const liked = sessionUser && (w.likes || []).includes(sessionUser.email);
+          return `
+            <div class="work-card">
+              ${w.cover ? `<img src="${w.cover}" class="work-cover" alt="${w.title}" />` : ""}
+              <div>
+                <h4>${w.title}</h4>
+                <small class="muted-text">بواسطة: ${w.authorName} ${w.readMins ? `• ${w.readMins} د قراءة` : ""}</small>
+              </div>
+              <div class="work-actions-row">
+                <button type="button" class="pill-btn gold-fill-sm" onclick="openWorkReader('${w.id}')">تصفح</button>
+                <button type="button" class="pill-btn ghost-btn" onclick="toggleLikeWork('${w.id}')">♥ ${(w.likes || []).length} ${liked ? "✓" : ""}</button>
+                <button type="button" class="pill-btn ghost-btn" onclick="openReportModal('${w.id}')">إبلاغ</button>
+              </div>
+            </div>
+          `;
+        })
+        .join("")
+    : `<p class="muted-text">لا توجد منشورات في هذا القسم حالياً. كن أول من ينشر!</p>`;
+};
+
+window.toggleLikeWork = function (id) {
+  if (!sessionUser) return openAuthModal("login");
+  const works = JSON.parse(localStorage.getItem(DB_KEYS.WORKS) || "[]");
+  const w = works.find((x) => x.id === id);
+  if (!w) return;
+  w.likes = w.likes || [];
+  const idx = w.likes.indexOf(sessionUser.email);
+  if (idx >= 0) w.likes.splice(idx, 1);
+  else w.likes.push(sessionUser.email);
+  localStorage.setItem(DB_KEYS.WORKS, JSON.stringify(works));
+  renderDiscoverFeed();
+};
+
+window.toggleFollowAuthor = function (authorEmail) {
+  if (!sessionUser) return openAuthModal("login");
+  if (authorEmail === sessionUser.email) return;
+  const users = JSON.parse(localStorage.getItem(DB_KEYS.USERS) || "{}");
+  const target = users[authorEmail];
+  if (!target) return;
+  target.followers = target.followers || [];
+  const idx = target.followers.indexOf(sessionUser.email);
+  if (idx >= 0) target.followers.splice(idx, 1);
+  else target.followers.push(sessionUser.email);
+  localStorage.setItem(DB_KEYS.USERS, JSON.stringify(users));
+  renderDiscoverFeed();
+};
+
+window.openWorkReader = function (id) {
+  const works = JSON.parse(localStorage.getItem(DB_KEYS.WORKS) || "[]");
+  activeReaderWork = works.find((x) => x.id === id);
+  if (!activeReaderWork) return;
+  activeReaderPage = 0;
+
+  document.getElementById("reader-title").textContent = activeReaderWork.title;
+  document.getElementById("reader-author-bar").innerHTML = `
+    <span>الكاتب: <strong>${activeReaderWork.authorName}</strong> (@${activeReaderWork.authorUsername})</span>
+    <button type="button" class="pill-btn gold-outline" onclick="toggleFollowAuthor('${activeReaderWork.authorEmail}')">+ متابعة الكاتب</button>
+  `;
+
+  renderReaderPageBody();
+  renderReaderComments();
+  document.getElementById("modal-reader").classList.remove("hidden");
+};
+
+function renderReaderPageBody() {
+  const area = document.getElementById("reader-content-area");
+  const pag = document.getElementById("reader-pagination");
+
+  if (activeReaderWork.type === "maps") {
+    pag.classList.add("hidden");
+    area.innerHTML = `<img src="${activeReaderWork.cover}" style="width:100%;border-radius:14px;" />`;
+    return;
+  }
+
+  const pages = activeReaderWork.pages || [];
+  const pg = pages[activeReaderPage] || { text: "" };
+  pag.classList.toggle("hidden", pages.length <= 1);
+  document.getElementById("reader-page-num").textContent = `${activeReaderPage + 1} / ${pages.length}`;
+
+  let mapNotice = "";
+  if (activeReaderWork.hideMapUntilPage && activeReaderPage + 1 < activeReaderWork.hideMapUntilPage) {
+    mapNotice = `<p class="pill-badge" style="margin-bottom:10px;">🔒 الخريطة التفاعلية مخفية لمنع الحرق حتى الصفحة ${activeReaderWork.hideMapUntilPage}</p>`;
+  } else if (activeReaderWork.cover) {
+    mapNotice = `<img src="${activeReaderWork.cover}" style="width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin-bottom:10px;" />`;
+  }
+
+  area.innerHTML = `
+    ${mapNotice}
+    ${pg.image ? `<img src="${pg.image}" style="width:100%;max-height:220px;object-fit:contain;border-radius:12px;margin-bottom:10px;" />` : ""}
+    <div style="white-space:pre-wrap;line-height:1.9;padding:10px 0;">${pg.text}</div>
+  `;
+}
+
+window.readerNextPage = function () {
+  if (activeReaderPage < (activeReaderWork.pages?.length || 1) - 1) {
+    activeReaderPage++;
+    renderReaderPageBody();
+  }
+};
+
+window.readerPrevPage = function () {
+  if (activeReaderPage > 0) {
+    activeReaderPage--;
+    renderReaderPageBody();
+  }
+};
+
+function renderReaderComments() {
+  const list = document.getElementById("reader-comments-list");
+  const cmts = activeReaderWork.comments || [];
+  list.innerHTML = cmts.length
+    ? cmts.map((c) => `<div style="padding:6px 0;border-bottom:1px solid rgba(255,255,255,0.06);"><strong>${c.user}:</strong> ${c.text}</div>`).join("")
+    : `<small class="muted-text">لا توجد تعليقات بعد.</small>`;
+}
+
+window.submitWorkComment = function () {
+  if (!sessionUser) return openAuthModal("login");
+  const txt = document.getElementById("new-comment-input").value.trim();
+  if (!txt) return;
+  const works = JSON.parse(localStorage.getItem(DB_KEYS.WORKS) || "[]");
+  const w = works.find((x) => x.id === activeReaderWork.id);
+  w.comments = w.comments || [];
+  w.comments.push({ user: sessionUser.nickname, text: txt });
+  localStorage.setItem(DB_KEYS.WORKS, JSON.stringify(works));
+  activeReaderWork = w;
+  document.getElementById("new-comment-input").value = "";
+  renderReaderComments();
+};
+
+/* ==========================================================================
+   10. الدعم الفني، الإبلاغ، والـ 30 سؤالاً
+   ========================================================================== */
+window.openSupportModal = function () {
+  document.getElementById("modal-support").classList.remove("hidden");
+};
+
+window.submitSupportTicket = function (e) {
+  e.preventDefault();
+  const tickets = JSON.parse(localStorage.getItem(DB_KEYS.TICKETS) || "[]");
+  tickets.push({
+    alias: document.getElementById("sup-alias").value.trim(),
+    msg: document.getElementById("sup-msg").value.trim(),
+    date: new Date().toLocaleString()
+  });
+  localStorage.setItem(DB_KEYS.TICKETS, JSON.stringify(tickets));
+  closeModal("modal-support");
+  alert("تم إرسال تذكرتك إلى فريق الدعم بنجاح!");
+};
+
+window.openReportModal = function (targetId) {
+  document.getElementById("modal-report").dataset.target = targetId;
+  document.getElementById("modal-report").classList.remove("hidden");
+};
+
+window.submitUserReport = function (e) {
+  e.preventDefault();
+  const reports = JSON.parse(localStorage.getItem(DB_KEYS.REPORTS) || "[]");
+  reports.push({
+    targetId: document.getElementById("modal-report").dataset.target,
+    reason: document.getElementById("rep-reason").value,
+    notes: document.getElementById("rep-notes").value.trim(),
+    date: new Date().toLocaleString()
+  });
+  localStorage.setItem(DB_KEYS.REPORTS, JSON.stringify(reports));
+  closeModal("modal-report");
+  alert("شكراً لك، تم استلام البلاغ وسيتم التعامل معه.");
+};
+
+window.openFaqModal = function () {
+  const qs = Array.from({ length: 30 }, (_, i) => ({
+    q: `${i + 1}. كيف أستفيد من ميزات منصة #مَدار في بناء عالمي وكتابة روايتي؟`,
+    a: `ارفع خريطتك من لوحة المشاريع، أضف الحدود والشخصيات والمعارك بالخيارات المرنة، ثم اربط الخريطة بكتابك من زر (إنشاء كتاب) وانشره للقراء لترتقي في رتب الخبرة حتى المستوى 36.`
+  }));
+  document.getElementById("faq-list-box").innerHTML = qs
     .map(
-      (w) => `
-      <div class="public-world-card">
-        <img src="${w.mapImage}" style="width:100%;height:95px;object-fit:cover;border-radius:8px;margin-bottom:6px" />
-        <strong style="display:block;font-size:0.9rem">${w.name}</strong>
-        <small class="muted-text">بواسطة: ${w.author}</small>
+      (item, idx) => `
+      <div class="faq-item-pill" id="faq-p-${idx}">
+        <button type="button" class="faq-q-btn" onclick="document.getElementById('faq-p-${idx}').classList.toggle('open')">
+          <span>${item.q}</span><span>+</span>
+        </button>
+        <div class="faq-a-box">${item.a}</div>
       </div>
     `
     )
     .join("");
-}
+  document.getElementById("modal-faq").classList.remove("hidden");
+};
+
+window.closeModal = function (id) {
+  document.getElementById(id).classList.add("hidden");
+};
 
 /* ==========================================================================
-   التهيئة عند تحميل الصفحة
+   التهيئة عند التشغيل
    ========================================================================== */
 document.addEventListener("DOMContentLoaded", () => {
-  initTopographicBackground();
-  buildFaqAccordion();
-  initMapGestures();
-  renderPublicShowcase();
-  applyLanguage(currentLang);
-
-  if (currentUser) {
-    loadUserDashboard();
-  } else {
-    switchView("view-landing");
-  }
+  checkDeviceBanStatus();
+  initBackgroundCanvas();
+  handleIntroSequence();
+  setupSmoothStudioGestures();
+  applyTranslations();
+  syncSessionUI();
+  renderDiscoverFeed();
 });
