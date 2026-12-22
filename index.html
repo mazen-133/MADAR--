@@ -49,13 +49,13 @@
         <li>
           <span class="update-dot"></span>
           <div>
-            <strong>مكتبتي والتفاعل المباشر:</strong> قسم خاص لإدارة كتبك ومقالاتك وخرائطك، مع عرض التعليقات والإعجابات مباشرة على كل عمل.
+            <strong>مكتبتي والتنقل السلس:</strong> قسم كبير وواضح لإدارة كتبك ومقالاتك وخرائطك مع زر رجوع وانيميشن تنقل لكل صفحة.
           </div>
         </li>
         <li>
           <span class="update-dot"></span>
           <div>
-            <strong>دليل التقنيات الشامل:</strong> إضافة ٣٠ سؤالاً وجواباً تفصيلياً حول تقنية الخبرة، الشخصيات، الْأَحْداث، وبناء العوالم.
+            <strong>دليل التقنيات الشامل:</strong> ٣٠ سؤالاً وجواباً تفصيلياً حول تقنية الخبرة، الشخصيات، الْأَحْداث، وبناء العوالم.
           </div>
         </li>
       </ul>
@@ -71,21 +71,15 @@
     </div>
   </div>
 
-  <!-- الشريط العلوي الرئيسي -->
+  <!-- الشريط العلوي الرئيسي (متجاوب بالكامل بدون قص على الجوال) -->
   <header class="top-navbar">
-    <div class="nav-right-group">
-      <!-- الشعار بخط الكتب وحركة الفرشاة كل دقيقتين -->
+    <div class="nav-top-bar">
+      <!-- الشعار النصي فقط بخط الكتب وحركة الفرشاة كل دقيقتين -->
       <a href="#home" class="brand-logo-wrap" onclick="navigateTo('home'); return false;" title="الرئيسية">
-        <div class="logo-emblem">
-          <svg width="26" height="26" viewBox="0 0 40 40" fill="none">
-            <polygon points="20,3 35,11.5 35,28.5 20,37 5,28.5 5,11.5" stroke="currentColor" stroke-width="2.6" fill="none"/>
-            <path d="M20 3V37M5 12C13 14 18 22 20 37M35 12C27 14 22 22 20 37" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
-          </svg>
-        </div>
         <div class="logo-brush-stage" id="logo-brush-stage">
           <span class="brand-word-book" id="brand-word-book">مَدار</span>
           <span class="brush-sweeper" id="brush-sweeper" aria-hidden="true">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M18.37 2.63L14 7l-1.59-1.59a2 2 0 0 0-2.82 0L8 7l9 9 1.59-1.59a2 2 0 0 0 0-2.82L17 10l4.37-4.37a2.12 2.12 0 1 0-3-3Z"/>
               <path d="M9 8c-2 3-4 3.5-7 4l8 10c2-1 6-5 6-7"/>
             </svg>
@@ -93,68 +87,52 @@
         </div>
       </a>
 
-      <!-- روابط التنقل الأساسية -->
-      <nav class="main-nav-links" aria-label="التنقل الرئيسي">
-        <button type="button" class="nav-pill active" data-nav="home" onclick="navigateTo('home')">الرئيسية</button>
-        <button type="button" class="nav-pill" data-nav="articles" onclick="navigateTo('articles')">المقالات</button>
-        <button type="button" class="nav-pill" data-nav="library" onclick="navigateTo('library')">مكتبتي</button>
-      </nav>
-    </div>
+      <!-- الأدوات السريعة: البحث، علامة الزائد (+)، تبديل المظهر، والحساب -->
+      <div class="nav-actions-cluster">
+        <button type="button" class="nav-icon-btn" onclick="toggleSearchDrawer()" aria-label="بحث" title="بحث">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <circle cx="11" cy="11" r="7"/>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"/>
+          </svg>
+        </button>
 
-    <div class="nav-left-group">
-      <!-- زر البحث (أيقونة مرسومة بدون إيموجي) -->
-      <button type="button" class="nav-icon-btn" onclick="toggleSearchDrawer()" aria-label="بحث" title="بحث">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-          <circle cx="11" cy="11" r="7"/>
-          <line x1="20" y1="20" x2="16.2" y2="16.2"/>
-        </svg>
-      </button>
-
-      <!-- زر الإضافة الموحد (+) -->
-      <div class="create-dropdown-wrap">
-        <button type="button" class="create-plus-btn" id="btn-create-menu" onclick="toggleCreateMenu()" aria-label="إنشاء محتوى جديد" title="إنشاء جديد">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+        <!-- زر علامة الزائد (+) الواضح لإنشاء كتاب أو مقال أو خريطة -->
+        <button type="button" class="create-plus-btn" id="btn-create-menu" onclick="openCreateChoiceModal()" aria-label="إنشاء محتوى جديد" title="إنشاء جديد">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
             <line x1="12" y1="5" x2="12" y2="19"/>
             <line x1="5" y1="12" x2="19" y2="12"/>
           </svg>
         </button>
-        <div id="create-popover" class="custom-popover hidden">
-          <button type="button" class="popover-item" onclick="openCreator('book')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-            <span>أَنْشِئْ كِتاباً</span>
-          </button>
-          <button type="button" class="popover-item" onclick="openCreator('article')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
-            <span>أَنْشِئْ مَقالاً</span>
-          </button>
-          <button type="button" class="popover-item" onclick="openCreator('map')">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
-            <span>أَنْشِئْ خَريطَتَكَ</span>
+
+        <!-- زر تبديل الوضع النهاري / المظلم -->
+        <button type="button" class="nav-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="تبديل المظهر" title="الوضع الليلي / النهاري">
+          <svg id="icon-moon" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+          <svg id="icon-sun" class="hidden" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+          </svg>
+        </button>
+
+        <!-- زر لوحة الأدمن (يظهر فقط لبريد الأدمن) -->
+        <button type="button" id="btn-admin-panel" class="nav-admin-badge hidden" onclick="navigateTo('admin')">الإدارة</button>
+
+        <!-- زر تسجيل الدخول أو صورة الملف الشخصي -->
+        <div id="auth-header-slot">
+          <button type="button" id="btn-header-login" class="primary-emerald-btn compact-btn" onclick="openAuthModal('login')">تسجيل الدخول</button>
+          <button type="button" id="btn-header-avatar" class="header-avatar-btn hidden" onclick="openProfileModal()" title="إعدادات الملف الشخصي">
+            <img id="header-avatar-img" src="" alt="صورة الحساب" />
           </button>
         </div>
       </div>
-
-      <!-- زر تبديل الوضع النهاري / المظلم -->
-      <button type="button" class="nav-icon-btn" id="btn-theme-toggle" onclick="toggleTheme()" aria-label="تبديل المظهر" title="الوضع الليلي / النهاري">
-        <svg id="icon-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
-        </svg>
-        <svg id="icon-sun" class="hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
-        </svg>
-      </button>
-
-      <!-- زر لوحة الأدمن (يظهر فقط لبريد الأدمن) -->
-      <button type="button" id="btn-admin-panel" class="nav-admin-badge hidden" onclick="navigateTo('admin')">لوحة الإدارة</button>
-
-      <!-- زر تسجيل الدخول أو صورة الملف الشخصي فوق يسار -->
-      <div id="auth-header-slot">
-        <button type="button" id="btn-header-login" class="primary-emerald-btn compact-btn" onclick="openAuthModal('login')">تسجيل الدخول</button>
-        <button type="button" id="btn-header-avatar" class="header-avatar-btn hidden" onclick="openProfileModal()" title="إعدادات الملف الشخصي">
-          <img id="header-avatar-img" src="" alt="صورة الحساب" />
-        </button>
-      </div>
     </div>
+
+    <!-- شريط التنقل الثانوي: الرئيسية، المقالات، مكتبتي -->
+    <nav class="main-nav-links" aria-label="التنقل الرئيسي">
+      <button type="button" class="nav-pill active" data-nav="home" onclick="navigateTo('home')">الرئيسية</button>
+      <button type="button" class="nav-pill" data-nav="articles" onclick="navigateTo('articles')">المقالات</button>
+      <button type="button" class="nav-pill" data-nav="library" onclick="navigateTo('library')">مكتبتي</button>
+    </nav>
   </header>
 
   <!-- شريط البحث المنبثق العلوي -->
@@ -173,7 +151,6 @@
 
     <!-- ==================== القسم 1: الرئيسية ==================== -->
     <section id="view-home" class="page-section active">
-      <!-- بطاقة الترحيب بدون تكرار أزرار الإنشاء أو الدخول -->
       <div class="hero-card">
         <span class="hero-pill">مِنَصَّةُ بِنَاءِ الْعَوَالِمِ وَالرِّوَايَاتِ التَّفَاعُلِيَّةِ</span>
         <h1 class="hero-title">اصْنَعْ عَالَمَكَ، ارْسُمْ حُدُودَهُ، وَاكْتُبْ مَلْحَمَتَكَ</h1>
@@ -182,14 +159,14 @@
         </p>
       </div>
 
-      <!-- الدائرة / الشريط المخصص للفلترة الثلاثية فقط -->
+      <!-- الفلترة الثلاثية -->
       <div class="filter-orbit-bar" role="tablist">
         <button type="button" class="orbit-tab active" data-feed="top-books" onclick="switchFeedCategory('top-books', this)">أعلى الكتب تقييماً</button>
         <button type="button" class="orbit-tab" data-feed="explore-maps" onclick="switchFeedCategory('explore-maps', this)">استكشاف الخرائط</button>
         <button type="button" class="orbit-tab" data-feed="top-creators" onclick="switchFeedCategory('top-creators', this)">الحسابات الأكثر متابعين</button>
       </div>
 
-      <!-- شريط الترتيب المخصص (بديل القائمة البدائية) -->
+      <!-- شريط الترتيب المخصص -->
       <div class="feed-controls-row">
         <h2 id="feed-section-heading" class="section-heading">أعلى الكتب تقييماً</h2>
         <div class="custom-select-wrapper">
@@ -204,24 +181,36 @@
         </div>
       </div>
 
-      <!-- شبكة عرض البطاقات (كتب / خرائط / حسابات) -->
       <div id="home-feed-grid" class="cards-grid"></div>
     </section>
 
     <!-- ==================== القسم 2: المقالات ==================== -->
     <section id="view-articles" class="page-section hidden">
+      <div class="section-back-bar">
+        <button type="button" class="back-nav-btn" onclick="goBack()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <span>رجوع</span>
+        </button>
+      </div>
       <div class="section-header-flex">
         <div>
           <h2 class="section-heading">المقالات</h2>
-          <p class="section-sub">تدوينات الكُتّاب وتحليلات بناء العوالم (بحد أقصى ١٠٠٠ حرف للمقال).</p>
+          <p class="section-sub">تدوينات الكُتّاب وتحليلات بناء العوالم.</p>
         </div>
         <button type="button" class="primary-emerald-btn" onclick="openCreator('article')">أَنْشِئْ مَقالاً</button>
       </div>
       <div id="articles-feed-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ==================== القسم 3: مكتبتي (تتطلب تسجيل الدخول) ==================== -->
+    <!-- ==================== القسم 3: مكتبتي (كبيرة وواضحة + تتطلب تسجيل الدخول) ==================== -->
     <section id="view-library" class="page-section hidden">
+      <div class="section-back-bar">
+        <button type="button" class="back-nav-btn" onclick="goBack()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <span>رجوع</span>
+        </button>
+      </div>
+
       <div id="library-guest-wall" class="empty-state-card">
         <h3>مكتبتي الخاصة</h3>
         <p>سجّل الدخول للوصول إلى كتبك ومقالاتك وخرائطك وتعديلها في أي وقت.</p>
@@ -232,13 +221,23 @@
         <div class="section-header-flex">
           <div>
             <h2 class="section-heading">مكتبتي</h2>
-            <p class="section-sub">إدارة وتعديل جميع أعمالك المنشورة والمسودات.</p>
+            <p class="section-sub">اختر القسم لإدارة وتعديل أعمالك بسهولة.</p>
           </div>
         </div>
-        <div class="library-tabs">
-          <button type="button" class="lib-tab active" onclick="switchLibraryTab('books', this)">كُتُبي</button>
-          <button type="button" class="lib-tab" onclick="switchLibraryTab('articles', this)">مَقالاتي</button>
-          <button type="button" class="lib-tab" onclick="switchLibraryTab('maps', this)">خَرائطي</button>
+        <!-- تبويبات كبيرة وواضحة وسهلة الضغط -->
+        <div class="library-big-tabs">
+          <button type="button" class="lib-big-tab active" onclick="switchLibraryTab('books', this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>كُتُبي</span>
+          </button>
+          <button type="button" class="lib-big-tab" onclick="switchLibraryTab('articles', this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <span>مَقالاتي</span>
+          </button>
+          <button type="button" class="lib-big-tab" onclick="switchLibraryTab('maps', this)">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+            <span>خَرائطي</span>
+          </button>
         </div>
         <div id="library-items-grid" class="cards-grid"></div>
       </div>
@@ -247,14 +246,15 @@
     <!-- ==================== القسم 4: استوديو الخريطة المتكامل ==================== -->
     <section id="view-map-studio" class="page-section hidden">
       <div class="studio-shell">
-        <!-- شريط أدوات الرسم المثبّت أعلى مساحة الخريطة (لا يتحرك مع تحريك الخريطة) -->
         <div class="studio-fixed-top-toolbar">
           <div class="studio-title-group">
-            <button type="button" class="secondary-outline-btn compact-btn" onclick="navigateTo('home')">رجوع</button>
-            <input type="text" id="map-project-title" class="studio-title-input" value="خريطة مملكة لوناريس" placeholder="عنوان الخريطة..." />
+            <button type="button" class="back-nav-btn compact-btn" onclick="goBack()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+              <span>رجوع</span>
+            </button>
+            <input type="text" id="map-project-title" class="studio-title-input" value="خريطة جديدة" placeholder="عنوان الخريطة..." />
           </div>
 
-          <!-- أدوات الرسم الفرعية المثبتة -->
           <div class="drawing-subtools" id="drawing-subtools">
             <button type="button" class="subtool-btn active" data-subtool="brush" onclick="setDrawSubtool('brush', this)">فرشاة</button>
             <button type="button" class="subtool-btn" data-subtool="bucket" onclick="setDrawSubtool('bucket', this)">دلو</button>
@@ -263,7 +263,6 @@
               <span id="brush-color-preview" class="color-dot"></span>
               <input type="color" id="brush-color-input" value="#1b6b5a" onchange="updateBrushColor(this.value)" />
             </label>
-            <!-- شريط سماكة الفرشاة المخصص -->
             <div class="custom-slider-box">
               <span>الحجم</span>
               <input type="range" id="brush-size-range" class="madar-range" min="2" max="40" value="8" />
@@ -279,7 +278,6 @@
           </div>
         </div>
 
-        <!-- مساحة العمل (Canvas) مع تحريك وتقريب دقيق غير معكوس -->
         <div class="map-viewport" id="map-viewport">
           <div class="map-transform-layer" id="map-transform-layer">
             <canvas id="map-base-canvas" width="1200" height="800"></canvas>
@@ -288,10 +286,8 @@
           </div>
         </div>
 
-        <!-- الشريط السفلي المثبت: السحب (قلم بريشة طويلة)، الرسم، الحدود، المدن، الشخصيات، الْأَحْداث -->
         <div class="studio-bottom-dock">
           <button type="button" class="dock-tool-btn active" data-mode="pan" onclick="setStudioMode('pan', this)">
-            <!-- أيقونة قلم بريشة طويلة مخصصة للسحب والتصفح -->
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/>
               <line x1="16" y1="8" x2="2" y2="22"/>
@@ -334,6 +330,12 @@
 
     <!-- ==================== القسم 5: ٣٠ سؤالاً وجواباً حول التقنيات ==================== -->
     <section id="view-faq" class="page-section hidden">
+      <div class="section-back-bar">
+        <button type="button" class="back-nav-btn" onclick="goBack()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <span>رجوع</span>
+        </button>
+      </div>
       <div class="section-header-flex">
         <div>
           <h2 class="section-heading">الأسئلة الشائعة ودليل التقنيات</h2>
@@ -345,6 +347,12 @@
 
     <!-- ==================== القسم 6: السياسات وإخلاء المسؤولية ==================== -->
     <section id="view-policies" class="page-section hidden">
+      <div class="section-back-bar">
+        <button type="button" class="back-nav-btn" onclick="goBack()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <span>رجوع</span>
+        </button>
+      </div>
       <div class="policy-card">
         <h2 class="section-heading">سياسة الاستخدام وحقوق الملكية الفكرية</h2>
         <div class="policy-block">
@@ -356,7 +364,7 @@
         <div class="policy-block">
           <h3>٢. ضوابط النشر وجودة المحتوى</h3>
           <p>
-            يُشترط لنشر الكتاب التفاعلي إرفاق خريطة مكتملة المعالم والتضاريس، والالتزام بالحد الأقصى المقرر للصفحات (٥٠٠ حرف لكل صفحة في الكتب، و١٠٠٠ حرف للمقالات).
+            يُشترط لنشر الكتاب التفاعلي إرفاق خريطة مكتملة المعالم والتضاريس تعبر عن عالم الرواية، كما يُشترط تسجيل الدخول قبل نشر أي عمل أو التفاعل مع أعمال الآخرين.
           </p>
         </div>
         <div class="policy-block">
@@ -368,14 +376,19 @@
       </div>
     </section>
 
-    <!-- ==================== القسم 7: اتصل بالدعم (مع تحقق بشري وفترة تهدئة) ==================== -->
+    <!-- ==================== القسم 7: اتصل بالدعم ==================== -->
     <section id="view-support" class="page-section hidden">
+      <div class="section-back-bar">
+        <button type="button" class="back-nav-btn" onclick="goBack()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <span>رجوع</span>
+        </button>
+      </div>
       <div class="support-card">
         <h2 class="section-heading">اتصل بالدعم الفني</h2>
         <p class="section-sub">تصل رسالتك مباشرة إلى لوحة إدارة منصة مَدار.</p>
 
         <form id="support-form" onsubmit="submitSupportMessage(event)">
-          <!-- حقل مصيدة الروبوتات الخفي -->
           <input type="text" id="support-honeypot" class="hp-field" tabindex="-1" autocomplete="off" />
 
           <div class="form-group">
@@ -398,7 +411,6 @@
             <textarea id="support-body" rows="4" required placeholder="اكتب رسالتك بوضوح..."></textarea>
           </div>
 
-          <!-- التحقق البشري المخصص بهوية المنصة -->
           <div class="human-verify-box" id="human-verify-box">
             <div class="verify-header">
               <span>التحقق البشري: اسحب الريشة إلى المحبرة للتأكيد أنك لست روبوتاً</span>
@@ -421,6 +433,12 @@
 
     <!-- ==================== القسم 8: لوحة تحكم الأدمن (Firebase) ==================== -->
     <section id="view-admin" class="page-section hidden">
+      <div class="section-back-bar">
+        <button type="button" class="back-nav-btn" onclick="goBack()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+          <span>رجوع</span>
+        </button>
+      </div>
       <div class="section-header-flex">
         <div>
           <h2 class="section-heading">لوحة تحكم الإدارة (مَدار)</h2>
@@ -439,12 +457,41 @@
       <button type="button" onclick="navigateTo('faq')">الأسئلة الشائعة (٣٠ سؤالاً)</button>
       <button type="button" onclick="navigateTo('policies')">السياسات وإخلاء المسؤولية</button>
       <button type="button" onclick="navigateTo('support')">اتصل بالدعم</button>
-      <button type="button" onclick="openWhatsNewModal(true)">ما أَضَفْنا؟</button>
+      <button type="button" onclick="openWhatsNewModal()">ما أَضَفْنا؟</button>
     </div>
     <p class="footer-copy">جميع الحقوق محفوظة لمنصة مَدار © 2026</p>
   </footer>
 
-  <!-- ==================== النوافذ المنبثقة المخصصة (بديل النوافذ البدائية) ==================== -->
+  <!-- ==================== النوافذ المنبثقة المخصصة ==================== -->
+
+  <!-- 0. نافذة اختيار نوع الإنشاء عند الضغط على علامة (+) -->
+  <div id="modal-create-choice" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="custom-modal-card">
+      <div class="modal-header-row">
+        <h3 class="modal-book-title">ماذا تود أن تُنشئ؟</h3>
+        <button type="button" class="icon-close-btn" onclick="closeModal('modal-create-choice')">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="create-choice-grid">
+        <button type="button" class="create-choice-card" onclick="openCreator('book')">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <strong>أَنْشِئْ كِتاباً</strong>
+          <span>رواية أو قصة مرتبطة بخريطة</span>
+        </button>
+        <button type="button" class="create-choice-card" onclick="openCreator('article')">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <strong>أَنْشِئْ مَقالاً</strong>
+          <span>تدوينة أو تحليل أدبي</span>
+        </button>
+        <button type="button" class="create-choice-card" onclick="openCreator('map')">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/></svg>
+          <strong>أَنْشِئْ خَريطَتَكَ</strong>
+          <span>ارسم التضاريس والمدن والْأَحْداث</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- 1. نافذة تسجيل الدخول / إنشاء حساب -->
   <div id="modal-auth" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true">
@@ -468,7 +515,6 @@
             <input type="text" id="auth-username" minlength="4" placeholder="اكتب اسم المستخدم..." oninput="validateUsernameAvailability(this.value)" />
             <small id="username-validation-msg" class="field-hint"></small>
           </div>
-          <!-- اقتراح 4 أسماء مستخدمين تلقائياً من البريد -->
           <div id="username-suggestions-wrap" class="suggestions-box hidden">
             <span class="suggestions-label">أسماء مستخدمين مقترحة لك:</span>
             <div id="username-suggestions-list" class="suggestions-chips"></div>
@@ -490,7 +536,7 @@
     </div>
   </div>
 
-  <!-- 2. نافذة إعدادات الملف الشخصي (الضغط المباشر على الصورة والبانر) -->
+  <!-- 2. نافذة إعدادات الملف الشخصي -->
   <div id="modal-profile" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="custom-modal-card profile-modal-card">
       <div class="modal-header-row">
@@ -500,7 +546,6 @@
         </button>
       </div>
 
-      <!-- البانر والصورة قابلان للضغط المباشر للتعديل -->
       <div class="profile-media-editor">
         <div class="profile-banner-editable" id="profile-banner-preview" onclick="openCustomImagePicker('banner')" title="اضغط لتغيير البانر">
           <span class="edit-overlay-pill">اضغط لتغيير البانر</span>
@@ -529,7 +574,7 @@
     </div>
   </div>
 
-  <!-- 3. منتقي الصور المخصص (بديل اختيار ملف البدائي) -->
+  <!-- 3. منتقي الصور المخصص -->
   <div id="modal-image-picker" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="custom-modal-card">
       <div class="modal-header-row">
@@ -551,7 +596,7 @@
     </div>
   </div>
 
-  <!-- 4. نافذة إنشاء كتاب أو مقال (مع حدود الأحرف وإخلاء المسؤولية) -->
+  <!-- 4. نافذة إنشاء كتاب أو مقال -->
   <div id="modal-creator" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="custom-modal-card">
       <div class="modal-header-row">
@@ -570,7 +615,7 @@
         <label>الخريطة المرتبطة بالكتاب (إلزامية للنشر)</label>
         <div class="custom-select-wrapper">
           <button type="button" class="custom-select-trigger" onclick="toggleCustomSelect('book-map-options')">
-            <span id="selected-book-map-label">اختر خريطة مكتملة...</span>
+            <span id="selected-book-map-label">اختر خريطة من خرائطك...</span>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
           </button>
           <div id="book-map-options" class="custom-select-menu hidden"></div>
@@ -585,7 +630,6 @@
         <textarea id="creator-content" rows="5" maxlength="500" oninput="updateCreatorCharCount(this.value)" placeholder="ابدأ الكتابة هنا..."></textarea>
       </div>
 
-      <!-- إخلاء المسؤولية عند نشر الكتاب -->
       <div id="publish-disclaimer-box" class="disclaimer-callout">
         <strong>تنبيه وإخلاء مسؤولية:</strong> يشترط لنشر الكتاب اكتمال الخريطة المرفقة. وتُخلي منصة مَدار مسؤوليتها عن أي نسخ أو أخذ غير مصرح به للخريطة أو الكتاب خارج نطاق الموقع.
       </div>
@@ -594,7 +638,7 @@
     </div>
   </div>
 
-  <!-- 5. نافذة إضافة عنصر على الخريطة (مدينة / حدث / شخصية) -->
+  <!-- 5. نافذة إضافة عنصر على الخريطة -->
   <div id="modal-map-pin" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="custom-modal-card">
       <div class="modal-header-row">
@@ -619,7 +663,7 @@
     </div>
   </div>
 
-  <!-- 6. نافذة التعليقات المباشرة على العمل -->
+  <!-- 6. نافذة التعليقات المباشرة -->
   <div id="modal-comments" class="custom-modal-backdrop hidden" role="dialog" aria-modal="true">
     <div class="custom-modal-card">
       <div class="modal-header-row">
@@ -636,10 +680,9 @@
     </div>
   </div>
 
-  <!-- 7. نظام التنبيهات الاحترافي المخصص (بديل alert البدائي) -->
+  <!-- 7. نظام التنبيهات الاحترافي المخصص -->
   <div id="madar-toast-container" class="madar-toast-container" aria-live="polite"></div>
 
-  <!-- ربط Firebase SDK والمحرك الرئيسي -->
   <script type="module" src="app.js"></script>
 </body>
 </html>
