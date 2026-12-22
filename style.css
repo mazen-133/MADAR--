@@ -152,7 +152,69 @@ html, body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ==================== الشريط العلوي المتجاوب بالكامل ==================== */
+/* ==================== شريط الذاكرة الذكية "رجّعني" (٣٠ ثانية) ==================== */
+.resume-banner {
+  position: fixed;
+  bottom: 18px;
+  left: 16px;
+  right: 16px;
+  max-width: 520px;
+  margin: 0 auto;
+  z-index: 1500;
+  background: var(--bg-elevated);
+  border: 1px solid var(--emerald-primary);
+  border-radius: 18px;
+  box-shadow: var(--shadow-modal);
+  overflow: hidden;
+  animation: toastSlideUp 0.35s ease forwards;
+}
+
+.resume-banner-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.resume-badge {
+  display: inline-block;
+  background: var(--emerald-soft);
+  color: var(--emerald-primary);
+  font-size: 0.75rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 99px;
+  margin-bottom: 4px;
+}
+
+.resume-text-group p {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text-main);
+}
+
+.resume-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.resume-progress-bar {
+  height: 4px;
+  background: var(--emerald-soft);
+  width: 100%;
+}
+
+.resume-timer-fill {
+  height: 100%;
+  background: var(--emerald-primary);
+  width: 100%;
+  transition: width 1s linear;
+}
+
+/* ==================== الشريط العلوي المتجاوب ==================== */
 .top-navbar {
   position: sticky;
   top: 0;
@@ -293,11 +355,6 @@ html, body {
   justify-content: center;
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(18, 69, 59, 0.28);
-  transition: transform 0.2s ease;
-}
-
-.create-plus-btn:active {
-  transform: scale(0.92);
 }
 
 .header-avatar-btn {
@@ -330,7 +387,7 @@ html, body {
   cursor: pointer;
 }
 
-/* ==================== انيميشن التنقل وزر الرجوع لكل صفحة ==================== */
+/* ==================== انيميشن التنقل وزر الرجوع ==================== */
 .page-section {
   animation: pageSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
@@ -340,25 +397,13 @@ html, body {
 }
 
 @keyframes pageSlideIn {
-  from {
-    opacity: 0;
-    transform: translateX(-18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(-18px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 @keyframes pageSlideBack {
-  from {
-    opacity: 0;
-    transform: translateX(18px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
+  from { opacity: 0; transform: translateX(18px); }
+  to { opacity: 1; transform: translateX(0); }
 }
 
 .section-back-bar {
@@ -386,7 +431,144 @@ html, body {
   color: #ffffff;
 }
 
-/* ==================== تبويبات مكتبتي الكبيرة والواضحة ==================== */
+/* ==================== قارئ الكتاب التفاعلي ومعلومات العالم ==================== */
+.reader-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.reader-tools-cluster, .reader-header-btns {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.reader-paper-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--emerald-border);
+  border-radius: 22px;
+  padding: 26px 22px;
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.reader-paper-card.sepia-mode {
+  background-color: #f4ecd8;
+  color: #2c2216;
+  border-color: #d6c7a9;
+}
+
+.reader-book-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.reader-title {
+  font-family: var(--font-book);
+  font-size: 2rem;
+  margin-top: 6px;
+}
+
+.reader-progress-wrap {
+  margin-bottom: 20px;
+}
+
+.reader-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.reader-progress-track {
+  height: 8px;
+  border-radius: 99px;
+  background: var(--emerald-soft);
+  overflow: hidden;
+}
+
+.reader-progress-fill {
+  height: 100%;
+  background: var(--emerald-primary);
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+
+.reader-page-body {
+  font-family: var(--font-book);
+  line-height: 2;
+  min-height: 220px;
+  padding: 18px 0;
+  border-top: 1px solid var(--emerald-soft);
+  border-bottom: 1px solid var(--emerald-soft);
+  white-space: pre-line;
+}
+
+.reader-pagination-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 20px;
+  gap: 12px;
+}
+
+/* موسوعة العالم */
+.world-tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 14px;
+}
+
+.world-tab-content {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 260px;
+  overflow-y: auto;
+  margin-bottom: 14px;
+}
+
+.world-entry-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--emerald-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.world-entry-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.spoiler-control-box, .writer-entry-box {
+  background: var(--bg-surface);
+  border: 1px solid var(--emerald-border);
+  border-radius: 14px;
+  padding: 12px;
+  margin-bottom: 14px;
+}
+
+.spoiler-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+/* ==================== تبويبات مكتبتي الكبيرة ==================== */
 .library-big-tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -417,10 +599,27 @@ html, body {
   color: #ffffff;
   border-color: var(--emerald-primary);
   box-shadow: 0 8px 20px rgba(18, 69, 59, 0.22);
-  transform: translateY(-2px);
 }
 
-/* ==================== نافذة اختيار نوع الإنشاء (+) ==================== */
+.xp-status-pill {
+  background: var(--emerald-soft);
+  color: var(--emerald-primary);
+  border: 1px solid var(--emerald-border);
+  border-radius: 99px;
+  padding: 6px 14px;
+  font-size: 0.85rem;
+  font-weight: 800;
+}
+
+.xp-box-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--emerald-border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+
+/* ==================== نافذة اختيار نوع الإنشاء ==================== */
 .create-choice-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -463,7 +662,7 @@ html, body {
   background: var(--emerald-soft);
 }
 
-/* ==================== شريط البحث المنبثق ==================== */
+/* ==================== شريط البحث ==================== */
 .search-drawer {
   background: var(--bg-surface);
   border-bottom: 1px solid var(--emerald-border);
@@ -492,7 +691,7 @@ html, body {
   outline: none;
 }
 
-/* ==================== الأزرار العامة ==================== */
+/* ==================== الأزرار ==================== */
 .primary-emerald-btn {
   background: var(--emerald-primary);
   color: var(--text-on-emerald);
@@ -503,7 +702,7 @@ html, body {
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.15s ease;
+  transition: background 0.2s ease;
 }
 
 .primary-emerald-btn:hover {
@@ -595,7 +794,7 @@ html, body {
   background: var(--bg-surface);
   border: 1px solid var(--emerald-border);
   border-radius: 20px;
-  padding: 36px 20px;
+  padding: 32px 20px;
   text-align: center;
   display: flex;
   flex-direction: column;
@@ -731,9 +930,15 @@ html, body {
   gap: 12px;
 }
 
+.work-card-top-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
 .work-card-badge {
   display: inline-block;
-  align-self: flex-start;
   background: var(--emerald-soft);
   color: var(--emerald-primary);
   font-size: 0.78rem;
@@ -742,11 +947,26 @@ html, body {
   border-radius: 99px;
 }
 
+.report-flag-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-flag-btn:hover {
+  color: var(--danger-color);
+}
+
 .work-card-title {
   font-family: var(--font-book);
   font-size: 1.45rem;
   color: var(--text-main);
-  margin-top: 6px;
+  margin-top: 8px;
+  cursor: pointer;
 }
 
 .work-card-excerpt {
@@ -755,12 +975,21 @@ html, body {
   margin-top: 6px;
 }
 
+.work-card-actions-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
 .work-card-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding-top: 12px;
   border-top: 1px solid var(--emerald-border);
+  gap: 8px;
+  flex-wrap: wrap;
 }
 
 .author-chip {
@@ -772,7 +1001,7 @@ html, body {
 .social-actions-pair {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
 }
 
 .social-action-btn {
@@ -785,7 +1014,7 @@ html, body {
   padding: 5px 10px;
   border-radius: 99px;
   font-family: var(--font-ui);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -796,7 +1025,7 @@ html, body {
   border-color: var(--emerald-primary);
 }
 
-/* ==================== استوديو الخريطة ==================== */
+/* ==================== استوديو الخريطة والأيقونات القابلة للتكبير ==================== */
 .studio-shell {
   border: 1px solid var(--emerald-border);
   border-radius: 20px;
@@ -843,7 +1072,7 @@ html, body {
   background: var(--bg-surface);
   color: var(--text-main);
   font-family: var(--font-ui);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -966,17 +1195,47 @@ html, body {
 
 .map-pin-marker {
   position: absolute;
-  transform: translate(-50%, -100%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   background: var(--emerald-primary);
   color: #ffffff;
   border: 2px solid #ffffff;
   border-radius: 99px;
-  padding: 4px 10px;
-  font-size: 0.78rem;
+  padding: 5px 11px;
+  font-size: 0.8rem;
   font-weight: 700;
   white-space: nowrap;
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
   pointer-events: auto;
+  cursor: pointer;
+}
+
+.subtype-chips-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.subtype-chip-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--emerald-border);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.subtype-chip-btn.active {
+  background: var(--emerald-primary);
+  color: #ffffff;
+  border-color: var(--emerald-primary);
 }
 
 .studio-bottom-dock {
@@ -1194,7 +1453,7 @@ html, body {
   margin-bottom: 6px;
 }
 
-/* ==================== النوافذ المنبثقة المخصصة والتنبيهات ==================== */
+/* ==================== النوافذ المنبثقة والتنبيهات ==================== */
 .custom-modal-backdrop {
   position: fixed;
   inset: 0;
@@ -1215,7 +1474,7 @@ html, body {
 
 .custom-modal-card {
   width: 100%;
-  max-width: 500px;
+  max-width: 520px;
   max-height: 88vh;
   overflow-y: auto;
   background: var(--bg-elevated);
@@ -1522,12 +1781,13 @@ html, body {
 .footer-links {
   display: flex;
   justify-content: center;
+  align-items: center;
   flex-wrap: wrap;
   gap: 16px;
-  margin-bottom: 10px;
+  margin-bottom: 12px;
 }
 
-.footer-links button {
+.footer-links button, .footer-x-link {
   background: transparent;
   border: none;
   color: var(--emerald-primary);
@@ -1535,6 +1795,17 @@ html, body {
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.footer-x-link {
+  background: var(--emerald-soft);
+  padding: 5px 12px;
+  border-radius: 99px;
+  border: 1px solid var(--emerald-border);
 }
 
 .footer-copy {
