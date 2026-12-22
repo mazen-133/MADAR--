@@ -33,7 +33,6 @@
   --shadow-card: 0 10px 28px rgba(0, 0, 0, 0.45);
 }
 
-/* ==================== إعادة ضبط العناصر وإلغاء شريط التمرير البدائي ==================== */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -50,7 +49,6 @@ html, body {
   transition: background-color 0.25s ease, color 0.25s ease;
 }
 
-/* شريط تمرير نحيف مخصص بهوية مَدار */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -74,7 +72,7 @@ html, body {
   pointer-events: none;
 }
 
-/* ==================== شاشة الافتتاحية (الدائرة حرف م ثم اكتمال مَدار) ==================== */
+/* ==================== شاشة الافتتاحية ==================== */
 .intro-overlay {
   position: fixed;
   inset: 0;
@@ -154,45 +152,38 @@ html, body {
   to { opacity: 1; transform: translateY(0); }
 }
 
-/* ==================== الشريط العلوي والشعار بالفرشاة ==================== */
+/* ==================== الشريط العلوي المتجاوب بالكامل ==================== */
 .top-navbar {
   position: sticky;
   top: 0;
   z-index: 900;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 12px 18px;
   background-color: var(--bg-elevated);
   border-bottom: 1px solid var(--emerald-border);
   backdrop-filter: blur(10px);
+  padding: 10px 14px;
 }
 
-.nav-right-group, .nav-left-group {
+.nav-top-bar {
+  max-width: 1120px;
+  margin: 0 auto;
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.nav-actions-cluster {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .brand-logo-wrap {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
   text-decoration: none;
   color: var(--emerald-primary);
-}
-
-.logo-emblem {
-  width: 38px;
-  height: 38px;
-  border-radius: 10px;
-  background: var(--emerald-primary);
-  color: #ffffff;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
 }
 
 .logo-brush-stage {
@@ -204,12 +195,12 @@ html, body {
 
 .brand-word-book {
   font-family: var(--font-book);
-  font-size: 2.05rem;
+  font-size: 2.2rem;
   font-weight: 700;
   line-height: 1;
   color: var(--emerald-primary);
   display: inline-block;
-  transition: opacity 0.4s ease, clip-path 1.2s ease;
+  transition: opacity 0.4s ease, transform 0.4s ease;
 }
 
 .brand-word-book.erasing {
@@ -240,17 +231,24 @@ html, body {
 }
 
 .main-nav-links {
+  max-width: 1120px;
+  margin: 8px auto 0;
+  padding-top: 8px;
+  border-top: 1px solid var(--emerald-soft);
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 8px;
 }
 
 .nav-pill {
+  flex: 1;
+  max-width: 160px;
   background: transparent;
   border: 1px solid transparent;
   color: var(--text-muted);
   font-family: var(--font-ui);
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   font-weight: 700;
   padding: 7px 14px;
   border-radius: 99px;
@@ -265,8 +263,8 @@ html, body {
 }
 
 .nav-icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 50%;
   border: 1px solid var(--emerald-border);
   background: var(--bg-surface);
@@ -283,10 +281,6 @@ html, body {
   color: #ffffff;
 }
 
-.create-dropdown-wrap {
-  position: relative;
-}
-
 .create-plus-btn {
   width: 38px;
   height: 38px;
@@ -298,47 +292,17 @@ html, body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 4px 12px rgba(18, 69, 59, 0.25);
+  box-shadow: 0 4px 12px rgba(18, 69, 59, 0.28);
+  transition: transform 0.2s ease;
 }
 
-.custom-popover {
-  position: absolute;
-  top: 46px;
-  left: 0;
-  min-width: 195px;
-  background: var(--bg-elevated);
-  border: 1px solid var(--emerald-border);
-  border-radius: 14px;
-  box-shadow: var(--shadow-modal);
-  padding: 6px;
-  z-index: 950;
-}
-
-.popover-item {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 10px 12px;
-  border: none;
-  background: transparent;
-  color: var(--text-main);
-  font-family: var(--font-ui);
-  font-size: 0.95rem;
-  font-weight: 700;
-  border-radius: 10px;
-  cursor: pointer;
-  text-align: right;
-}
-
-.popover-item:hover {
-  background: var(--emerald-soft);
-  color: var(--emerald-primary);
+.create-plus-btn:active {
+  transform: scale(0.92);
 }
 
 .header-avatar-btn {
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   border: 2px solid var(--emerald-primary);
   padding: 0;
@@ -359,11 +323,144 @@ html, body {
   color: var(--emerald-primary);
   border: 1px solid var(--emerald-primary);
   border-radius: 99px;
-  padding: 5px 12px;
+  padding: 5px 10px;
   font-family: var(--font-ui);
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 800;
   cursor: pointer;
+}
+
+/* ==================== انيميشن التنقل وزر الرجوع لكل صفحة ==================== */
+.page-section {
+  animation: pageSlideIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.page-section.page-back-anim {
+  animation: pageSlideBack 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pageSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes pageSlideBack {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.section-back-bar {
+  margin-bottom: 14px;
+}
+
+.back-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--bg-surface);
+  color: var(--emerald-primary);
+  border: 1px solid var(--emerald-border);
+  border-radius: 99px;
+  padding: 7px 16px;
+  font-family: var(--font-ui);
+  font-size: 0.9rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.back-nav-btn:hover {
+  background: var(--emerald-primary);
+  color: #ffffff;
+}
+
+/* ==================== تبويبات مكتبتي الكبيرة والواضحة ==================== */
+.library-big-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.lib-big-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 18px 12px;
+  border-radius: 18px;
+  border: 2px solid var(--emerald-border);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  font-size: 1.08rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.22s ease;
+}
+
+.lib-big-tab.active {
+  background: var(--emerald-primary);
+  color: #ffffff;
+  border-color: var(--emerald-primary);
+  box-shadow: 0 8px 20px rgba(18, 69, 59, 0.22);
+  transform: translateY(-2px);
+}
+
+/* ==================== نافذة اختيار نوع الإنشاء (+) ==================== */
+.create-choice-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.create-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1px solid var(--emerald-border);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+  text-align: right;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.create-choice-card svg {
+  color: var(--emerald-primary);
+  margin-bottom: 4px;
+}
+
+.create-choice-card strong {
+  font-size: 1.1rem;
+  color: var(--emerald-primary);
+}
+
+.create-choice-card span {
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.create-choice-card:hover {
+  border-color: var(--emerald-primary);
+  background: var(--emerald-soft);
 }
 
 /* ==================== شريط البحث المنبثق ==================== */
@@ -395,7 +492,7 @@ html, body {
   outline: none;
 }
 
-/* ==================== الأزرار والنماذج ==================== */
+/* ==================== الأزرار العامة ==================== */
 .primary-emerald-btn {
   background: var(--emerald-primary);
   color: var(--text-on-emerald);
@@ -442,8 +539,8 @@ html, body {
 }
 
 .compact-btn {
-  padding: 7px 14px;
-  font-size: 0.86rem;
+  padding: 7px 13px;
+  font-size: 0.84rem;
 }
 
 .full-width-btn {
@@ -455,14 +552,14 @@ html, body {
 .page-container {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 22px 16px 60px;
+  padding: 20px 16px 60px;
 }
 
 .hero-card {
   background: var(--bg-surface);
   border: 1px solid var(--emerald-border);
   border-radius: 22px;
-  padding: 32px 24px;
+  padding: 28px 20px;
   text-align: center;
   margin-bottom: 22px;
   box-shadow: var(--shadow-card);
@@ -482,7 +579,7 @@ html, body {
 
 .hero-title {
   font-family: var(--font-book);
-  font-size: 2.1rem;
+  font-size: 2rem;
   color: var(--emerald-primary);
   margin-bottom: 10px;
 }
@@ -491,18 +588,30 @@ html, body {
   max-width: 640px;
   margin: 0 auto;
   color: var(--text-muted);
-  font-size: 1rem;
+  font-size: 0.98rem;
 }
 
-/* ==================== الدائرة / الشريط الثلاثي للفلترة ==================== */
+.empty-state-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--emerald-border);
+  border-radius: 20px;
+  padding: 36px 20px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+/* ==================== الفلترة الثلاثية والقوائم ==================== */
 .filter-orbit-bar {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   background: var(--bg-surface);
   border: 1px solid var(--emerald-border);
-  border-radius: 99px;
+  border-radius: 24px;
   padding: 8px;
   max-width: 680px;
   margin: 0 auto 24px;
@@ -510,14 +619,14 @@ html, body {
 
 .orbit-tab {
   flex: 1;
-  min-width: 150px;
+  min-width: 140px;
   border: none;
   background: transparent;
   color: var(--text-muted);
   font-family: var(--font-ui);
-  font-size: 0.92rem;
+  font-size: 0.9rem;
   font-weight: 700;
-  padding: 10px 14px;
+  padding: 10px 12px;
   border-radius: 99px;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -528,7 +637,6 @@ html, body {
   color: #ffffff;
 }
 
-/* ==================== القائمة المنسدلة المخصصة ==================== */
 .feed-controls-row, .section-header-flex {
   display: flex;
   align-items: center;
@@ -604,7 +712,7 @@ html, body {
   font-weight: 700;
 }
 
-/* ==================== شبكة البطاقات وأزرار الإعجاب والتعليق ==================== */
+/* ==================== البطاقات والتفاعل ==================== */
 .cards-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
@@ -638,15 +746,13 @@ html, body {
   font-family: var(--font-book);
   font-size: 1.45rem;
   color: var(--text-main);
+  margin-top: 6px;
 }
 
 .work-card-excerpt {
   color: var(--text-muted);
   font-size: 0.92rem;
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  margin-top: 6px;
 }
 
 .work-card-footer {
@@ -690,7 +796,7 @@ html, body {
   border-color: var(--emerald-primary);
 }
 
-/* ==================== استوديو الخريطة (أدوات مثبتة + مساحة تحريك دقيقة) ==================== */
+/* ==================== استوديو الخريطة ==================== */
 .studio-shell {
   border: 1px solid var(--emerald-border);
   border-radius: 20px;
@@ -727,7 +833,7 @@ html, body {
   font-weight: 700;
   padding: 6px 12px;
   border-radius: 10px;
-  width: 190px;
+  width: 175px;
 }
 
 .subtool-btn {
@@ -824,7 +930,7 @@ html, body {
 .map-viewport {
   position: relative;
   width: 100%;
-  height: 460px;
+  height: 450px;
   overflow: hidden;
   background: #e4ece9;
   touch-action: none;
@@ -932,6 +1038,18 @@ html, body {
   border-color: var(--emerald-primary);
 }
 
+.label-with-counter {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.char-counter {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--emerald-primary);
+}
+
 .human-verify-box {
   background: var(--bg-surface);
   border: 1px solid var(--emerald-border);
@@ -1020,7 +1138,6 @@ html, body {
   margin-top: 8px;
 }
 
-/* الأسئلة الشائعة */
 .faq-list {
   display: flex;
   flex-direction: column;
@@ -1059,6 +1176,24 @@ html, body {
   padding-top: 12px;
 }
 
+.policy-card, .support-card {
+  background: var(--bg-elevated);
+  border: 1px solid var(--emerald-border);
+  border-radius: 20px;
+  padding: 24px 20px;
+  box-shadow: var(--shadow-card);
+}
+
+.policy-block {
+  margin-top: 18px;
+}
+
+.policy-block h3 {
+  color: var(--emerald-primary);
+  font-size: 1.08rem;
+  margin-bottom: 6px;
+}
+
 /* ==================== النوافذ المنبثقة المخصصة والتنبيهات ==================== */
 .custom-modal-backdrop {
   position: fixed;
@@ -1070,6 +1205,12 @@ html, body {
   align-items: center;
   justify-content: center;
   padding: 16px;
+  animation: modalFadeIn 0.2s ease forwards;
+}
+
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .custom-modal-card {
@@ -1082,6 +1223,12 @@ html, body {
   border-radius: 22px;
   padding: 22px;
   box-shadow: var(--shadow-modal);
+  animation: modalScaleUp 0.25s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes modalScaleUp {
+  from { transform: scale(0.94); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
 }
 
 .modal-header-row {
@@ -1142,7 +1289,6 @@ html, body {
   margin-top: 18px;
 }
 
-/* زر الصح المخصص (بديل Checkbox البدائي) */
 .custom-checkbox-label {
   display: inline-flex;
   align-items: center;
@@ -1170,7 +1316,6 @@ html, body {
   color: #ffffff;
 }
 
-/* محرر الملف الشخصي المباشر */
 .profile-media-editor {
   position: relative;
   margin-bottom: 48px;
@@ -1302,7 +1447,38 @@ html, body {
   margin-bottom: 12px;
 }
 
-/* تنبيهات مَدار المخصصة (بديل alert البدائي) */
+.auth-switch-row {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 0.9rem;
+}
+
+.text-link-btn {
+  background: transparent;
+  border: none;
+  color: var(--emerald-primary);
+  font-family: var(--font-ui);
+  font-weight: 800;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.comment-input-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.comment-input-row input {
+  flex: 1;
+  padding: 9px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--emerald-border);
+  background: var(--bg-surface);
+  color: var(--text-main);
+  font-family: var(--font-ui);
+}
+
 .madar-toast-container {
   position: fixed;
   bottom: 20px;
