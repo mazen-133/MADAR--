@@ -47,6 +47,7 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 body {
@@ -175,39 +176,38 @@ body {
   cursor: pointer;
   padding: 4px 12px;
   user-select: none;
-  min-width: 130px;
-  min-height: 54px;
+  min-width: 140px;
+  min-height: 58px;
 }
 .brand-logo {
   font-family: 'Aref Ruqaa', serif;
-  font-size: 2.35rem;
+  font-size: 2.55rem;
   font-weight: 700;
   color: var(--accent);
   letter-spacing: 2px;
-  transform: scaleX(1.18);
+  transform: scaleX(1.22);
   transform-origin: right center;
   display: inline-block;
   transition: opacity 0.6s ease, transform 0.6s ease;
 }
 .brand-logo.ink-erased {
   opacity: 0;
-  transform: scaleX(1.18) translateY(8px);
+  transform: scaleX(1.22) translateY(8px);
 }
 .brand-logo.ink-emerge {
   animation: slowEmerge 1.4s ease forwards;
 }
 @keyframes slowEmerge {
-  0% { opacity: 0; filter: blur(4px); transform: scaleX(1.18) translateY(-4px); }
-  100% { opacity: 1; filter: blur(0); transform: scaleX(1.18) translateY(0); }
+  0% { opacity: 0; filter: blur(4px); transform: scaleX(1.22) translateY(-4px); }
+  100% { opacity: 1; filter: blur(0); transform: scaleX(1.22) translateY(0); }
 }
 
-/* لطخة دلو الحبر */
 .ink-spill-layer {
   position: absolute;
   top: -6px;
   right: -6px;
-  width: 155px;
-  height: 66px;
+  width: 165px;
+  height: 70px;
   pointer-events: none;
   opacity: 0;
   border-radius: 42% 58% 63% 37% / 44% 39% 61% 56%;
@@ -274,7 +274,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 5px 12px;
+  padding: 5px 14px;
   border-radius: 999px;
   border: 1px solid var(--border-color);
   background: var(--bg-card);
@@ -315,14 +315,14 @@ body {
   color: var(--bg-main);
 }
 
-/* الحاوية الرئيسية */
+/* الحاوية الرئيسية (مع مساحة سفلية كافية لشريط سفاري على الآيفون) */
 .container {
   position: relative;
   z-index: 1;
   max-width: 1220px;
   width: 100%;
   margin: 0 auto;
-  padding: 20px 16px 70px;
+  padding: 20px 16px 135px;
   flex: 1;
 }
 .page { display: none; animation: pageFade 0.25s ease; }
@@ -330,6 +330,60 @@ body {
 @keyframes pageFade {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* القوائم المنسدلة المخصصة 100% (بديل قوائم آبل الافتراضية) */
+.custom-select-wrap {
+  position: relative;
+  display: inline-block;
+  min-width: 175px;
+}
+.custom-select-trigger {
+  width: 100%;
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border-color);
+  background: var(--bg-card);
+  color: var(--text-main);
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+}
+.custom-select-trigger:hover {
+  border-color: var(--accent);
+}
+.custom-select-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 100%;
+  background: var(--bg-main);
+  border: 1px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  z-index: 350;
+  overflow: hidden;
+  display: none;
+}
+.custom-select-menu.open {
+  display: block;
+}
+.custom-select-option {
+  padding: 9px 14px;
+  font-size: 0.9rem;
+  color: var(--text-main);
+  cursor: pointer;
+  transition: 0.15s;
+}
+.custom-select-option:hover, .custom-select-option.selected {
+  background: var(--accent);
+  color: var(--bg-main);
+  font-weight: 700;
 }
 
 /* قسم الترحيب الثابت والتنبيه */
@@ -405,8 +459,8 @@ body {
   flex-wrap: wrap;
 }
 .filter-bar { margin-bottom: 16px; }
-select, input[type="text"], input[type="email"], input[type="number"], textarea {
-  padding: 8px 12px;
+input[type="text"], input[type="email"], input[type="number"], textarea {
+  padding: 9px 12px;
   border-radius: 10px;
   border: 1px solid var(--border-color);
   background: var(--bg-card);
@@ -492,7 +546,7 @@ select, input[type="text"], input[type="email"], input[type="number"], textarea 
   cursor: pointer;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 .action-chip.active {
   background: var(--accent);
@@ -507,6 +561,10 @@ select, input[type="text"], input[type="email"], input[type="number"], textarea 
   border-radius: 10px;
   cursor: pointer;
   transition: 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
 }
 .btn-primary {
   padding: 10px 18px;
@@ -514,6 +572,7 @@ select, input[type="text"], input[type="email"], input[type="number"], textarea 
   color: var(--bg-main);
   border: none;
 }
+.btn-primary:disabled { opacity: 0.45; cursor: not-allowed; }
 .btn-primary-sm {
   padding: 6px 12px;
   background: var(--accent);
@@ -573,7 +632,7 @@ select, input[type="text"], input[type="email"], input[type="number"], textarea 
   padding: 3px 12px;
   border-radius: 999px;
   font-weight: 800;
-  font-size: 0.86rem;
+  font-size: 0.84rem;
   color: #ffffff;
   display: inline-block;
 }
@@ -658,7 +717,7 @@ select, input[type="text"], input[type="email"], input[type="number"], textarea 
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  box-shadow: 0 0 18px rgba(200, 150, 30, 0.3);
+  box-shadow: 0 0 18px rgba(200, 150, 30, 0.25);
 }
 .podium-avatar-ring.rank-1 { width: 104px; height: 104px; border-width: 4px; }
 .podium-avatar-ring img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
@@ -771,6 +830,39 @@ select, input[type="text"], input[type="email"], input[type="number"], textarea 
   margin-top: 16px;
 }
 
+/* نافذة موقع الأحداث المصغرة المطورة */
+.mini-map-viewer {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  border-radius: 14px;
+  border: 2px solid var(--accent);
+  overflow: hidden;
+  background: #f5efe0;
+  margin: 12px 0;
+}
+.mini-map-viewer img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.pulse-beacon {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #b91c1c;
+  border: 3px solid #ffffff;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.75);
+  animation: beaconPulse 1.6s infinite;
+}
+@keyframes beaconPulse {
+  0% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.75); }
+  70% { box-shadow: 0 0 0 18px rgba(185, 28, 28, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0); }
+}
+
 /* استوديو الخريطة */
 .studio-header {
   display: flex;
@@ -804,6 +896,14 @@ select, input[type="text"], input[type="email"], input[type="number"], textarea 
 }
 .map-panel { display: none; }
 .map-panel.active { display: block; }
+.panel-top-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+}
 .map-draw-toolbar, .map-bottom-toolbar {
   display: flex;
   align-items: center;
@@ -845,6 +945,7 @@ select, input[type="text"], input[type="email"], input[type="number"], textarea 
   display: block;
   cursor: crosshair;
   transform-origin: top right;
+  touch-action: none;
 }
 
 /* التعليقات والردود */
@@ -876,7 +977,7 @@ select, input[type="text"], input[type="email"], input[type="number"], textarea 
 /* شريط الذاكرة الذكية «رجّعني» */
 .resume-banner {
   position: fixed;
-  bottom: 18px;
+  bottom: 24px;
   left: 50%;
   transform: translateX(-50%);
   width: min(92%, 520px);
@@ -923,6 +1024,11 @@ select, input[type="text"], input[type="email"], input[type="number"], textarea 
   padding: 20px;
   box-shadow: var(--shadow);
 }
+.auth-switch-tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
 .form-card {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -950,7 +1056,7 @@ select, input[type="text"], input[type="email"], input[type="number"], textarea 
   margin-top: auto;
   border-top: 1px solid var(--border-color);
   background: var(--bg-card);
-  padding: 20px 16px;
+  padding: 20px 16px 32px;
   text-align: center;
 }
 .footer-links {
@@ -1016,4 +1122,13 @@ select, input[type="text"], input[type="email"], input[type="number"], textarea 
   display: flex;
   flex-direction: column;
   gap: 12px;
+}
+.empty-state {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 36px 16px;
+  background: var(--bg-card);
+  border: 1px dashed var(--border-color);
+  border-radius: 16px;
+  color: var(--text-muted);
 }
