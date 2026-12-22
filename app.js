@@ -23,12 +23,11 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 
-// البريد المعتمد لصلاحيات الأدمن
 const ADMIN_EMAIL = "maznanzih529@gmail.com";
-const APP_VERSION_KEY = "madar_whats_new_v2_dismissed";
-const SUPPORT_COOLDOWN_MS = 180000; // 3 دقائق تهدئة ضد السبام
+const APP_VERSION_KEY = "madar_whats_new_v3_dismissed";
+const SUPPORT_COOLDOWN_MS = 180000;
 
-// ==================== الحالة العامة للتطبيق ====================
+// ==================== الحالة العامة للتطبيق (بدون أي بيانات وهمية باسمك) ====================
 const state = {
   currentUser: JSON.parse(localStorage.getItem("madar_user") || "null"),
   theme: localStorage.getItem("madar_theme") || "light",
@@ -41,6 +40,7 @@ const state = {
   imagePickerTarget: "avatar",
   activeCommentWorkId: null,
   humanVerified: false,
+  navHistory: ["home"],
   studio: {
     mode: "pan",
     subtool: "brush",
@@ -54,48 +54,9 @@ const state = {
     pendingPinCoords: null,
     pins: []
   },
-  works: JSON.parse(localStorage.getItem("madar_works") || "null") || [
-    {
-      id: "book-1",
-      type: "book",
-      title: "ممالك الدماء: عرش الرماد",
-      excerpt: "في قارة لوناريس حيث لا تغيب نذر الحرب، تتقاطع مصائر الممالك الكبرى على حدود الوادي القديم.",
-      author: "مازن",
-      authorEmail: ADMIN_EMAIL,
-      likes: 42,
-      likedByMe: false,
-      rating: 4.9,
-      mapId: "map-1",
-      comments: [
-        { author: "نواف", text: "بناء العالم والخريطة مترابطان بشكل مذهل!" }
-      ]
-    },
-    {
-      id: "article-1",
-      type: "article",
-      title: "كيف تصمم تضاريس واقعية لعالمك الخيالي؟",
-      excerpt: "الأنهار تتبع الجاذبية دائماً من المرتفعات نحو البحار، وتوزيع المدن يرتبط بمصادر المياه وطرق التجارة.",
-      author: "مازن",
-      authorEmail: ADMIN_EMAIL,
-      likes: 29,
-      likedByMe: false,
-      rating: 4.8,
-      comments: []
-    },
-    {
-      id: "map-1",
-      type: "map",
-      title: "خريطة قارة لوناريس",
-      excerpt: "خريطة تضاريسية كاملة تشمل الجبال الشمالية، الأنهار الوسطى، والحدود السياسية.",
-      author: "مازن",
-      authorEmail: ADMIN_EMAIL,
-      likes: 37,
-      likedByMe: false,
-      rating: 5.0,
-      comments: []
-    }
-  ],
-  reservedUsernames: JSON.parse(localStorage.getItem("madar_usernames") || '["مازن", "admin", "madar"]')
+  // تبدأ فارغة تماماً وتُحفظ فيها أعمال المستخدمين الحقيقية فقط
+  works: JSON.parse(localStorage.getItem("madar_works_clean") || "[]"),
+  reservedUsernames: JSON.parse(localStorage.getItem("madar_usernames") || '["admin", "madar"]')
 };
 
 // ==================== ١. التهيئة عند تحميل الصفحة ====================
@@ -162,7 +123,7 @@ function startLogoBrushCycle() {
     }, 2300);
   };
 
-  setInterval(triggerBrush, 120000); // كل دقيقتين (120,000 مللي ثانية)
+  setInterval(triggerBrush, 120000);
 }
 
 // ==================== ٤. تبديل الوضع النهاري والليلي ====================
@@ -178,24 +139,43 @@ function applyTheme(theme) {
   document.getElementById("icon-sun").classList.toggle("hidden", theme === "light");
 }
 
-// ==================== ٥. التنقل والقوائم المنبثقة ====================
-window.navigateTo = function (viewName) {
-  document.querySelectorAll(".page-section").forEach((sec) => sec.classList.add("hidden"));
+// ==================== ٥. التنقل مع انيميشن وسجل رجوع شامل ====================
+window.navigateTo = function (viewName, isBackAction = false) {
+  const currentView = state.navHistory[state.navHistory.length - 1];
+  if (!isBackAction && currentView !== viewName) {
+    state.navHistory.push(viewName);
+  }
+
+  document.querySelectorAll(".page-section").forEach((sec) => {
+    sec.classList.add("hidden");
+    sec.classList.remove("page-back-anim");
+  });
+
   document.querySelectorAll(".nav-pill").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.nav === viewName);
   });
 
   const targetId = viewName === "map-studio" ? "view-map-studio" : `view-${viewName}`;
   const targetEl = document.getElementById(targetId);
-  if (targetEl) targetEl.classList.remove("hidden");
+  if (targetEl) {
+    if (isBackAction) targetEl.classList.add("page-back-anim");
+    targetEl.classList.remove("hidden");
+  }
 
   if (viewName === "library") renderLibraryView();
   if (viewName === "admin") loadAdminMessages();
   closeAllPopovers();
+  window.scrollTo({ top: 0, behavior: "smooth" });
 };
 
-window.toggleCreateMenu = function () {
-  document.getElementById("create-popover").classList.toggle("hidden");
+window.goBack = function () {
+  if (state.navHistory.length > 1) {
+    state.navHistory.pop();
+    const previousView = state.navHistory[state.navHistory.length - 1];
+    navigateTo(previousView, true);
+  } else {
+    navigateTo("home", true);
+  }
 };
 
 window.toggleSearchDrawer = function () {
@@ -211,14 +191,13 @@ window.toggleCustomSelect = function (menuId) {
 };
 
 function closeAllPopovers() {
-  document.querySelectorAll(".custom-popover, .custom-select-menu").forEach((el) => el.classList.add("hidden"));
+  document.querySelectorAll(".custom-select-menu").forEach((el) => el.classList.add("hidden"));
 }
 
 window.closeModal = function (id) {
   document.getElementById(id).classList.add("hidden");
 };
 
-// نظام التنبيهات المخصص (بديل alert البدائي)
 window.showToast = function (message) {
   const container = document.getElementById("madar-toast-container");
   const toast = document.createElement("div");
@@ -230,6 +209,14 @@ window.showToast = function (message) {
     setTimeout(() => toast.remove(), 300);
   }, 3400);
 };
+
+// دالة التحقق من تسجيل الدخول قبل أي إنشاء أو تفاعل
+function requireAuth(actionMessage) {
+  if (state.currentUser) return true;
+  showToast(actionMessage || "يجب تسجيل الدخول أولاً للقيام بهذا الإجراء.");
+  openAuthModal("login");
+  return false;
+}
 
 // ==================== ٦. الحسابات، أسماء المستخدمين، والملف الشخصي ====================
 function getDefaultAvatar(name) {
@@ -258,7 +245,6 @@ function updateAuthModalUI() {
   document.getElementById("auth-switch-btn").textContent = isReg ? "تسجيل الدخول" : "إنشاء حساب جديد";
 }
 
-// اقتراح 4 أسماء مستخدمين تلقائياً من البريد الإلكتروني
 window.generateUsernameSuggestions = function (email) {
   if (state.authMode !== "register" || !email.includes("@")) return;
   const base = email.split("@")[0].replace(/[^a-zA-Z0-9_\u0600-\u06FF]/g, "");
@@ -335,6 +321,8 @@ window.handleAuthSubmit = function (e) {
   localStorage.setItem("madar_user", JSON.stringify(state.currentUser));
   syncAuthUI();
   closeModal("modal-auth");
+  renderHomeFeed();
+  renderArticlesFeed();
   showToast(`مرحباً بك في مَدار، ${state.currentUser.username}`);
 };
 
@@ -407,10 +395,9 @@ window.logoutUser = function () {
   showToast("تم تسجيل الخروج.");
 };
 
-// منتقي الصور المخصص (بديل اختيار ملف البدائي)
 window.openCustomImagePicker = function (target) {
   state.imagePickerTarget = target;
-  const presets = ["#12453b", "#1e3a5f", "#4a2c2a", "#2d3a3a"].map((color, idx) => {
+  const presets = ["#12453b", "#1e3a5f", "#4a2c2a", "#2d3a3a"].map((color) => {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="${color}"/><circle cx="100" cy="100" r="45" fill="none" stroke="#ffffff" stroke-width="4"/></svg>`;
     return `data:image/svg+xml;utf8,${encodeURIComponent(svg)}`;
   });
@@ -452,7 +439,7 @@ window.applyPickedImage = function (dataUrl) {
   closeModal("modal-image-picker");
 };
 
-// ==================== ٧. عرض البطاقات، الإعجابات، والتعليقات المباشرة ====================
+// ==================== ٧. عرض البطاقات والتفاعل (مقيد بالمسجلين فقط) ====================
 window.switchFeedCategory = function (category, btnEl) {
   state.activeFeed = category;
   document.querySelectorAll(".orbit-tab").forEach((b) => b.classList.remove("active"));
@@ -509,14 +496,7 @@ function renderWorkCardHTML(item) {
 function renderHomeFeed(searchQuery = "") {
   const grid = document.getElementById("home-feed-grid");
   if (state.activeFeed === "top-creators") {
-    grid.innerHTML = `
-      <article class="work-card">
-        <span class="work-card-badge">كاتب وباني عوالم</span>
-        <h3 class="work-card-title">مازن</h3>
-        <p class="work-card-excerpt">مؤسس منصة مَدار ومؤلف سلسلة ممالك الدماء وقارة لوناريس.</p>
-        <div class="work-card-footer"><span class="author-chip">١,٢٤٠ متابع</span></div>
-      </article>
-    `;
+    grid.innerHTML = `<div class="empty-state-card"><p class="section-sub">لا توجد حسابات منشورة بعد. كن أول كاتب ينضم وينشر أعماله!</p></div>`;
     return;
   }
 
@@ -528,12 +508,16 @@ function renderHomeFeed(searchQuery = "") {
   if (state.sortBy === "rating") {
     items = [...items].sort((a, b) => b.likes - a.likes);
   }
-  grid.innerHTML = items.length ? items.map(renderWorkCardHTML).join("") : `<p class="section-sub">لا توجد عناصر مطابقة حالياً.</p>`;
+  grid.innerHTML = items.length
+    ? items.map(renderWorkCardHTML).join("")
+    : `<div class="empty-state-card"><p class="section-sub">لا توجد أعمال منشورة في هذا القسم حالياً.</p></div>`;
 }
 
 function renderArticlesFeed() {
   const articles = state.works.filter((w) => w.type === "article");
-  document.getElementById("articles-feed-grid").innerHTML = articles.map(renderWorkCardHTML).join("");
+  document.getElementById("articles-feed-grid").innerHTML = articles.length
+    ? articles.map(renderWorkCardHTML).join("")
+    : `<div class="empty-state-card"><p class="section-sub">لا توجد مقالات منشورة حالياً.</p></div>`;
 }
 
 window.handleGlobalSearch = function (q) {
@@ -541,11 +525,12 @@ window.handleGlobalSearch = function (q) {
 };
 
 window.toggleWorkLike = function (id) {
+  if (!requireAuth("يجب تسجيل الدخول للإعجاب بالأعمال.")) return;
   const item = state.works.find((w) => w.id === id);
   if (!item) return;
   item.likedByMe = !item.likedByMe;
   item.likes += item.likedByMe ? 1 : -1;
-  localStorage.setItem("madar_works", JSON.stringify(state.works));
+  localStorage.setItem("madar_works_clean", JSON.stringify(state.works));
   renderHomeFeed();
   renderArticlesFeed();
 };
@@ -562,7 +547,7 @@ window.openCommentsModal = function (workId) {
 function renderCommentsThread(item) {
   const box = document.getElementById("comments-list-box");
   if (!item.comments.length) {
-    box.innerHTML = `<p class="section-sub">لا توجد تعليقات بعد. كن أول من يعلق!</p>`;
+    box.innerHTML = `<p class="section-sub">لا توجد تعليقات بعد.</p>`;
     return;
   }
   box.innerHTML = item.comments
@@ -571,24 +556,29 @@ function renderCommentsThread(item) {
 }
 
 window.submitNewComment = function () {
+  if (!requireAuth("يجب تسجيل الدخول لإضافة تعليق.")) return;
   const input = document.getElementById("new-comment-input");
   const text = input.value.trim();
   if (!text) return;
   const item = state.works.find((w) => w.id === state.activeCommentWorkId);
   if (!item) return;
-  const author = state.currentUser ? state.currentUser.username : "زائر";
-  item.comments.push({ author, text });
+  item.comments.push({ author: state.currentUser.username, text });
   input.value = "";
-  localStorage.setItem("madar_works", JSON.stringify(state.works));
+  localStorage.setItem("madar_works_clean", JSON.stringify(state.works));
   renderCommentsThread(item);
   renderHomeFeed();
   renderArticlesFeed();
 };
 
-// ==================== ٨. مكتبتي والإنشاء (500 حرف للكتاب / 1000 للمقال) ====================
+// ==================== ٨. مكتبتي ونافذة علامة (+) ====================
+window.openCreateChoiceModal = function () {
+  if (!requireAuth("يجب تسجيل الدخول أولاً لإنشاء كتاب أو مقال أو خريطة.")) return;
+  document.getElementById("modal-create-choice").classList.remove("hidden");
+};
+
 window.switchLibraryTab = function (tab, btn) {
   state.activeLibraryTab = tab;
-  document.querySelectorAll(".lib-tab").forEach((b) => b.classList.remove("active"));
+  document.querySelectorAll(".lib-big-tab").forEach((b) => b.classList.remove("active"));
   btn.classList.add("active");
   renderLibraryView();
 };
@@ -605,14 +595,18 @@ function renderLibraryView() {
   authView.classList.remove("hidden");
 
   const typeMap = { books: "book", articles: "article", maps: "map" };
-  const myItems = state.works.filter((w) => w.type === typeMap[state.activeLibraryTab]);
+  const myItems = state.works.filter(
+    (w) => w.type === typeMap[state.activeLibraryTab] && w.authorEmail === state.currentUser.email
+  );
   document.getElementById("library-items-grid").innerHTML = myItems.length
     ? myItems.map(renderWorkCardHTML).join("")
-    : `<p class="section-sub">لا توجد أعمال في هذا القسم بعد.</p>`;
+    : `<div class="empty-state-card"><p class="section-sub">لا توجد أعمال في هذا القسم بعد. اضغط على علامة (+) بالأعلى للبدء.</p></div>`;
 }
 
 window.openCreator = function (type) {
-  closeAllPopovers();
+  closeModal("modal-create-choice");
+  if (!requireAuth("يجب تسجيل الدخول أولاً لإنشاء محتوى جديد.")) return;
+
   if (type === "map") {
     navigateTo("map-studio");
     return;
@@ -625,7 +619,7 @@ window.openCreator = function (type) {
   document.getElementById("creator-modal-title").textContent = isBook ? "أَنْشِئْ كِتاباً" : "أَنْشِئْ مَقالاً";
   document.getElementById("creator-book-extra").classList.toggle("hidden", !isBook);
   document.getElementById("publish-disclaimer-box").classList.toggle("hidden", !isBook);
-  document.getElementById("creator-content-label").textContent = isBook ? "نص الصفحة (الحد الأقصى ٥٠٠ حرف)" : "نص المقال (الحد الأقصى ١٠٠٠ حرف)";
+  document.getElementById("creator-content-label").textContent = isBook ? "نص الصفحة الأولى" : "نص المقال";
 
   const textarea = document.getElementById("creator-content");
   textarea.value = "";
@@ -633,10 +627,10 @@ window.openCreator = function (type) {
   updateCreatorCharCount("");
 
   if (isBook) {
-    const maps = state.works.filter((w) => w.type === "map");
-    document.getElementById("book-map-options").innerHTML = maps
-      .map((m) => `<button type="button" class="custom-select-option" onclick="selectMapForBook('${m.id}', '${m.title}')">${m.title}</button>`)
-      .join("");
+    const maps = state.works.filter((w) => w.type === "map" && w.authorEmail === state.currentUser.email);
+    document.getElementById("book-map-options").innerHTML = maps.length
+      ? maps.map((m) => `<button type="button" class="custom-select-option" onclick="selectMapForBook('${m.id}', '${m.title}')">${m.title}</button>`).join("")
+      : `<div class="custom-select-option">لا توجد خرائط لديك بعد — أنشئ خريطة أولاً</div>`;
   }
 
   document.getElementById("modal-creator").classList.remove("hidden");
@@ -654,6 +648,7 @@ window.updateCreatorCharCount = function (val) {
 };
 
 window.publishCreatedWork = function () {
+  if (!requireAuth("يجب تسجيل الدخول للنشر.")) return;
   const title = document.getElementById("creator-title").value.trim();
   const content = document.getElementById("creator-content").value.trim();
   if (!title || !content) {
@@ -670,8 +665,8 @@ window.publishCreatedWork = function () {
     type: state.creatorType,
     title,
     excerpt: content,
-    author: state.currentUser ? state.currentUser.username : "كاتب في مَدار",
-    authorEmail: state.currentUser ? state.currentUser.email : "",
+    author: state.currentUser.username,
+    authorEmail: state.currentUser.email,
     likes: 0,
     likedByMe: false,
     rating: 5.0,
@@ -680,14 +675,14 @@ window.publishCreatedWork = function () {
   };
 
   state.works.unshift(newWork);
-  localStorage.setItem("madar_works", JSON.stringify(state.works));
+  localStorage.setItem("madar_works_clean", JSON.stringify(state.works));
   closeModal("modal-creator");
   renderHomeFeed();
   renderArticlesFeed();
   showToast("تم نشر عملك بنجاح في منصة مَدار.");
 };
 
-// ==================== ٩. استوديو الخريطة (إصلاح التحريك المعكوس + المدن والْأَحْداث) ====================
+// ==================== ٩. استوديو الخريطة ====================
 function initMapStudioCanvas() {
   const baseCanvas = document.getElementById("map-base-canvas");
   const drawCanvas = document.getElementById("map-draw-canvas");
@@ -748,7 +743,6 @@ function initMapStudioCanvas() {
   viewport.addEventListener("pointermove", (e) => {
     if (!state.studio.isDragging) return;
     if (state.studio.mode === "pan") {
-      // تحريك مباشر متطابق مع اتجاه الإصبع/المؤشر بدون انعكاس
       state.studio.offsetX = e.clientX - state.studio.startX;
       state.studio.offsetY = e.clientY - state.studio.startY;
       applyMapTransform();
@@ -779,7 +773,6 @@ window.adjustMapZoom = function (delta) {
   const oldScale = state.studio.scale;
   const newScale = Math.min(3, Math.max(0.4, oldScale + delta));
 
-  // الحفاظ على نقطة المنتصف عند التكبير والتصغير
   state.studio.offsetX = centerX - (centerX - state.studio.offsetX) * (newScale / oldScale);
   state.studio.offsetY = centerY - (centerY - state.studio.offsetY) * (newScale / oldScale);
   state.studio.scale = newScale;
@@ -838,19 +831,22 @@ window.confirmAddMapPin = function () {
 };
 
 window.saveCurrentMap = function () {
+  if (!requireAuth("يجب تسجيل الدخول لحفظ الخريطة.")) return;
   const title = document.getElementById("map-project-title").value.trim() || "خريطة جديدة";
   state.works.unshift({
     id: `map-${Date.now()}`,
     type: "map",
     title,
     excerpt: `خريطة تفاعلية تضم ${state.studio.pins.length} معالم ومواقع مثبتة.`,
-    author: state.currentUser ? state.currentUser.username : "كاتب في مَدار",
+    author: state.currentUser.username,
+    authorEmail: state.currentUser.email,
     likes: 0,
     likedByMe: false,
     rating: 5.0,
     comments: []
   });
-  localStorage.setItem("madar_works", JSON.stringify(state.works));
+  localStorage.setItem("madar_works_clean", JSON.stringify(state.works));
+  renderHomeFeed();
   showToast("تم حفظ الخريطة وإضافتها إلى مكتبتك.");
 };
 
@@ -866,24 +862,24 @@ function renderFaqList() {
     { q: "٧. ما الفرق بين أداة السحب وأداة الرسم؟", a: "أداة السحب (قلم الريشة الطويلة) مخصصة لتحريك الخريطة واستعراضها، بينما أداة الرسم تفعل الفرشاة والدلو والممحاة." },
     { q: "٨. كيف أضيف المدن والقلاع إلى خريطتي؟", a: "اضغط على زر المدن في الشريط السفلي ثم انقر على الموقع المطلوب في الخريطة لإدخال اسم المدينة وتفاصيلها." },
     { q: "٩. لماذا يشترط الموقع وجود خريطة مكتملة لنشر الكتاب؟", a: "لأن جوهر منصة مَدار هو التجربة التفاعلية التي تربط النص الروائي بالمعالم الجغرافية للعالم." },
-    { q: "١٠. ما هو الحد الأقصى لعدد الأحرف في صفحة الكتاب؟", a: "الحد الأقصى هو ٥٠٠ حرف لكل صفحة لضمان قراءة مريحة وسريعة على جميع الشاشات." },
-    { q: "١١. ما هو الحد الأقصى لعدد الأحرف في المقالات؟", a: "يسمح قسم المقالات بكتابة نصوص تصل إلى ١٠٠٠ حرف للمقال الواحد." },
-    { q: "١٢. كيف أصل إلى كتبي ومقالاتي وخرائطي لتعديلها؟", a: "بعد تسجيل الدخول، ادخل إلى قسم مكتبتي في الشريط العلوي وستجد أعمالك مقسمة إلى ثلاثة أقسام قابلة للتعديل." },
-    { q: "١٣. كيف أغير صورتي الشخصية أو البانر؟", a: "اضغط على صورتك أعلى اليسار لفتح إعدادات الملف الشخصي، ثم اضغط مباشرة على الصورة أو البانر لاختيار صورة جديدة." },
-    { q: "١٤. ما شروط اختيار اسم المستخدم؟", a: "يجب ألا يقل اسم المستخدم عن ٤ أحرف وأن يكون فريداً غير مستخدم من قِبل عضو آخر." },
-    { q: "١٥. كيف يعمل نظام اقتراح أسماء المستخدمين؟", a: "عند كتابة بريدك الإلكتروني أثناء التسجيل، يولد النظام تلقائياً ٤ أسماء مستخدمين مقترحة ومشتقة من بريدك." },
-    { q: "١٦. كيف أبدل بين الوضع النهاري والوضع المظلم؟", a: "اضغط على أيقونة الهلال/الشمس في الشريط العلوي للتحول فوراً بين الأبيض النقي والأسود الزمردي." },
-    { q: "١٧. أين أجد زر إنشاء كتاب أو مقال أو خريطة؟", a: "اضغط على علامة الزائد (+) في الشريط العلوي لتظهر لك خيارات الإنشاء الثلاثة مباشرة." },
-    { q: "١٨. كيف أعلق على كتاب أو خريطة؟", a: "اضغط على أيقونة التعليق الموجودة بجانب زر الإعجاب أسفل أي بطاقة عمل لفتح التعليقات فوراً." },
-    { q: "١٩. هل يمكنني تكبير الخريطة دون تحرك أدوات الرسم؟", a: "نعم، شريط أدوات الرسم مثبت أعلى الاستوديو ولا يتأثر بتحريك أو تقريب مساحة الخريطة." },
-    { q: "٢٠. كيف أرفع صورة خريطة جاهزة صممتها مسبقاً؟", a: "داخل استوديو الخريطة، اضغط على زر رفع خريطة في الشريط السفلي واختر الصورة من جهازك." },
-    { q: "٢١. كيف أبحث عن كاتب أو رواية محددة؟", a: "اضغط على أيقونة البحث في الشريط العلوي واكتب اسم الكتاب أو الكاتب أو الخريطة." },
-    { q: "٢٢. ما هي الفلاتر الثلاثة في الصفحة الرئيسية؟", a: "تتيح لك التنقل السريع بين أعلى الكتب تقييماً، استكشاف الخرائط، والحسابات الأكثر متابعين." },
-    { q: "٢٣. كيف أرتب الكتب حسب الأعلى تقييماً أو الأحدث؟", a: "استخدم قائمة الفرز أعلى شبكة الكتب لاختيار العرض حسب الأحدث نشراً أو الأعلى تقييماً وإعجاباً." },
-    { q: "٢٤. هل تحمي المنصة حقوق ملكيتي الفكرية؟", a: "نعم، حقوق أعمالك محفوظة لك بالكامل، مع توضيح إخلاء المسؤولية عن أي نسخ خارج نطاق الموقع." },
-    { q: "٢٥. كيف أتواصل مع إدارة المنصة؟", a: "انتقل إلى صفحة اتصل بالدعم في أسفل الموقع، أكمل التحقق البشري، وأرسل رسالتك مباشرة للإدارة." },
-    { q: "٢٦. لماذا توجد فترة تهدئة بعد إرسال رسالة للدعم؟", a: "لحماية المنصة من الرسائل الآلية المزعجة وضمان وصول استفسارات المستخدمين الحقيقيين بوضوح." },
-    { q: "٢٧. ما هي نافذة (ما أَضَفْنا؟)؟", a: "هي نافذة تعريفية تظهر عند إطلاق تحديث جديد للمنصة لإطلاعك على الميزات المضافة، ويمكنك إخفاؤها لاحقاً." },
+    { q: "١٠. هل يمكنني التفاعل أو النشر بدون حساب؟", a: "يمكن للزائر تصفح الكتب والمقالات والخرائط فقط، أما النشر والإعجاب والتعليق فيتطلب تسجيل الدخول." },
+    { q: "١١. كيف أصل إلى كتبي ومقالاتي وخرائطي لتعديلها؟", a: "بعد تسجيل الدخول، ادخل إلى قسم مكتبتي في الشريط العلوي وستجد أعمالك مقسمة إلى ثلاثة أقسام كبيرة وواضحة." },
+    { q: "١٢. كيف أغير صورتي الشخصية أو البانر؟", a: "اضغط على صورتك أعلى اليسار لفتح إعدادات الملف الشخصي، ثم اضغط مباشرة على الصورة أو البانر لاختيار صورة جديدة." },
+    { q: "١٣. ما شروط اختيار اسم المستخدم؟", a: "يجب ألا يقل اسم المستخدم عن ٤ أحرف وأن يكون فريداً غير مستخدم من قِبل عضو آخر." },
+    { q: "١٤. كيف يعمل نظام اقتراح أسماء المستخدمين؟", a: "عند كتابة بريدك الإلكتروني أثناء التسجيل، يولد النظام تلقائياً ٤ أسماء مستخدمين مقترحة ومشتقة من بريدك." },
+    { q: "١٥. كيف أبدل بين الوضع النهاري والوضع المظلم؟", a: "اضغط على أيقونة الهلال/الشمس في الشريط العلوي للتحول فوراً بين الأبيض النقي والأسود الزمردي." },
+    { q: "١٦. أين أجد زر إنشاء كتاب أو مقال أو خريطة؟", a: "اضغط على علامة الزائد (+) في الشريط العلوي لتظهر لك نافذة خيارات الإنشاء الثلاثة مباشرة." },
+    { q: "١٧. كيف أعلق على كتاب أو خريطة؟", a: "اضغط على أيقونة التعليق الموجودة بجانب زر الإعجاب أسفل أي بطاقة عمل لفتح التعليقات فوراً." },
+    { q: "١٨. هل يمكنني تكبير الخريطة دون تحرك أدوات الرسم؟", a: "نعم، شريط أدوات الرسم مثبت أعلى الاستوديو ولا يتأثر بتحريك أو تقريب مساحة الخريطة." },
+    { q: "١٩. كيف أرفع صورة خريطة جاهزة صممتها مسبقاً؟", a: "داخل استوديو الخريطة، اضغط على زر رفع خريطة في الشريط السفلي واختر الصورة من جهازك." },
+    { q: "٢٠. كيف أبحث عن كاتب أو رواية محددة؟", a: "اضغط على أيقونة البحث في الشريط العلوي واكتب اسم الكتاب أو الكاتب أو الخريطة." },
+    { q: "٢١. ما هي الفلاتر الثلاثة في الصفحة الرئيسية؟", a: "تتيح لك التنقل السريع بين أعلى الكتب تقييماً، استكشاف الخرائط، والحسابات الأكثر متابعين." },
+    { q: "٢٢. كيف أرتب الكتب حسب الأعلى تقييماً أو الأحدث؟", a: "استخدم قائمة الفرز أعلى شبكة الكتب لاختيار العرض حسب الأحدث نشراً أو الأعلى تقييماً وإعجاباً." },
+    { q: "٢٣. هل تحمي المنصة حقوق ملكيتي الفكرية؟", a: "نعم، حقوق أعمالك محفوظة لك بالكامل، مع توضيح إخلاء المسؤولية عن أي نسخ خارج نطاق الموقع." },
+    { q: "٢٤. كيف أتواصل مع إدارة المنصة؟", a: "انتقل إلى صفحة اتصل بالدعم في أسفل الموقع، أكمل التحقق البشري، وأرسل رسالتك مباشرة للإدارة." },
+    { q: "٢٥. لماذا توجد فترة تهدئة بعد إرسال رسالة للدعم؟", a: "لحماية المنصة من الرسائل الآلية المزعجة وضمان وصول استفسارات المستخدمين الحقيقيين بوضوح." },
+    { q: "٢٦. ما هي نافذة (ما أَضَفْنا؟)؟", a: "هي نافذة تعريفية تظهر عند إطلاق تحديث جديد للمنصة لإطلاعك على الميزات المضافة، ويمكنك إخفاؤها لاحقاً." },
+    { q: "٢٧. كيف أعود للصفحة السابقة أثناء التصفح؟", a: "يتوفر زر رجوع في أعلى كل صفحة فرعية ليعيدك بسلاسة إلى الصفحة التي كنت فيها." },
     { q: "٢٨. هل يعمل الموقع بسلاسة على الجوال؟", a: "نعم، تم تصميم جميع القوائم وأدوات الاستوديو لتتجاوب بدقة مع شاشات الهواتف الذكية." },
     { q: "٢٩. كيف أعيد توسيط الخريطة إذا ضعت أثناء التكبير؟", a: "اضغط على زر توسيط في شريط الاستوديو العلوي لإعادة الخريطة إلى حجمها وموضعها الأصلي فوراً." },
     { q: "٣٠. هل ستتوفر ميزات اشتراك أو مزايا إضافية مستقبلاً؟", a: "نعمل باستمرار على تطوير أدوات بناء العوالم وإضافة مزايا متقدمة للكُتّاب في التحديثات القادمة." }
@@ -908,7 +904,7 @@ window.toggleFaqItem = function (idx) {
   document.getElementById(`faq-ans-${idx}`).classList.toggle("hidden");
 };
 
-// ==================== ١١. الدعم الفني (التحقق البشري + فترة التهدئة + Firebase) ====================
+// ==================== ١١. الدعم الفني ====================
 window.handleFeatherSlide = function (val) {
   const fill = document.getElementById("feather-fill");
   const badge = document.getElementById("verify-status-badge");
@@ -926,17 +922,13 @@ window.handleFeatherSlide = function (val) {
 
 window.submitSupportMessage = async function (e) {
   e.preventDefault();
-
-  // 1. فحص مصيدة الروبوتات
   if (document.getElementById("support-honeypot").value !== "") return;
 
-  // 2. فحص التحقق البشري
   if (!state.humanVerified) {
     showToast("يرجى سحب الريشة إلى المحبرة للتأكيد أنك لست روبوتاً.");
     return;
   }
 
-  // 3. فحص فترة التهدئة ضد السبام
   const lastSent = Number(localStorage.getItem("madar_support_last_sent") || 0);
   if (Date.now() - lastSent < SUPPORT_COOLDOWN_MS) {
     showToast("يرجى الانتظار حتى انتهاء فترة التهدئة قبل إرسال رسالة أخرى.");
@@ -991,7 +983,7 @@ function checkSupportCooldown() {
   }, 1000);
 }
 
-// ==================== ١٢. لوحة تحكم الأدمن (قراءة الرسائل من Firebase) ====================
+// ==================== ١٢. لوحة تحكم الأدمن ====================
 window.loadAdminMessages = async function () {
   if (!state.currentUser || state.currentUser.email !== ADMIN_EMAIL) {
     showToast("هذه الصفحة مخصصة لإدارة المنصة فقط.");
