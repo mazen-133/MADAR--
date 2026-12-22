@@ -27,7 +27,7 @@
     </svg>
   </div>
 
-  <!-- الشاشة الافتتاحية (بدون تعقيد زائد) -->
+  <!-- الشاشة الافتتاحية -->
   <div id="intro-overlay" class="intro-overlay">
     <div class="intro-stage">
       <div class="intro-word">
@@ -47,14 +47,14 @@
         <canvas id="flying-book-canvas" width="220" height="90" aria-hidden="true"></canvas>
       </div>
 
-      <!-- أدوات الرأس -->
+      <!-- أدوات الرأس (بدون تكرار) -->
       <div class="topbar-actions">
         <button class="icon-btn" onclick="app.navigate('search')" title="البحث الشامل" aria-label="البحث">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
         </button>
 
-        <button class="icon-btn" onclick="app.openSymbolsModal()" title="رموز وزخارف مَدار" aria-label="رموز خاصة">
-          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L14.8 8.5L22 9.3L16.6 14L18.2 21L12 17.3L5.8 21L7.4 14L2 9.3L9.2 8.5L12 2Z"/></svg>
+        <button class="icon-btn" onclick="app.openSymbolsModal()" title="زخارف مَدار الخاصة" aria-label="رموز خاصة">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9.5 16.5 14 18 21 12 17.2 6 21 7.5 14 2 9.5 9 9 12 2"/></svg>
         </button>
 
         <button class="icon-btn notif-btn" id="notif-btn" onclick="app.openNotificationsModal()" title="الإشعارات والرسائل" aria-label="الإشعارات">
@@ -74,7 +74,7 @@
 
         <button class="user-pill" id="user-nav-btn" onclick="app.handleUserNavClick()">
           <img id="nav-avatar" src="" alt="" class="nav-avatar hidden" />
-          <span id="nav-username" data-i18n="login">دخول</span>
+          <span id="nav-username" data-i18n="login">دخول / حساب جديد</span>
         </button>
       </div>
     </div>
@@ -102,7 +102,7 @@
         </div>
       </div>
 
-      <!-- تبويبات الرئيسية مع فرز مخصص لكل قسم -->
+      <!-- تبويبات الرئيسية مع قائمة فرز مخصصة -->
       <div class="section-toolbar">
         <div class="pill-tabs" id="home-subtabs">
           <button class="pill-tab active" data-sub="books" onclick="app.switchHomeTab('books')" data-i18n="topBooks">أعلى الكتب تقييماً</button>
@@ -111,8 +111,8 @@
         </div>
 
         <div class="sort-box">
-          <label for="home-sort-select" data-i18n="sortBy">ترتيب حسب:</label>
-          <select id="home-sort-select" onchange="app.renderHomeContent()"></select>
+          <span class="sort-label" data-i18n="sortBy">ترتيب حسب:</span>
+          <div id="home-sort-dropdown" class="custom-select-wrap"></div>
         </div>
       </div>
 
@@ -124,13 +124,8 @@
       <div class="section-toolbar">
         <h2 class="section-heading" data-i18n="articlesHeading">المقالات الأدبية والتاريخية</h2>
         <div class="sort-box">
-          <label for="articles-sort-select" data-i18n="sortBy">ترتيب حسب:</label>
-          <select id="articles-sort-select" onchange="app.renderArticles()">
-            <option value="newest">الأحدث نشراً</option>
-            <option value="likes">الأكثر إعجاباً</option>
-            <option value="comments">الأكثر نقاشاً</option>
-            <option value="oldest">الأقدم نشراً</option>
-          </select>
+          <span class="sort-label" data-i18n="sortBy">ترتيب حسب:</span>
+          <div id="articles-sort-dropdown" class="custom-select-wrap"></div>
         </div>
       </div>
       <div id="articles-grid" class="cards-grid"></div>
@@ -158,13 +153,11 @@
         <span class="muted-note">يُعرض في اللائحة أعلى 99 عضواً فقط</span>
       </div>
 
-      <!-- الدوائر الثلاث الثابتة لأول من وصل للمستوى 60 -->
       <div class="podium-section">
         <h3 class="podium-title">الروّاد الثلاثة الأوائل (المستوى 60 - أسطورة مَدار)</h3>
         <div class="podium-circles" id="podium-circles"></div>
       </div>
 
-      <!-- القائمة من 4 إلى 99 -->
       <div class="leaderboard-list" id="leaderboard-list"></div>
     </section>
 
@@ -201,7 +194,6 @@
           </div>
         </div>
 
-        <!-- زر الإنشاء الرئيسي الكبير -->
         <button class="btn-create-big" onclick="app.openCreateMenuModal()" title="إنشاء عمل جديد">
           <span class="plus-symbol">+</span>
           <span>إنشاء جديد</span>
@@ -222,20 +214,8 @@
       <div class="search-hero">
         <input type="text" id="global-search-input" class="search-input-lg" placeholder="ابحث في الكتب، المقالات، الخرائط، الشخصيات، الأحداث، والمدن..." oninput="app.performGlobalSearch()" />
         <div class="search-controls">
-          <select id="search-type-filter" onchange="app.performGlobalSearch()">
-            <option value="all">جميع الأقسام</option>
-            <option value="books">الكتب</option>
-            <option value="articles">المقالات</option>
-            <option value="maps">الخرائط</option>
-            <option value="characters">الشخصيات</option>
-            <option value="events">الْأَحْداث</option>
-            <option value="cities">المدن</option>
-          </select>
-          <select id="search-sort-filter" onchange="app.performGlobalSearch()">
-            <option value="newest">الأحدث</option>
-            <option value="likes">الأكثر تفاعلاً</option>
-            <option value="alpha">أبجدياً</option>
-          </select>
+          <div id="search-type-dropdown" class="custom-select-wrap"></div>
+          <div id="search-sort-dropdown" class="custom-select-wrap"></div>
         </div>
       </div>
       <div id="search-results-grid" class="cards-grid"></div>
@@ -243,7 +223,7 @@
 
     <!-- ٨. الملف الشخصي (للمستخدم أو لأي كاتب عند الضغط على اسمه) -->
     <section id="page-profile" class="page">
-      <button class="btn-back" onclick="app.goBack()">← رجوع</button>
+      <button class="btn-back" onclick="app.goBack()">رجوع</button>
       <div class="profile-card">
         <div class="profile-cover" id="profile-cover-display"></div>
         <div class="profile-body">
@@ -266,7 +246,6 @@
         </div>
       </div>
 
-      <!-- 3 أقسام تحت صفحة الكاتب -->
       <div class="pill-tabs" style="margin-top:16px;">
         <button class="pill-tab active" data-prof="books" onclick="app.switchProfileTab('books')">الكتب</button>
         <button class="pill-tab" data-prof="articles" onclick="app.switchProfileTab('articles')">المقالات</button>
@@ -275,15 +254,15 @@
       <div id="profile-works-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ٩. قارئ الكتب التفاعلي وموسوعة العالم -->
+    <!-- ٩. قارئ الكتب التفاعلي وموسوعة العالم وموقع الأحداث المطور -->
     <section id="page-reader" class="page">
       <div class="reader-topbar">
-        <button class="btn-back" onclick="app.goBack()">← رجوع</button>
+        <button class="btn-back" onclick="app.goBack()">رجوع</button>
         <div class="reader-tools">
           <button class="btn-sm" onclick="app.changeReaderFont(-2)">أ-</button>
           <button class="btn-sm" onclick="app.changeReaderFont(2)">أ+</button>
           <button class="btn-sm" onclick="app.toggleSepiaMode()">وضع الورق</button>
-          <button class="btn-sm" id="reader-map-loc-btn" onclick="app.openLinkedMapFromReader()">موقع الأحداث</button>
+          <button class="btn-sm" id="reader-map-loc-btn" onclick="app.openEventLocationModal()">موقع الأحداث</button>
           <button class="btn-primary-sm" onclick="app.openWorldLoreModal()">معلومات العالم</button>
           <button class="btn-sm hidden" id="reader-add-page-btn" onclick="app.openAddPageModal()">+ إضافة صفحة</button>
         </div>
@@ -306,14 +285,13 @@
         <button class="btn-primary" id="btn-next-page" onclick="app.turnPage(1)">الصفحة التالية</button>
       </div>
 
-      <!-- قسم التفاعل والردود على الكتاب -->
       <div class="comments-section" id="reader-comments-section"></div>
     </section>
 
     <!-- ١٠. استوديو الخريطة التفاعلي (للإنشاء وللعرض للقراءة فقط) -->
     <section id="page-map-studio" class="page">
       <div class="studio-header">
-        <button class="btn-back" onclick="app.goBack()">← رجوع</button>
+        <button class="btn-back" onclick="app.goBack()">رجوع</button>
         <input type="text" id="map-title-input" class="studio-title-input" placeholder="عنوان الخريطة..." />
         <div class="studio-main-actions">
           <button class="btn-sm" onclick="app.exportMapPNG()">تصدير صورة PNG</button>
@@ -321,7 +299,6 @@
         </div>
       </div>
 
-      <!-- الأقسام العلوية الأربعة داخل الخريطة (تعمل في الإنشاء وفي استعراض خرائط الآخرين) -->
       <div class="map-top-sections">
         <button class="map-sec-btn active" data-msec="canvas" onclick="app.switchMapPanel('canvas')">لوحة الخريطة</button>
         <button class="map-sec-btn" data-msec="characters" onclick="app.switchMapPanel('characters')">الشخصيات (<span id="count-chars">0</span>/30)</button>
@@ -332,11 +309,10 @@
 
       <!-- اللوحة 1: مساحة الرسم والرموز -->
       <div id="map-panel-canvas" class="map-panel active">
-        <!-- شريط الأدوات العلوي الثابت للرسم -->
         <div class="map-draw-toolbar" id="map-draw-toolbar">
-          <button class="tool-btn active" data-tool="brush" onclick="app.setMapTool('brush')" title="فرشاة">فرشاة</button>
-          <button class="tool-btn" data-tool="fill" onclick="app.setMapTool('fill')" title="دلو التعبئة">دلو</button>
-          <button class="tool-btn" data-tool="eraser" onclick="app.setMapTool('eraser')" title="ممحاة">ممحاة</button>
+          <button class="tool-btn active" data-tool="brush" onclick="app.setMapTool('brush')">فرشاة</button>
+          <button class="tool-btn" data-tool="fill" onclick="app.setMapTool('fill')">دلو</button>
+          <button class="tool-btn" data-tool="eraser" onclick="app.setMapTool('eraser')">ممحاة</button>
           <input type="color" id="map-color-picker" value="#12453b" title="لون الرسم" />
           <label class="range-label">الحجم: <input type="range" id="map-brush-size" min="2" max="36" value="6" /></label>
           <label class="range-label">الأيقونة: <input type="range" id="map-icon-scale" min="70" max="180" value="100" />%</label>
@@ -349,13 +325,12 @@
           <canvas id="world-map-canvas" width="1000" height="620"></canvas>
         </div>
 
-        <!-- شريط الأدوات السفلي للتفاعل -->
         <div class="map-bottom-toolbar" id="map-bottom-toolbar">
-          <button class="tool-btn" data-tool="pan" onclick="app.setMapTool('pan')" title="تحريك بريشة">
+          <button class="tool-btn" data-tool="pan" onclick="app.setMapTool('pan')">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/></svg>
             سحب
           </button>
-          <button class="tool-btn" data-tool="border" onclick="app.setMapTool('border')" title="رسم حدود متقطعة">الحدود</button>
+          <button class="tool-btn" data-tool="border" onclick="app.setMapTool('border')">الحدود</button>
           <button class="tool-btn" data-tool="city" onclick="app.openPinCreator('city')">+ مدينة</button>
           <button class="tool-btn" data-tool="army" onclick="app.openPinCreator('army')">+ قادة وجيوش</button>
           <button class="tool-btn" data-tool="event" onclick="app.openPinCreator('event')">+ حدث</button>
@@ -399,15 +374,10 @@
           <label>التاريخ والأساطير وتفاصيل العالم العامة:</label>
           <textarea id="map-lore-text" rows="6" placeholder="اكتب تاريخ القارات، الأعراق، القوانين، والأساطير..."></textarea>
           <label>حماية منع الحرق (Spoiler Protection):</label>
-          <select id="map-spoiler-select">
-            <option value="open">مفتوح لجميع القرّاء</option>
-            <option value="after_finish">يفتح تلقائياً بعد إنهاء القارئ للكتاب</option>
-            <option value="locked">مقفل لمنع الحرق</option>
-          </select>
+          <div id="map-spoiler-dropdown" class="custom-select-wrap"></div>
         </div>
       </div>
 
-      <!-- تعليقات الخريطة -->
       <div class="comments-section" id="map-comments-section"></div>
     </section>
 
@@ -438,9 +408,8 @@
       </div>
     </section>
 
-    <!-- ١٤. اتصل بالدعم (محمي بـ Cloudflare Turnstile + Honeypot + 3 دقائق تهدئة) -->
+    <!-- ١٤. اتصل بالدعم (صفحة عامة بدون زر رجوع، محمية بـ Cloudflare Turnstile + Honeypot + 3 دقائق تهدئة) -->
     <section id="page-support" class="page">
-      <button class="btn-back" onclick="app.goBack()">← رجوع</button>
       <div class="form-card">
         <h2>اتصل بالدعم الفني</h2>
         <form id="support-form" onsubmit="app.submitSupportForm(event)">
@@ -448,9 +417,7 @@
           <input type="email" id="support-email" placeholder="البريد الإلكتروني" required />
           <input type="text" id="support-subject" placeholder="موضوع الرسالة" required />
           <textarea id="support-message" rows="5" placeholder="اكتب تفاصيل استفسارك أو بلاغك..." required></textarea>
-          <!-- حقل مصيدة البوتات المخفي -->
           <input type="text" id="support-honeypot" class="hidden" tabindex="-1" autocomplete="off" />
-          <!-- تحقق Cloudflare Turnstile الفعلي -->
           <div class="cf-turnstile" data-sitekey="0x4AAAAAAG8lpsJKNxDt7980" data-callback="onTurnstileSuccess"></div>
           <button type="submit" class="btn-primary">إرسال الرسالة</button>
         </form>
@@ -462,24 +429,13 @@
       <h2 class="section-heading">لوحة تحكم الإدارة والمؤسس</h2>
       <div class="form-card">
         <h3>إرسال رسالة جماعية أو موجهة لمستوى خبرة محدد</h3>
-        <select id="admin-broadcast-target">
-          <option value="all">إرسال للجميع</option>
-          <option value="1">المستوى 1 (كاتب مبتدئ)</option>
-          <option value="4">المستوى 4 (كاتب مستمر)</option>
-          <option value="9">المستوى 9 (كاتب صاعد)</option>
-          <option value="16">المستوى 16 (كاتب جيد)</option>
-          <option value="22">المستوى 22 (كاتب ممتاز)</option>
-          <option value="28">المستوى 28 (كاتب مُتقن)</option>
-          <option value="34">المستوى 34 (مُقيم الكتب)</option>
-          <option value="40">المستوى 40 (منشئ الكتب)</option>
-          <option value="60">المستوى 60 (أسطورة مَدار)</option>
-        </select>
+        <div id="admin-target-dropdown" class="custom-select-wrap"></div>
         <input type="text" id="admin-broadcast-title" placeholder="عنوان الرسالة..." />
         <textarea id="admin-broadcast-body" rows="3" placeholder="نص الرسالة الإدارية..."></textarea>
         <button class="btn-primary" onclick="app.sendAdminBroadcast()">إرسال الإشعار الآن</button>
       </div>
 
-      <div class="admin-columns">
+      <div class="admin-columns" style="margin-top:16px;display:grid;gap:16px;">
         <div class="form-card">
           <h3>رسائل الدعم الواردة</h3>
           <div id="admin-support-list"></div>
@@ -498,7 +454,7 @@
       <span id="resume-text">استئناف الجلسة السابقة...</span>
       <div class="resume-actions">
         <button class="btn-primary-sm" onclick="app.executeResume()">رجّعني</button>
-        <button class="btn-sm" onclick="app.dismissResume()">✕</button>
+        <button class="btn-sm" onclick="app.dismissResume()">إغلاق</button>
       </div>
     </div>
     <div class="resume-timer-bar" id="resume-timer-bar"></div>
