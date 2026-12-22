@@ -4,10 +4,7 @@ import {
   getFirestore,
   collection,
   addDoc,
-  getDocs,
-  serverTimestamp,
-  query,
-  orderBy
+  serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 const firebaseConfig = {
@@ -24,6 +21,13 @@ try {
 
 const ADMIN_EMAIL = "maznanzih529@gmail.com";
 
+// أيقونات SVG مرسومة يدوياً (بدون أي رموز نظام أو إيموجي)
+const UI_ICONS = {
+  heart: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>`,
+  star: `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+  chevron: `<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>`
+};
+
 // جدول مستويات الخبرة الـ 9 حتى 35,000 XP (الحد الأقصى 60)
 const XP_TIERS = [
   { level: 1,  title: "كاتب مبتدئ",  xp: 0,     color: "#6b7c77" },
@@ -37,18 +41,18 @@ const XP_TIERS = [
   { level: 60, title: "أسطورة مَدار", xp: 35000, color: "#9e1c34" }
 ];
 
-// الحروف والرموز الخاصة من صُنع المنصة للنسخ
+// زخارف عربية وهندسية خالصة من صُنع المنصة للنسخ (خالية تماماً من أي رمز ديني مخالف)
 const MADAR_SYMBOLS = [
   { symbol: "۞", name: "نجمة الممالك" },
   { symbol: "❖", name: "ختم العرش" },
-  { symbol: "⚔", name: "شعار المعركة" },
-  { symbol: "⚜", name: "زهرة السلالة" },
   { symbol: "◈", name: "جوهرة البوصلة" },
   { symbol: "❧", name: "فاصل الفصول" },
-  { symbol: "☩", name: "راية الحصن" },
   { symbol: "✧", name: "نجم القدر" },
-  { symbol: "⸻", name: "خط الملحمة" },
-  { symbol: "༺༻", name: "قوس العنوان الملكي" }
+  { symbol: "✦", name: "شهاب الملحمة" },
+  { symbol: "❈", name: "زهرة السلالة" },
+  { symbol: "⸻", name: "خط الفصل الملكي" },
+  { symbol: "༺༻", name: "قوس العنوان" },
+  { symbol: "«»", name: "علامة الاقتباس" }
 ];
 
 // قاموس الترجمة (عربي / English)
@@ -65,7 +69,7 @@ const I18N = {
     navFavorites: "المفضلة",
     navLibrary: "مكتبتي",
     adminPanel: "الإدارة",
-    login: "دخول",
+    login: "دخول / حساب جديد",
     topBooks: "أعلى الكتب تقييماً",
     exploreMaps: "استكشف الخرائط",
     topCreators: "الحسابات الأكثر متابعين",
@@ -85,7 +89,7 @@ const I18N = {
     navFavorites: "Favorites",
     navLibrary: "My Library",
     adminPanel: "Admin",
-    login: "Sign In",
+    login: "Sign In / Sign Up",
     topBooks: "Top Rated Books",
     exploreMaps: "Explore Maps",
     topCreators: "Most Followed Creators",
@@ -103,7 +107,7 @@ const FAQ_DATA = [
   ["هل يمكنني التحايل على نظام الخبرة بحذف كتاب وإعادة إنشائه؟", "لا، النظام يسجل بصمة كل منحة خبرة فلا تتكرر أبداً عند الحذف وإعادة الإنشاء."],
   ["كم نقطة خبرة أحتاج للوصول إلى المستوى 60؟", "تحتاج إلى 35,000 نقطة خبرة للوصول إلى قمة المستوى 60 ولقب (أسطورة مَدار)."],
   ["كيف أكتسب نقاط الخبرة؟", "تحصل على +10 عند نشر كتاب، +5 عند نشر مقال، +15 عند إنشاء خريطة، و+3 كل 15 دقيقة من التواجد الفعلي النشط."],
-  ["ماذا يحدث عند وصولي للمستوى 60؟", "يتوقف العداد عند 60، وتحصل على لقب (أسطورة مَدار) ورسالة تهنئة خاصة من مؤسس الموقع، وإذا كنت من أول 3 واصلين تُثبت صورتك في الدوائر الثلاث الدائمة."],
+  ["ماذا يحدث عند وصولي للمستوى 60؟", "يتوقف العداد عند 60، وتحصل على لقب (أسطورة مَدار) ويتغير اسمك المستعار إلى (مؤسس مَدار) مع رسالة تهنئة خاصة، وإذا كنت من أول 3 واصلين تُثبت صورتك في الدوائر الثلاث الدائمة."],
   ["كيف تعمل الدوائر الثلاث في لائحة المتصدرين؟", "تُخلّد أول 3 حسابات تصل للمستوى 60 في ثلاث دوائر ثابتة لا تتغير أبداً، بينما تتنافس بقية الحسابات من المركز 4 إلى 99."],
   ["لماذا لا يظهر اسمي في لائحة المتصدرين؟", "اللائحة تعرض المراكز من 1 إلى 99 فقط؛ ارفع مستواك لتتجاوز حاجز 99+ وتظهر في اللائحة."],
   ["ما هي ميزة الذاكرة الذكية (رجّعني)؟", "تتذكر آخر صفحة كنت تقرأها أو مسودة كنت تكتبها وتعرض لك شريطاً لمدة 30 ثانية يعيدك إليها بنقرة واحدة."],
@@ -116,7 +120,7 @@ const FAQ_DATA = [
   ["كيف أصدّر خريطتي كصورة؟", "من شريط استوديو الخريطة اضغط (تصدير صورة PNG) وستُحمّل فوراً مع ختم حقوق منصة مَدار بخط الرقعة."],
   ["كيف أقص صورتي الشخصية أو الغلاف أو الخريطة؟", "عند رفع أي صورة ستظهر لك نافذة قص وتحديد المنطقة بدقة قبل الاعتماد."],
   ["لماذا يُمنع استخدام الرموز الخاصة والإيموجيات في اسمي؟", "للحفاظ على فخامة الهوية الأدبية للمنصة؛ وتُسمح الرموز فقط داخل نصوص الكتب والمقالات وعناوين المشاريع."],
-  ["من أين أحصل على زخارف مناسبة لكتابي؟", "من أيقونة النجمة في الشريط العلوي ستجد حقيبة رموز مَدار الجاهزة للنسخ بنقرة واحدة."],
+  ["من أين أحصل على زخارف مناسبة لكتابي؟", "من أيقونة النجمة في الشريط العلوي ستجد حقيبة زخارف مَدار الجاهزة للنسخ بنقرة واحدة."],
   ["كيف أغيّر التاريخ بين الهجري والميلادي؟", "من أيقونة الإعدادات (الترس) في الشريط العلوي اختر التقويم الهجري أو الميلادي."],
   ["كيف أبدّل ألوان الموقع؟", "زر الشمس في الأعلى يبدّل بين 3 أوضاع: النهاري (أبيض وأخضر)، المظلم (أسود وبيج)، وعالي التباين (أبيض وبيج فقط)."],
   ["كيف أرد على تعليقات القرّاء على كتابي؟", "اضغط زر (رد) أسفل أي تعليق، وسيظهر فوق اسمك وسام (منشئ الكتاب) أو (منشئ المقال)."],
@@ -140,7 +144,22 @@ const ICONS_GUIDE = [
   { name: "مقياس حجم الأيقونة", desc: "تكبير أو تصغير أي معلم لإبراز أهميته التاريخية للقارئ." }
 ];
 
-// الحالة العامة للتطبيق
+// تنظيف تلقائي لمرة واحدة لإزالة أي بيانات وهمية قديمة من ذاكرة المتصفح
+function purgeOldSeedDataOnce() {
+  if (!localStorage.getItem("madar_clean_v3")) {
+    const keysToClear = [
+      "madar_users", "madar_books", "madar_articles", "madar_maps",
+      "madar_notifs", "madar_reports", "madar_support",
+      "madar_podium_top3", "madar_favorites", "madar_user", "madar_resume_state"
+    ];
+    keysToClear.forEach(k => localStorage.removeItem(k));
+    localStorage.setItem("madar_clean_v3", "1");
+  }
+}
+
+purgeOldSeedDataOnce();
+
+// الحالة العامة للتطبيق (تبدأ نظيفة 100% بدون أي حسابات أو أعمال وهمية)
 const state = {
   lang: localStorage.getItem("madar_lang") || "ar",
   calendar: localStorage.getItem("madar_calendar") || "hijri",
@@ -159,7 +178,13 @@ const state = {
   pageHistory: ["home"],
   currentPage: "home",
   homeSubTab: "books",
+  homeSortVal: "likes",
+  articlesSortVal: "newest",
   encycSubTab: "characters",
+  encycFilterVal: "all",
+  encycSortVal: "likes",
+  searchTypeVal: "all",
+  searchSortVal: "newest",
   favSubTab: "books",
   libSubTab: "books",
   profileSubTab: "books",
@@ -171,117 +196,17 @@ const state = {
   mapReadOnly: false,
   mapTool: "brush",
   mapZoom: 1,
+  mapDrawingSnapshot: "",
   mapPins: [],
   mapCharacters: [],
   mapEvents: [],
   mapCities: [],
+  mapSpoilerVal: "open",
+  adminTargetVal: "all",
   humanVerified: false,
   lastSupportTime: 0,
   animToggle: false
 };
-
-// تهيئة بيانات أولية واقعية عند أول تشغيل
-function seedInitialData() {
-  if (state.users.length === 0) {
-    state.users = [
-      {
-        username: "nrth7z",
-        nickname: "مؤسس مَدار",
-        email: ADMIN_EMAIL,
-        bio: "مؤسس منصة مَدار لبناء العوالم والملاحم الخيالية.",
-        avatar: "",
-        cover: "",
-        xp: 35000,
-        followers: ["khalid_99", "sara_lore"],
-        grantedMilestones: [1, 4, 9, 16, 22, 28, 34, 40, 60],
-        xpHistory: { books: 3, articles: 5, maps: 3 }
-      },
-      {
-        username: "khalid_99",
-        nickname: "خالد المؤرخ",
-        email: "khalid@example.com",
-        bio: "أكتب عن سقوط الممالك القديمة وحروب الشمال.",
-        avatar: "",
-        cover: "",
-        xp: 12800,
-        followers: ["nrth7z"],
-        grantedMilestones: [1, 4, 9, 16, 22, 28],
-        xpHistory: { books: 1, articles: 1, maps: 1 }
-      }
-    ];
-    state.podiumTop3 = ["nrth7z"];
-  }
-
-  if (state.maps.length === 0) {
-    state.maps = [
-      {
-        id: "map-101",
-        title: "قارة لوناريس وممالك الشمال",
-        author: "nrth7z",
-        authorNick: "مؤسس مَدار",
-        createdAt: Date.now() - 86400000 * 3,
-        likes: ["khalid_99"],
-        comments: [],
-        imageData: "",
-        lore: "قارة شاسعة مزقتها حروب الخلافة بين بيت غيديون وبيت هيدرون.",
-        spoilerMode: "open",
-        pins: [
-          { type: "city", subType: "عاصمة", name: "قلعة العرش", x: 320, y: 210, scale: 120, desc: "عاصمة مملكة الشمال الحصينة." },
-          { type: "event", subType: "معركة", name: "معركة الوادي الأحمر", x: 510, y: 310, scale: 140, armies: 45000, winner: "تحالف الشمال", hasAllies: "نعم", alliesNames: "فرسان الجبل، حرس الساحل", desc: "أكبر مواجهة عسكرية في العصر الثالث." }
-        ],
-        characters: [
-          { id: "c1", name: "إيرا", status: "حي", age: "24", deathDate: "-", killer: "-", allies: "بران", enemies: "قادة هيدرون", house: "بيت الشمال", role: "وريثة العرش", hidden: false, likes: [], comments: [] }
-        ],
-        events: [
-          { id: "e1", subType: "معركة", name: "معركة الوادي الأحمر", armies: 45000, winner: "تحالف الشمال", hasAllies: "نعم", alliesNames: "فرسان الجبل، حرس الساحل", desc: "معركة حاسمة غيرت موازين القوى.", likes: [], comments: [] }
-        ],
-        cities: [
-          { id: "ct1", subType: "عاصمة", name: "قلعة العرش", region: "الشمال", population: "120,000", desc: "مدينة محاطة بأسوار من حجر البازلت.", likes: [], comments: [] }
-        ]
-      }
-    ];
-  }
-
-  if (state.books.length === 0) {
-    state.books = [
-      {
-        id: "book-101",
-        title: "ممالك الدماء: عهد الرماد",
-        author: "nrth7z",
-        authorNick: "مؤسس مَدار",
-        cover: "",
-        mapId: "map-101",
-        createdAt: Date.now() - 86400000 * 2,
-        likes: ["khalid_99"],
-        comments: [
-          { id: "cm1", author: "khalid_99", authorNick: "خالد المؤرخ", text: "بداية ملحمية وتفاصيل الخريطة مذهلة!", replies: [] }
-        ],
-        pages: [
-          { text: "في الليلة التي انطفأت فيها منارات الساحل الشمالي، أدرك حكماء قلعة العرش أن الهدنة التي دامت مئة عام قد انتهت إلى الأبد.", location: "قلعة العرش" },
-          { text: "جمعت إيرا ما تبقى من قادة الحرس القديم فوق أسوار المدينة، تراقب مشاعل الجيوش الزاحفة عبر الوادي الأحمر.", location: "معركة الوادي الأحمر" }
-        ]
-      }
-    ];
-  }
-
-  if (state.articles.length === 0) {
-    state.articles = [
-      {
-        id: "art-101",
-        title: "كيف تبني تاريخاً مقنعاً للممالك في روايتك الخيالية؟",
-        author: "khalid_99",
-        authorNick: "خالد المؤرخ",
-        cover: "",
-        createdAt: Date.now() - 86400000,
-        likes: ["nrth7z"],
-        comments: [],
-        content: "بناء العالم لا يبدأ برسم الحدود فقط، بل بصناعة أسباب الصراع: ندرة الموارد، طرق التجارة البحرية، والعداوات القديمة المتوارثة بين السلالات الحاكمة عبر القرون."
-      }
-    ];
-  }
-
-  saveAllState();
-}
 
 function saveAllState() {
   localStorage.setItem("madar_users", JSON.stringify(state.users));
@@ -298,9 +223,7 @@ function saveAllState() {
   }
 }
 
-// دوال مساعدة للتحقق من الرموز والتاريخ والخبرة
 function sanitizePlainText(str) {
-  // منع الرموز الخاصة والإيموجيات في الأسماء والحقول العامة
   return String(str || "").replace(/[^\p{L}\p{N}\s_.-]/gu, "").trim();
 }
 
@@ -340,7 +263,6 @@ function getRankInfo(xp) {
     }
   }
 
-  // حساب المستوى الدقيق من 1 إلى 60
   let exactLevel = 60;
   if (safeXp < 35000) {
     const spanXp = Math.max(1, nextTier.xp - currentTier.xp);
@@ -359,67 +281,55 @@ function getRankInfo(xp) {
 }
 
 function defaultAvatarSVG(letter = "م") {
-  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect width='100%' height='100%' fill='#12453b'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='#e6dcc8' font-size='48' font-family='Tajawal'>${letter}</text></svg>`;
+  const safeChar = (letter || "م").charAt(0);
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect width='100%' height='100%' fill='#12453b'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='#e6dcc8' font-size='48' font-family='Tajawal'>${safeChar}</text></svg>`;
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 
 // نظام منح الخبرة الصارم ومنع التلاعب
 function awardXP(username, amount, sourceKey = null) {
   const user = state.users.find(u => u.username === username);
-  if (!user) return;
-  if (user.xp >= 35000) return;
+  if (!user || user.xp >= 35000) return;
 
-  // منع تكرار مكافأة الإنشاء إذا حذف المستخدم عملاً وأعاد إنشاءه
   if (sourceKey) {
     user.xpHistory = user.xpHistory || { books: 0, articles: 0, maps: 0 };
     const maxMap = { books: 3, articles: 5, maps: 3 };
-    if (user.xpHistory[sourceKey] >= maxMap[sourceKey]) {
-      return; // استنفد مكافآت الإنشاء لهذا النوع نهائياً
-    }
+    if (user.xpHistory[sourceKey] >= maxMap[sourceKey]) return;
     user.xpHistory[sourceKey] += 1;
   }
 
-  const prevRank = getRankInfo(user.xp);
   user.xp = Math.min(35000, user.xp + amount);
   const newRank = getRankInfo(user.xp);
-
   user.grantedMilestones = user.grantedMilestones || [1];
 
-  // فحص الوصول لأي لقب جديد من الألقاب التسعة
   for (const tier of XP_TIERS) {
     if (newRank.level >= tier.level && !user.grantedMilestones.includes(tier.level)) {
       user.grantedMilestones.push(tier.level);
 
       if (tier.level === 60) {
-        // تغيير الاسم المستعار تلقائياً إلى مؤسس مَدار عند المستوى 60
         user.nickname = "مؤسس مَدار";
-
-        // تثبيته في الدوائر الثلاث الدائمة إذا كان من أول 3
         if (state.podiumTop3.length < 3 && !state.podiumTop3.includes(user.username)) {
           state.podiumTop3.push(user.username);
         }
-
-        // رسالة تهنئة طويلة ومميزة من مؤسس الموقع
         state.notifications.unshift({
-          id: "n-" + Date.now(),
+          id: "n-" + Date.now() + "-" + tier.level,
           to: user.username,
           from: "مؤسس الموقع",
           title: "تهانينا العظيمة! لقد بلغت المستوى 60 (أسطورة مَدار)",
-          body: `شكراً لك من القلب على وقتك وإبداعك الاستثنائي في بناء العوالم. نبارك لك وصولك إلى قمة مَدار، لقد أصبحت الآن واحداً من الكبار في لائحة المتصدرين! اطلع على اسمك الآن في اللائحة.`,
+          body: "شكراً لك من القلب على وقتك وإبداعك الاستثنائي في بناء العوالم. نبارك لك وصولك إلى قمة مَدار، لقد أصبحت الآن واحداً من الكبار في لائحة المتصدرين! اطلع على اسمك الآن في اللائحة.",
           actionPage: "leaderboard",
-          read: false,
+          readBy: [],
           createdAt: Date.now()
         });
       } else {
-        // تهنئة باسم الإدارة لبقية الألقاب
         state.notifications.unshift({
-          id: "n-" + Date.now(),
+          id: "n-" + Date.now() + "-" + tier.level,
           to: user.username,
           from: "إدارة مَدار",
           title: `ترقية مستحقة إلى لقب: ${tier.title}`,
           body: `تهانينا! بفضل استمرارك وتفاعلك وصلت إلى المستوى ${tier.level} وحصلت على لقب (${tier.title}). واصل بناء عالمك!`,
           actionPage: "library",
-          read: false,
+          readBy: [],
           createdAt: Date.now()
         });
       }
@@ -433,7 +343,6 @@ function awardXP(username, amount, sourceKey = null) {
   app.updateUserUI();
 }
 
-// التحقق البشري من Cloudflare Turnstile
 window.onTurnstileSuccess = function (token) {
   state.humanVerified = Boolean(token);
 };
@@ -443,6 +352,7 @@ function startLogoAnimations() {
   const logoEl = document.getElementById("brand-logo");
   const inkEl = document.getElementById("ink-spill-layer");
   const canvas = document.getElementById("flying-book-canvas");
+  if (!logoEl || !inkEl || !canvas) return;
   const ctx = canvas.getContext("2d");
 
   function runInkSpillCycle() {
@@ -462,7 +372,7 @@ function startLogoAnimations() {
     const fps = 24;
     const interval = 1000 / fps;
     let frame = 0;
-    const totalFrames = 144; // 6 ثوانٍ بمعدل 24 إطار في الثانية
+    const totalFrames = 144;
     const accentColor = getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "#12453b";
 
     const timer = setInterval(() => {
@@ -475,18 +385,15 @@ function startLogoAnimations() {
       let alpha = 1;
 
       if (frame <= 36) {
-        // مرحلة الطيران والاقتراب نحو كلمة مَدار
         const t = frame / 36;
         x = 195 - t * 95;
         y = 8 + Math.sin(t * Math.PI * 3) * 6 + t * 14;
         wingAngle = Math.sin(frame * 0.7) * 0.45;
       } else if (frame <= 84) {
-        // مرحلة الاستقرار على كلمة مَدار لثانيتين
         x = 100;
         y = 22;
         wingAngle = 0.25;
       } else if (frame <= totalFrames) {
-        // مرحلة السقوط المتمايل يميناً ويساراً كورقة شجر والاختفاء
         const t = (frame - 84) / 60;
         x = 100 + Math.sin(t * Math.PI * 5) * 18;
         y = 22 + t * 55;
@@ -505,7 +412,6 @@ function startLogoAnimations() {
       ctx.fillStyle = accentColor;
       ctx.lineWidth = 2;
 
-      // جناحا الكتاب المفتوح
       ctx.beginPath();
       ctx.moveTo(0, 0);
       ctx.quadraticCurveTo(-14, -8 - wingAngle * 14, -26, -2 - wingAngle * 10);
@@ -516,7 +422,6 @@ function startLogoAnimations() {
       ctx.quadraticCurveTo(14, -8 - wingAngle * 14, 0, 0);
       ctx.stroke();
 
-      // أوراق صغيرة تتطاير أثناء الطيران
       if (frame < 40 && frame % 4 === 0) {
         ctx.fillRect(12 + (frame % 15), -6 - (frame % 10), 4, 3);
       }
@@ -524,7 +429,6 @@ function startLogoAnimations() {
     }, interval);
   }
 
-  // التناوب كل 30 ثانية: مرة دلو الحبر ومرة الكتاب الطائر
   setInterval(() => {
     state.animToggle = !state.animToggle;
     if (state.animToggle) {
@@ -537,39 +441,175 @@ function startLogoAnimations() {
 
 // كائن التطبيق الرئيسي
 const app = {
+  _draftTimer: null,
+  _tempCroppedImage: "",
+  _resumeData: null,
+
   init() {
-    seedInitialData();
     this.applyTheme();
     this.applyLanguage();
     this.updateUserUI();
-    this.renderHomeSortOptions();
+    this.initAllCustomDropdowns();
     this.renderHomeContent();
     this.renderGuidesAndFAQ();
     this.checkSmartResume();
     startLogoAnimations();
 
-    // إغلاق الشاشة الافتتاحية بسلاسة
+    // إغلاق القوائم المنسدلة المخصصة عند الضغط خارجها
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".custom-select-wrap")) {
+        document.querySelectorAll(".custom-select-menu").forEach(m => m.classList.remove("open"));
+      }
+    });
+
     setTimeout(() => {
       const intro = document.getElementById("intro-overlay");
       if (intro) intro.classList.add("fade-out");
     }, 1500);
 
-    // نظام كسب +3 نقاط خبرة كل 15 دقيقة من التواجد الفعلي النشط (صارم ضد التلاعب)
+    // نظام كسب +3 نقاط خبرة كل 15 دقيقة من التواجد الفعلي النشط
     let activeSeconds = 0;
     let lastTick = Date.now();
     setInterval(() => {
       const now = Date.now();
       const delta = (now - lastTick) / 1000;
       lastTick = now;
-      // منع القفزات الزمنية وتغيير ساعة الجهاز
       if (!document.hidden && delta >= 0.8 && delta <= 2.5 && state.currentUser) {
         activeSeconds += 1;
-        if (activeSeconds >= 900) { // 15 دقيقة = 900 ثانية
+        if (activeSeconds >= 900) {
           activeSeconds = 0;
           awardXP(state.currentUser.username, 3);
         }
       }
     }, 1000);
+  },
+
+  // بناء القوائم المنسدلة المخصصة 100% (بديل قوائم آبل الافتراضية)
+  renderCustomDropdown(containerId, options, currentVal, onSelect) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    const selectedObj = options.find(o => o.value === currentVal) || options[0];
+
+    container.innerHTML = `
+      <button type="button" class="custom-select-trigger">
+        <span>${selectedObj.label}</span>
+        ${UI_ICONS.chevron}
+      </button>
+      <div class="custom-select-menu">
+        ${options.map(o => `
+          <div class="custom-select-option ${o.value === selectedObj.value ? "selected" : ""}" data-val="${o.value}">
+            ${o.label}
+          </div>
+        `).join("")}
+      </div>
+    `;
+
+    const trigger = container.querySelector(".custom-select-trigger");
+    const menu = container.querySelector(".custom-select-menu");
+    trigger.onclick = e => {
+      e.stopPropagation();
+      const wasOpen = menu.classList.contains("open");
+      document.querySelectorAll(".custom-select-menu").forEach(m => m.classList.remove("open"));
+      if (!wasOpen) menu.classList.add("open");
+    };
+
+    container.querySelectorAll(".custom-select-option").forEach(opt => {
+      opt.onclick = e => {
+        e.stopPropagation();
+        const val = opt.dataset.val;
+        menu.classList.remove("open");
+        onSelect(val);
+        this.renderCustomDropdown(containerId, options, val, onSelect);
+      };
+    });
+  },
+
+  initAllCustomDropdowns() {
+    this.renderHomeSortDropdown();
+
+    this.renderCustomDropdown("articles-sort-dropdown", [
+      { value: "newest", label: "الأحدث نشراً" },
+      { value: "likes", label: "الأكثر إعجاباً" },
+      { value: "comments", label: "الأكثر نقاشاً" },
+      { value: "oldest", label: "الأقدم نشراً" }
+    ], state.articlesSortVal, val => {
+      state.articlesSortVal = val;
+      this.renderArticles();
+    });
+
+    this.renderCustomDropdown("search-type-dropdown", [
+      { value: "all", label: "جميع الأقسام" },
+      { value: "books", label: "الكتب" },
+      { value: "articles", label: "المقالات" },
+      { value: "maps", label: "الخرائط" },
+      { value: "characters", label: "الشخصيات" },
+      { value: "events", label: "الْأَحْداث" },
+      { value: "cities", label: "المدن" }
+    ], state.searchTypeVal, val => {
+      state.searchTypeVal = val;
+      this.performGlobalSearch();
+    });
+
+    this.renderCustomDropdown("search-sort-dropdown", [
+      { value: "newest", label: "الأحدث" },
+      { value: "likes", label: "الأكثر تفاعلاً" },
+      { value: "alpha", label: "أبجدياً" }
+    ], state.searchSortVal, val => {
+      state.searchSortVal = val;
+      this.performGlobalSearch();
+    });
+
+    this.renderCustomDropdown("map-spoiler-dropdown", [
+      { value: "open", label: "مفتوح لجميع القرّاء" },
+      { value: "after_finish", label: "يفتح بعد إنهاء القارئ للكتاب" },
+      { value: "locked", label: "مقفل لمنع الحرق" }
+    ], state.mapSpoilerVal, val => {
+      state.mapSpoilerVal = val;
+    });
+
+    this.renderCustomDropdown("admin-target-dropdown", [
+      { value: "all", label: "إرسال للجميع" },
+      { value: "1", label: "المستوى 1 (كاتب مبتدئ)" },
+      { value: "4", label: "المستوى 4 (كاتب مستمر)" },
+      { value: "9", label: "المستوى 9 (كاتب صاعد)" },
+      { value: "16", label: "المستوى 16 (كاتب جيد)" },
+      { value: "22", label: "المستوى 22 (كاتب ممتاز)" },
+      { value: "28", label: "المستوى 28 (كاتب مُتقن)" },
+      { value: "34", label: "المستوى 34 (مُقيم الكتب)" },
+      { value: "40", label: "المستوى 40 (منشئ الكتب)" },
+      { value: "60", label: "المستوى 60 (أسطورة مَدار)" }
+    ], state.adminTargetVal, val => {
+      state.adminTargetVal = val;
+    });
+  },
+
+  renderHomeSortDropdown() {
+    let opts = [];
+    if (state.homeSubTab === "books") {
+      opts = [
+        { value: "likes", label: "الأعلى تقييماً وإعجاباً" },
+        { value: "pages", label: "الأكثر صفحات وفصولاً" },
+        { value: "comments", label: "الأكثر نقاشاً" },
+        { value: "newest", label: "الأحدث نشراً" }
+      ];
+    } else if (state.homeSubTab === "maps") {
+      opts = [
+        { value: "elements", label: "الأغنى بالمدن والأحداث" },
+        { value: "likes", label: "الأكثر إعجاباً" },
+        { value: "newest", label: "الأحدث رسماً" }
+      ];
+    } else {
+      opts = [
+        { value: "followers", label: "الأكثر متابعين" },
+        { value: "xp", label: "الأعلى مستوى وخبرة" },
+        { value: "works", label: "الأغزر إنتاجاً" }
+      ];
+    }
+    state.homeSortVal = opts[0].value;
+    this.renderCustomDropdown("home-sort-dropdown", opts, state.homeSortVal, val => {
+      state.homeSortVal = val;
+      this.renderHomeContent();
+    });
   },
 
   navigate(pageId, pushHistory = true) {
@@ -627,7 +667,7 @@ const app = {
 
   requireAuth() {
     if (!state.currentUser) {
-      this.openAuthModal();
+      this.openAuthModal("register");
       return false;
     }
     return true;
@@ -642,8 +682,9 @@ const app = {
     if (state.currentUser) {
       const freshUser = state.users.find(u => u.username === state.currentUser.username) || state.currentUser;
       state.currentUser = freshUser;
-      navName.textContent = freshUser.nickname || freshUser.username;
-      navAvatar.src = freshUser.avatar || defaultAvatarSVG(freshUser.nickname?.[0] || "م");
+      const displayName = freshUser.nickname || freshUser.username || "كاتب";
+      navName.textContent = displayName;
+      navAvatar.src = freshUser.avatar || defaultAvatarSVG(displayName);
       navAvatar.classList.remove("hidden");
 
       if (freshUser.email === ADMIN_EMAIL) {
@@ -652,9 +693,12 @@ const app = {
         adminBtn.classList.add("hidden");
       }
 
-      const unread = state.notifications.filter(
-        n => (n.to === freshUser.username || n.to === "all" || n.to === String(getRankInfo(freshUser.xp).tierLevel)) && !n.readBy?.includes(freshUser.username) && !n.read
-      ).length;
+      const myTier = String(getRankInfo(freshUser.xp).tierLevel);
+      const unread = state.notifications.filter(n => {
+        const isForMe = n.to === freshUser.username || n.to === "all" || n.to === myTier;
+        const alreadyRead = Array.isArray(n.readBy) && n.readBy.includes(freshUser.username);
+        return isForMe && !alreadyRead;
+      }).length;
 
       if (unread > 0) {
         notifBadge.textContent = unread;
@@ -672,63 +716,75 @@ const app = {
 
   handleUserNavClick() {
     if (!state.currentUser) {
-      this.openAuthModal();
+      this.openAuthModal("login");
     } else {
       this.openCreatorProfile(state.currentUser.username);
     }
   },
 
-  // نافذة تسجيل الدخول وإنشاء الحساب مع 4 اقتراحات تلقائية والاسم المستعار
-  openAuthModal() {
+  // نافذة مفصولة بوضوح بين (تسجيل الدخول) و (إنشاء حساب جديد)
+  openAuthModal(mode = "login") {
     this.openModal(`
-      <h2>تسجيل الدخول أو إنشاء حساب في مَدار</h2>
-      <div class="form-card" style="margin-top:12px;">
-        <input type="email" id="auth-email" placeholder="البريد الإلكتروني" oninput="app.suggestUsernames()" />
-        <input type="text" id="auth-username" placeholder="اسم المستخدم الفريد (4 أحرف على الأقل بدون رموز)" />
-        <div id="username-suggestions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-        <input type="text" id="auth-nickname" placeholder="الاسم المستعار (يظهر للقرّاء)" />
-        <button class="btn-primary" onclick="app.submitAuth()">متابعة</button>
+      <div class="auth-switch-tabs">
+        <button type="button" class="pill-tab ${mode === "login" ? "active" : ""}" onclick="app.openAuthModal('login')">تسجيل الدخول</button>
+        <button type="button" class="pill-tab ${mode === "register" ? "active" : ""}" onclick="app.openAuthModal('register')">إنشاء حساب جديد</button>
       </div>
+      ${mode === "login" ? `
+        <div class="form-card">
+          <h3>مرحباً بعودتك إلى مَدار</h3>
+          <input type="email" id="login-email" placeholder="البريد الإلكتروني المسجل" />
+          <button type="button" class="btn-primary" onclick="app.submitLogin()">دخول إلى حسابي</button>
+        </div>
+      ` : `
+        <div class="form-card">
+          <h3>إنشاء حساب كاتب جديد</h3>
+          <input type="email" id="reg-email" placeholder="البريد الإلكتروني" oninput="app.suggestUsernames()" />
+          <input type="text" id="reg-username" placeholder="اسم المستخدم الفريد (4 أحرف على الأقل بدون رموز)" />
+          <div id="username-suggestions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+          <input type="text" id="reg-nickname" placeholder="الاسم المستعار (يظهر للقرّاء)" />
+          <button type="button" class="btn-primary" onclick="app.submitRegister()">إنشاء الحساب</button>
+        </div>
+      `}
     `);
   },
 
+  submitLogin() {
+    const email = document.getElementById("login-email")?.value.trim().toLowerCase();
+    if (!email || !email.includes("@")) return alert("يرجى إدخال بريد إلكتروني صحيح.");
+    const found = state.users.find(u => u.email === email);
+    if (!found) {
+      return alert("لا يوجد حساب مسجل بهذا البريد. انتقل إلى تبويب (إنشاء حساب جديد).");
+    }
+    state.currentUser = found;
+    saveAllState();
+    this.updateUserUI();
+    this.closeModal();
+  },
+
   suggestUsernames() {
-    const email = document.getElementById("auth-email")?.value || "";
+    const email = document.getElementById("reg-email")?.value || "";
     const base = sanitizePlainText(email.split("@")[0]).toLowerCase() || "writer";
     const box = document.getElementById("username-suggestions");
     if (!box) return;
-    const suggestions = [
-      `${base}_mdr`,
-      `${base}_epic`,
-      `${base}2026`,
-      `lord_${base}`
-    ];
+    const suggestions = [`${base}_mdr`, `${base}_epic`, `${base}2026`, `lord_${base}`];
     box.innerHTML = suggestions
-      .map(s => `<button type="button" class="btn-sm" onclick="document.getElementById('auth-username').value='${s}'">${s}</button>`)
+      .map(s => `<button type="button" class="btn-sm" onclick="document.getElementById('reg-username').value='${s}'">${s}</button>`)
       .join("");
   },
 
-  submitAuth() {
-    const email = document.getElementById("auth-email").value.trim().toLowerCase();
-    const rawUser = document.getElementById("auth-username").value.trim();
-    const rawNick = document.getElementById("auth-nickname").value.trim();
+  submitRegister() {
+    const email = document.getElementById("reg-email")?.value.trim().toLowerCase();
+    const rawUser = document.getElementById("reg-username")?.value.trim();
+    const rawNick = document.getElementById("reg-nickname")?.value.trim();
 
     if (!email || !email.includes("@")) return alert("يرجى إدخال بريد إلكتروني صحيح.");
-
-    // تسجيل الدخول إذا كان البريد مسجلاً مسبقاً
-    const existingByEmail = state.users.find(u => u.email === email);
-    if (existingByEmail) {
-      state.currentUser = existingByEmail;
-      saveAllState();
-      this.updateUserUI();
-      this.closeModal();
-      return;
+    if (state.users.some(u => u.email === email)) {
+      return alert("هذا البريد مسجل بالفعل، استخدم تبويب (تسجيل الدخول).");
     }
-
     if (containsSpecialOrEmoji(rawUser) || containsSpecialOrEmoji(rawNick)) {
       return alert("يُمنع استخدام الرموز الخاصة أو الإيموجيات في اسم المستخدم والاسم المستعار.");
     }
-    if (rawUser.length < 4) {
+    if (!rawUser || rawUser.length < 4) {
       return alert("اسم المستخدم يجب ألا يقل عن 4 أحرف.");
     }
     if (state.users.some(u => u.username.toLowerCase() === rawUser.toLowerCase())) {
@@ -755,44 +811,41 @@ const app = {
     this.closeModal();
   },
 
-  // الإعدادات (تغيير اللغة + التقويم الهجري/الميلادي + المظهر)
+  // الإعدادات (بدون تكرار زر تبديل المظهر الموجود في الأعلى)
   openSettingsModal() {
     this.openModal(`
       <h2>إعدادات المنصة</h2>
       <div class="form-card" style="margin-top:12px;">
         <label>لغة الواجهة:</label>
-        <select id="set-lang" onchange="app.changeLanguage(this.value)">
-          <option value="ar" ${state.lang === "ar" ? "selected" : ""}>العربية</option>
-          <option value="en" ${state.lang === "en" ? "selected" : ""}>English</option>
-        </select>
+        <div id="settings-lang-dropdown" class="custom-select-wrap" style="width:100%;"></div>
 
         <label>نظام عرض التواريخ وأوقات النشر:</label>
-        <select id="set-cal" onchange="app.changeCalendar(this.value)">
-          <option value="hijri" ${state.calendar === "hijri" ? "selected" : ""}>التقويم الهجري</option>
-          <option value="gregorian" ${state.calendar === "gregorian" ? "selected" : ""}>التقويم الميلادي</option>
-        </select>
+        <div id="settings-cal-dropdown" class="custom-select-wrap" style="width:100%;"></div>
 
-        <label>مظهر الألوان:</label>
-        <button class="btn-outline" onclick="app.cycleTheme()">تبديل المظهر الحالي</button>
-
-        ${state.currentUser ? `<button class="btn-danger-sm" onclick="app.logout()">تسجيل الخروج</button>` : ""}
+        ${state.currentUser ? `<button type="button" class="btn-danger-sm" style="margin-top:8px;" onclick="app.logout()">تسجيل الخروج</button>` : ""}
       </div>
     `);
-  },
 
-  changeLanguage(lang) {
-    state.lang = lang;
-    localStorage.setItem("madar_lang", lang);
-    this.applyLanguage();
-    this.renderHomeSortOptions();
-    this.renderHomeContent();
-  },
+    this.renderCustomDropdown("settings-lang-dropdown", [
+      { value: "ar", label: "العربية" },
+      { value: "en", label: "English" }
+    ], state.lang, val => {
+      state.lang = val;
+      localStorage.setItem("madar_lang", val);
+      this.applyLanguage();
+      this.renderHomeSortDropdown();
+      this.renderHomeContent();
+    });
 
-  changeCalendar(cal) {
-    state.calendar = cal;
-    localStorage.setItem("madar_calendar", cal);
-    this.renderHomeContent();
-    this.renderArticles();
+    this.renderCustomDropdown("settings-cal-dropdown", [
+      { value: "hijri", label: "التقويم الهجري" },
+      { value: "gregorian", label: "التقويم الميلادي" }
+    ], state.calendar, val => {
+      state.calendar = val;
+      localStorage.setItem("madar_calendar", val);
+      this.renderHomeContent();
+      this.renderArticles();
+    });
   },
 
   logout() {
@@ -803,24 +856,24 @@ const app = {
     this.navigate("home");
   },
 
-  // حقيبة الرموز والزخارف الخاصة للنسخ
+  // حقيبة الزخارف الخاصة النظيفة للنسخ
   openSymbolsModal() {
     const items = MADAR_SYMBOLS.map(s => `
       <div class="work-card" style="padding:10px;text-align:center;">
         <div style="font-size:1.8rem;color:var(--accent);">${s.symbol}</div>
         <div style="font-size:0.82rem;margin:4px 0;">${s.name}</div>
-        <button class="btn-primary-sm" onclick="navigator.clipboard.writeText('${s.symbol}');this.textContent='تم النسخ ✓'">نسخ الرمز</button>
+        <button type="button" class="btn-primary-sm" onclick="navigator.clipboard.writeText('${s.symbol}');this.textContent='تم النسخ'">نسخ الرمز</button>
       </div>
     `).join("");
 
     this.openModal(`
-      <h2>رموز وزخارف مَدار الخاصة</h2>
-      <p style="font-size:0.88rem;color:var(--text-muted);margin:6px 0 12px;">انسخ أي رمز لتزيين فصول روايتك وعناوين مشاريعك:</p>
+      <h2>زخارف مَدار الخاصة</h2>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin:6px 0 12px;">انسخ أي زخرفة لتزيين فصول روايتك وعناوين مشاريعك:</p>
       <div class="cards-grid" style="grid-template-columns:repeat(auto-fill,minmax(120px,1fr));">${items}</div>
     `);
   },
 
-  // صندوق الإشعارات والرسائل (يُصفّر العداد عند الفتح)
+  // صندوق الإشعارات والرسائل
   openNotificationsModal() {
     if (!this.requireAuth()) return;
     const uname = state.currentUser.username;
@@ -831,8 +884,7 @@ const app = {
     );
 
     mine.forEach(n => {
-      n.read = true;
-      n.readBy = n.readBy || [];
+      n.readBy = Array.isArray(n.readBy) ? n.readBy : [];
       if (!n.readBy.includes(uname)) n.readBy.push(uname);
     });
     saveAllState();
@@ -847,7 +899,7 @@ const app = {
           </div>
           <h4>${n.title}</h4>
           <p style="font-size:0.92rem;">${n.body}</p>
-          ${n.actionPage ? `<button class="btn-primary-sm" onclick="app.closeModal();app.navigate('${n.actionPage}')">انتقال الآن</button>` : ""}
+          ${n.actionPage ? `<button type="button" class="btn-primary-sm" onclick="app.closeModal();app.navigate('${n.actionPage}')">انتقال الآن</button>` : ""}
         </div>
       `).join("")
       : `<p>لا توجد إشعارات جديدة حالياً.</p>`;
@@ -855,44 +907,19 @@ const app = {
     this.openModal(`<h2>الإشعارات والرسائل</h2><div style="margin-top:12px;">${listHTML}</div>`);
   },
 
-  // الرئيسية: الفرز المخصص لكل قسم
+  // الرئيسية
   switchHomeTab(sub) {
     state.homeSubTab = sub;
     document.querySelectorAll("#home-subtabs .pill-tab").forEach(b => {
       b.classList.toggle("active", b.dataset.sub === sub);
     });
-    this.renderHomeSortOptions();
+    this.renderHomeSortDropdown();
     this.renderHomeContent();
-  },
-
-  renderHomeSortOptions() {
-    const sel = document.getElementById("home-sort-select");
-    if (!sel) return;
-    if (state.homeSubTab === "books") {
-      sel.innerHTML = `
-        <option value="likes">الأعلى تقييماً وإعجاباً</option>
-        <option value="pages">الأكثر صفحات وفصولاً</option>
-        <option value="comments">الأكثر نقاشاً</option>
-        <option value="newest">الأحدث نشراً</option>
-      `;
-    } else if (state.homeSubTab === "maps") {
-      sel.innerHTML = `
-        <option value="elements">الأغنى بالمدن والأحداث</option>
-        <option value="likes">الأكثر إعجاباً</option>
-        <option value="newest">الأحدث رسماً</option>
-      `;
-    } else {
-      sel.innerHTML = `
-        <option value="followers">الأكثر متابعين</option>
-        <option value="xp">الأعلى مستوى وخبرة</option>
-        <option value="works">الأغزر إنتاجاً</option>
-      `;
-    }
   },
 
   renderHomeContent() {
     const grid = document.getElementById("home-grid");
-    const sort = document.getElementById("home-sort-select")?.value || "likes";
+    const sort = state.homeSortVal;
     if (!grid) return;
 
     if (state.homeSubTab === "books") {
@@ -902,7 +929,9 @@ const app = {
         if (sort === "comments") return b.comments.length - a.comments.length;
         return b.createdAt - a.createdAt;
       });
-      grid.innerHTML = list.map(b => this.renderBookCard(b)).join("");
+      grid.innerHTML = list.length
+        ? list.map(b => this.renderBookCard(b)).join("")
+        : `<div class="empty-state">لا توجد كتب منشورة حتى الآن. كن أول من يبني عالمه من قسم «مكتبتي».</div>`;
     } else if (state.homeSubTab === "maps") {
       const list = [...state.maps].sort((a, b) => {
         const countA = (a.cities?.length || 0) + (a.events?.length || 0) + (a.characters?.length || 0);
@@ -911,7 +940,9 @@ const app = {
         if (sort === "likes") return b.likes.length - a.likes.length;
         return b.createdAt - a.createdAt;
       });
-      grid.innerHTML = list.map(m => this.renderMapCard(m)).join("");
+      grid.innerHTML = list.length
+        ? list.map(m => this.renderMapCard(m)).join("")
+        : `<div class="empty-state">لا توجد خرائط منشورة حتى الآن. ارسم خريطتك الأولى من قسم «مكتبتي».</div>`;
     } else {
       const list = [...state.users].sort((a, b) => {
         if (sort === "followers") return (b.followers?.length || 0) - (a.followers?.length || 0);
@@ -920,37 +951,39 @@ const app = {
         const worksB = state.books.filter(x => x.author === b.username).length + state.articles.filter(x => x.author === b.username).length;
         return worksB - worksA;
       });
-      grid.innerHTML = list.map(u => {
-        const rank = getRankInfo(u.xp);
-        const isFollowing = state.currentUser && u.followers?.includes(state.currentUser.username);
-        return `
-          <div class="work-card">
-            <div class="card-body">
-              <div style="display:flex;align-items:center;gap:10px;">
-                <img src="${u.avatar || defaultAvatarSVG(u.nickname[0])}" class="nav-avatar" style="width:48px;height:48px;" />
-                <div>
-                  <div class="author-link" onclick="app.openCreatorProfile('${u.username}')">${u.nickname}</div>
-                  <span class="rank-badge" style="background:${rank.color};">${rank.title} (Lv.${rank.level})</span>
+      grid.innerHTML = list.length
+        ? list.map(u => {
+          const rank = getRankInfo(u.xp);
+          const isFollowing = state.currentUser && u.followers?.includes(state.currentUser.username);
+          return `
+            <div class="work-card">
+              <div class="card-body">
+                <div style="display:flex;align-items:center;gap:10px;">
+                  <img src="${u.avatar || defaultAvatarSVG(u.nickname)}" class="nav-avatar" style="width:48px;height:48px;" />
+                  <div>
+                    <div class="author-link" onclick="app.openCreatorProfile('${u.username}')">${u.nickname}</div>
+                    <span class="rank-badge" style="background:${rank.color};">${rank.title} (Lv.${rank.level})</span>
+                  </div>
+                </div>
+                <p class="card-excerpt">${u.bio || ""}</p>
+                <div class="card-actions">
+                  <span>${u.followers?.length || 0} متابع</span>
+                  <button type="button" class="action-chip ${isFollowing ? "active" : ""}" onclick="app.toggleFollow('${u.username}')">
+                    ${isFollowing ? "متابَع" : "+ متابعة"}
+                  </button>
                 </div>
               </div>
-              <p class="card-excerpt">${u.bio || ""}</p>
-              <div class="card-actions">
-                <span>${u.followers?.length || 0} متابع</span>
-                <button class="action-chip ${isFollowing ? "active" : ""}" onclick="app.toggleFollow('${u.username}')">
-                  ${isFollowing ? "متابَع ✓" : "+ متابعة"}
-                </button>
-              </div>
             </div>
-          </div>
-        `;
-      }).join("");
+          `;
+        }).join("")
+        : `<div class="empty-state">لا توجد حسابات مسجلة بعد.</div>`;
     }
   },
 
   renderBookCard(b, showOwnerControls = false) {
     const liked = state.currentUser && b.likes.includes(state.currentUser.username);
     const faved = state.favorites.books.includes(b.id);
-    const coverImg = b.cover || defaultAvatarSVG(b.title[0]);
+    const coverImg = b.cover || defaultAvatarSVG(b.title);
 
     return `
       <div class="work-card">
@@ -963,11 +996,11 @@ const app = {
           <h3 class="card-title">${b.title}</h3>
           <p class="card-excerpt">${b.pages[0]?.text || ""}</p>
           <div class="card-actions">
-            <button class="btn-primary-sm" onclick="app.openReader('${b.id}')">قراءة (${b.pages.length} ص)</button>
-            <button class="action-chip ${liked ? "active" : ""}" onclick="app.toggleLike('books','${b.id}')">♥ ${b.likes.length}</button>
-            <button class="action-chip ${faved ? "active" : ""}" onclick="app.toggleFavorite('books','${b.id}')" title="المفضلة">★</button>
-            <button class="action-chip" onclick="app.reportWork('كتاب', '${b.title}')">إبلاغ</button>
-            ${showOwnerControls ? `<button class="btn-danger-sm" onclick="app.deleteWork('books','${b.id}')">حذف</button>` : ""}
+            <button type="button" class="btn-primary-sm" onclick="app.openReader('${b.id}')">قراءة (${b.pages.length} ص)</button>
+            <button type="button" class="action-chip ${liked ? "active" : ""}" onclick="app.toggleLike('books','${b.id}')">${UI_ICONS.heart} ${b.likes.length}</button>
+            <button type="button" class="action-chip ${faved ? "active" : ""}" onclick="app.toggleFavorite('books','${b.id}')" title="المفضلة">${UI_ICONS.star}</button>
+            <button type="button" class="action-chip" onclick="app.reportWork('كتاب', '${b.title}')">إبلاغ</button>
+            ${showOwnerControls ? `<button type="button" class="btn-danger-sm" onclick="app.deleteWork('books','${b.id}')">حذف</button>` : ""}
           </div>
         </div>
       </div>
@@ -990,11 +1023,11 @@ const app = {
           <h3 class="card-title">${m.title}</h3>
           <p class="card-excerpt">${m.lore || "خريطة عالم تفاعلية."}</p>
           <div class="card-actions">
-            <button class="btn-primary-sm" onclick="app.openMapStudio('${m.id}')">استعراض الخريطة</button>
-            <button class="action-chip ${liked ? "active" : ""}" onclick="app.toggleLike('maps','${m.id}')">♥ ${m.likes.length}</button>
-            <button class="action-chip ${faved ? "active" : ""}" onclick="app.toggleFavorite('maps','${m.id}')" title="المفضلة">★</button>
-            <button class="action-chip" onclick="app.reportWork('خريطة', '${m.title}')">إبلاغ</button>
-            ${showOwnerControls ? `<button class="btn-danger-sm" onclick="app.deleteWork('maps','${m.id}')">حذف</button>` : ""}
+            <button type="button" class="btn-primary-sm" onclick="app.openMapStudio('${m.id}')">استعراض الخريطة</button>
+            <button type="button" class="action-chip ${liked ? "active" : ""}" onclick="app.toggleLike('maps','${m.id}')">${UI_ICONS.heart} ${m.likes.length}</button>
+            <button type="button" class="action-chip ${faved ? "active" : ""}" onclick="app.toggleFavorite('maps','${m.id}')" title="المفضلة">${UI_ICONS.star}</button>
+            <button type="button" class="action-chip" onclick="app.reportWork('خريطة', '${m.title}')">إبلاغ</button>
+            ${showOwnerControls ? `<button type="button" class="btn-danger-sm" onclick="app.deleteWork('maps','${m.id}')">حذف</button>` : ""}
           </div>
         </div>
       </div>
@@ -1003,7 +1036,7 @@ const app = {
 
   renderArticles() {
     const grid = document.getElementById("articles-grid");
-    const sort = document.getElementById("articles-sort-select")?.value || "newest";
+    const sort = state.articlesSortVal;
     const list = [...state.articles].sort((a, b) => {
       if (sort === "likes") return b.likes.length - a.likes.length;
       if (sort === "comments") return b.comments.length - a.comments.length;
@@ -1011,7 +1044,9 @@ const app = {
       return b.createdAt - a.createdAt;
     });
 
-    grid.innerHTML = list.map(art => this.renderArticleCard(art)).join("");
+    grid.innerHTML = list.length
+      ? list.map(art => this.renderArticleCard(art)).join("")
+      : `<div class="empty-state">لا توجد مقالات منشورة حتى الآن.</div>`;
   },
 
   renderArticleCard(art, showOwnerControls = false) {
@@ -1030,25 +1065,27 @@ const app = {
           <h3 class="card-title">${art.title}</h3>
           <p class="card-excerpt">${art.content}</p>
           <div class="card-actions">
-            <button class="btn-primary-sm" onclick="app.openArticleReader('${art.id}')">قراءة المقال</button>
-            <button class="action-chip ${liked ? "active" : ""}" onclick="app.toggleLike('articles','${art.id}')">♥ ${art.likes.length}</button>
-            <button class="action-chip ${faved ? "active" : ""}" onclick="app.toggleFavorite('articles','${art.id}')" title="المفضلة">★</button>
-            <button class="action-chip" onclick="app.reportWork('مقال', '${art.title}')">إبلاغ</button>
-            ${showOwnerControls ? `<button class="btn-danger-sm" onclick="app.deleteWork('articles','${art.id}')">حذف</button>` : ""}
+            <button type="button" class="btn-primary-sm" onclick="app.openArticleReader('${art.id}')">قراءة المقال</button>
+            <button type="button" class="action-chip ${liked ? "active" : ""}" onclick="app.toggleLike('articles','${art.id}')">${UI_ICONS.heart} ${art.likes.length}</button>
+            <button type="button" class="action-chip ${faved ? "active" : ""}" onclick="app.toggleFavorite('articles','${art.id}')" title="المفضلة">${UI_ICONS.star}</button>
+            <button type="button" class="action-chip" onclick="app.reportWork('مقال', '${art.title}')">إبلاغ</button>
+            ${showOwnerControls ? `<button type="button" class="btn-danger-sm" onclick="app.deleteWork('articles','${art.id}')">حذف</button>` : ""}
           </div>
         </div>
       </div>
     `;
   },
 
-  // نافذة قراءة المقال الكاملة + التعليقات والردود
   openArticleReader(artId) {
     const art = state.articles.find(a => a.id === artId);
     if (!art) return;
     this.openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <button type="button" class="btn-back" onclick="app.closeModal()">رجوع</button>
+        <span style="font-size:0.84rem;color:var(--text-muted);">${formatDate(art.createdAt)}</span>
+      </div>
       <div class="card-top-meta">
         <span class="author-link" onclick="app.closeModal();app.openCreatorProfile('${art.author}')">${art.authorNick}</span>
-        <span>${formatDate(art.createdAt)}</span>
       </div>
       <h2 style="font-family:'Amiri',serif;margin:8px 0;">${art.title}</h2>
       <p style="line-height:1.95;white-space:pre-line;margin-bottom:16px;">${art.content}</p>
@@ -1057,141 +1094,157 @@ const app = {
     this.renderCommentsBox("articles", art.id, "modal-art-comments", "منشئ المقال");
   },
 
-  // موسوعة العوالم المستقلة (إعجابات + تعليقات + فرز وتصفية لكل قسم)
+  // موسوعة العوالم المستقلة بقوائم تصفية وفرز مخصصة
   switchEncycTab(tab) {
     state.encycSubTab = tab;
+    state.encycFilterVal = "all";
     document.querySelectorAll("[data-encyc]").forEach(b => b.classList.toggle("active", b.dataset.encyc === tab));
     this.renderEncyclopedia();
   },
 
   renderEncyclopedia() {
     const filterBar = document.getElementById("encyc-filter-bar");
-    const grid = document.getElementById("encyclopedia-grid");
+    filterBar.innerHTML = `
+      <div id="encyc-filter-dropdown" class="custom-select-wrap"></div>
+      <div id="encyc-sort-dropdown" class="custom-select-wrap"></div>
+    `;
+
+    let filterOpts = [];
+    let sortOpts = [];
 
     if (state.encycSubTab === "characters") {
-      filterBar.innerHTML = `
-        <select id="encyc-char-status" onchange="app.renderEncyclopediaList()">
-          <option value="all">جميع الحالات</option>
-          <option value="حي">أحياء</option>
-          <option value="متوفى">متوفون</option>
-          <option value="مجهول">مجهولو المصير</option>
-        </select>
-        <select id="encyc-char-sort" onchange="app.renderEncyclopediaList()">
-          <option value="likes">الأكثر إعجاباً</option>
-          <option value="alpha">أبجدياً</option>
-        </select>
-      `;
+      filterOpts = [
+        { value: "all", label: "جميع الحالات" },
+        { value: "حي", label: "أحياء" },
+        { value: "متوفى", label: "متوفون" },
+        { value: "مجهول", label: "مجهولو المصير" }
+      ];
+      sortOpts = [
+        { value: "likes", label: "الأكثر إعجاباً" },
+        { value: "alpha", label: "أبجدياً" }
+      ];
     } else if (state.encycSubTab === "events") {
-      filterBar.innerHTML = `
-        <select id="encyc-event-type" onchange="app.renderEncyclopediaList()">
-          <option value="all">جميع أنواع الأحداث</option>
-          <option value="معركة">معركة</option>
-          <option value="تحالف">تحالف</option>
-          <option value="زواج سياسي">زواج سياسي</option>
-          <option value="تتويج">تتويج</option>
-          <option value="كارثة">كارثة / سقوط</option>
-        </select>
-        <select id="encyc-event-sort" onchange="app.renderEncyclopediaList()">
-          <option value="armies">الأكثر جيوشاً</option>
-          <option value="allies">الأكثر حلفاء</option>
-          <option value="likes">الأكثر إعجاباً</option>
-        </select>
-      `;
+      filterOpts = [
+        { value: "all", label: "جميع أنواع الأحداث" },
+        { value: "معركة", label: "معركة" },
+        { value: "تحالف", label: "تحالف" },
+        { value: "زواج سياسي", label: "زواج سياسي" },
+        { value: "تتويج", label: "تتويج" },
+        { value: "كارثة", label: "كارثة / سقوط" }
+      ];
+      sortOpts = [
+        { value: "armies", label: "الأكثر جيوشاً" },
+        { value: "allies", label: "الأكثر حلفاء" },
+        { value: "likes", label: "الأكثر إعجاباً" }
+      ];
     } else {
-      filterBar.innerHTML = `
-        <select id="encyc-city-type" onchange="app.renderEncyclopediaList()">
-          <option value="all">جميع أنواع المدن</option>
-          <option value="عاصمة">عاصمة</option>
-          <option value="قرية">قرية</option>
-          <option value="ميناء">ميناء</option>
-          <option value="مخيم عسكري">مخيم عسكري</option>
-          <option value="قلعة">قلعة وحصن</option>
-        </select>
-        <select id="encyc-city-sort" onchange="app.renderEncyclopediaList()">
-          <option value="likes">الأكثر إعجاباً</option>
-          <option value="alpha">أبجدياً</option>
-        </select>
-      `;
+      filterOpts = [
+        { value: "all", label: "جميع أنواع المدن" },
+        { value: "عاصمة", label: "عاصمة" },
+        { value: "قرية", label: "قرية" },
+        { value: "ميناء", label: "ميناء" },
+        { value: "مخيم عسكري", label: "مخيم عسكري" },
+        { value: "قلعة", label: "قلعة وحصن" }
+      ];
+      sortOpts = [
+        { value: "likes", label: "الأكثر إعجاباً" },
+        { value: "alpha", label: "أبجدياً" }
+      ];
     }
+
+    state.encycSortVal = sortOpts[0].value;
+    this.renderCustomDropdown("encyc-filter-dropdown", filterOpts, state.encycFilterVal, val => {
+      state.encycFilterVal = val;
+      this.renderEncyclopediaList();
+    });
+    this.renderCustomDropdown("encyc-sort-dropdown", sortOpts, state.encycSortVal, val => {
+      state.encycSortVal = val;
+      this.renderEncyclopediaList();
+    });
 
     this.renderEncyclopediaList();
   },
 
   renderEncyclopediaList() {
     const grid = document.getElementById("encyclopedia-grid");
+    const uname = state.currentUser?.username;
+
     if (state.encycSubTab === "characters") {
-      const statusF = document.getElementById("encyc-char-status")?.value || "all";
-      const sortF = document.getElementById("encyc-char-sort")?.value || "likes";
       let allChars = [];
       state.maps.forEach(m => {
         (m.characters || []).filter(c => !c.hidden).forEach(c => allChars.push({ ...c, mapId: m.id, mapTitle: m.title }));
       });
-      if (statusF !== "all") allChars = allChars.filter(c => c.status === statusF);
-      allChars.sort((a, b) => sortF === "likes" ? (b.likes?.length || 0) - (a.likes?.length || 0) : a.name.localeCompare(b.name, "ar"));
+      if (state.encycFilterVal !== "all") allChars = allChars.filter(c => c.status === state.encycFilterVal);
+      allChars.sort((a, b) => state.encycSortVal === "likes" ? (b.likes?.length || 0) - (a.likes?.length || 0) : a.name.localeCompare(b.name, "ar"));
 
-      grid.innerHTML = allChars.map(c => `
-        <div class="work-card">
-          <div class="card-body">
-            <div class="card-top-meta"><span>عالم: ${c.mapTitle}</span><span>${c.status}</span></div>
-            <h3 class="card-title">${c.name} (${c.role || "شخصية"})</h3>
-            <p class="card-excerpt">العائلة/المملكة: ${c.house || "-"} • العمر: ${c.age || "-"} • الحلفاء: ${c.allies || "-"}</p>
-            <div class="card-actions">
-              <button class="action-chip" onclick="app.toggleEncycLike('${c.mapId}','characters','${c.id}')">♥ ${c.likes?.length || 0}</button>
-              <button class="btn-sm" onclick="app.openEncycDetails('${c.mapId}','characters','${c.id}')">التفاصيل والتعليقات</button>
+      grid.innerHTML = allChars.map(c => {
+        const isLiked = uname && c.likes?.includes(uname);
+        return `
+          <div class="work-card">
+            <div class="card-body">
+              <div class="card-top-meta"><span>عالم: ${c.mapTitle}</span><span>${c.status}</span></div>
+              <h3 class="card-title">${c.name} (${c.role || "شخصية"})</h3>
+              <p class="card-excerpt">العائلة/المملكة: ${c.house || "-"} • العمر: ${c.age || "-"} • الحلفاء: ${c.allies || "-"}</p>
+              <div class="card-actions">
+                <button type="button" class="action-chip ${isLiked ? "active" : ""}" onclick="app.toggleEncycLike('${c.mapId}','characters','${c.id}')">${UI_ICONS.heart} ${c.likes?.length || 0}</button>
+                <button type="button" class="btn-sm" onclick="app.openEncycDetails('${c.mapId}','characters','${c.id}')">التفاصيل والتعليقات</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join("") || "<p>لا توجد شخصيات مطابقة.</p>";
+        `;
+      }).join("") || `<div class="empty-state">لا توجد شخصيات مسجلة في العوالم حتى الآن.</div>`;
     } else if (state.encycSubTab === "events") {
-      const typeF = document.getElementById("encyc-event-type")?.value || "all";
-      const sortF = document.getElementById("encyc-event-sort")?.value || "armies";
       let allEvents = [];
       state.maps.forEach(m => {
         (m.events || []).forEach(e => allEvents.push({ ...e, mapId: m.id, mapTitle: m.title }));
       });
-      if (typeF !== "all") allEvents = allEvents.filter(e => e.subType === typeF);
+      if (state.encycFilterVal !== "all") allEvents = allEvents.filter(e => e.subType === state.encycFilterVal);
       allEvents.sort((a, b) => {
-        if (sortF === "armies") return (Number(b.armies) || 0) - (Number(a.armies) || 0);
-        if (sortF === "allies") return (b.hasAllies === "نعم" ? 1 : 0) - (a.hasAllies === "نعم" ? 1 : 0);
+        if (state.encycSortVal === "armies") return (Number(b.armies) || 0) - (Number(a.armies) || 0);
+        if (state.encycSortVal === "allies") return (b.hasAllies === "نعم" ? 1 : 0) - (a.hasAllies === "نعم" ? 1 : 0);
         return (b.likes?.length || 0) - (a.likes?.length || 0);
       });
 
-      grid.innerHTML = allEvents.map(e => `
-        <div class="work-card">
-          <div class="card-body">
-            <div class="card-top-meta"><span>عالم: ${e.mapTitle}</span><span>${e.subType}</span></div>
-            <h3 class="card-title">${e.name}</h3>
-            <p class="card-excerpt">الجيوش: ${e.armies || 0} • المنتصر: ${e.winner || "-"} • الحلفاء: ${e.hasAllies === "نعم" ? e.alliesNames : "لا يوجد"}</p>
-            <div class="card-actions">
-              <button class="action-chip" onclick="app.toggleEncycLike('${e.mapId}','events','${e.id}')">♥ ${e.likes?.length || 0}</button>
-              <button class="btn-sm" onclick="app.openEncycDetails('${e.mapId}','events','${e.id}')">التفاصيل والتعليقات</button>
+      grid.innerHTML = allEvents.map(e => {
+        const isLiked = uname && e.likes?.includes(uname);
+        return `
+          <div class="work-card">
+            <div class="card-body">
+              <div class="card-top-meta"><span>عالم: ${e.mapTitle}</span><span>${e.subType}</span></div>
+              <h3 class="card-title">${e.name}</h3>
+              <p class="card-excerpt">الجيوش: ${e.armies || 0} • المنتصر: ${e.winner || "-"} • الحلفاء: ${e.hasAllies === "نعم" ? e.alliesNames : "لا يوجد"}</p>
+              <div class="card-actions">
+                <button type="button" class="action-chip ${isLiked ? "active" : ""}" onclick="app.toggleEncycLike('${e.mapId}','events','${e.id}')">${UI_ICONS.heart} ${e.likes?.length || 0}</button>
+                <button type="button" class="btn-sm" onclick="app.openEncycDetails('${e.mapId}','events','${e.id}')">التفاصيل والتعليقات</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join("") || "<p>لا توجد أحداث مطابقة.</p>";
+        `;
+      }).join("") || `<div class="empty-state">لا توجد أحداث مسجلة في العوالم حتى الآن.</div>`;
     } else {
-      const typeF = document.getElementById("encyc-city-type")?.value || "all";
-      const sortF = document.getElementById("encyc-city-sort")?.value || "likes";
       let allCities = [];
       state.maps.forEach(m => {
         (m.cities || []).forEach(ct => allCities.push({ ...ct, mapId: m.id, mapTitle: m.title }));
       });
-      if (typeF !== "all") allCities = allCities.filter(ct => ct.subType === typeF);
-      allCities.sort((a, b) => sortF === "likes" ? (b.likes?.length || 0) - (a.likes?.length || 0) : a.name.localeCompare(b.name, "ar"));
+      if (state.encycFilterVal !== "all") allCities = allCities.filter(ct => ct.subType === state.encycFilterVal);
+      allCities.sort((a, b) => state.encycSortVal === "likes" ? (b.likes?.length || 0) - (a.likes?.length || 0) : a.name.localeCompare(b.name, "ar"));
 
-      grid.innerHTML = allCities.map(ct => `
-        <div class="work-card">
-          <div class="card-body">
-            <div class="card-top-meta"><span>عالم: ${ct.mapTitle}</span><span>${ct.subType}</span></div>
-            <h3 class="card-title">${ct.name}</h3>
-            <p class="card-excerpt">${ct.desc || ""}</p>
-            <div class="card-actions">
-              <button class="action-chip" onclick="app.toggleEncycLike('${ct.mapId}','cities','${ct.id}')">♥ ${ct.likes?.length || 0}</button>
-              <button class="btn-sm" onclick="app.openEncycDetails('${ct.mapId}','cities','${ct.id}')">التفاصيل والتعليقات</button>
+      grid.innerHTML = allCities.map(ct => {
+        const isLiked = uname && ct.likes?.includes(uname);
+        return `
+          <div class="work-card">
+            <div class="card-body">
+              <div class="card-top-meta"><span>عالم: ${ct.mapTitle}</span><span>${ct.subType}</span></div>
+              <h3 class="card-title">${ct.name}</h3>
+              <p class="card-excerpt">${ct.desc || ""}</p>
+              <div class="card-actions">
+                <button type="button" class="action-chip ${isLiked ? "active" : ""}" onclick="app.toggleEncycLike('${ct.mapId}','cities','${ct.id}')">${UI_ICONS.heart} ${ct.likes?.length || 0}</button>
+                <button type="button" class="btn-sm" onclick="app.openEncycDetails('${ct.mapId}','cities','${ct.id}')">التفاصيل والتعليقات</button>
+              </div>
             </div>
           </div>
-        </div>
-      `).join("") || "<p>لا توجد مدن مطابقة.</p>";
+        `;
+      }).join("") || `<div class="empty-state">لا توجد مدن مسجلة في العوالم حتى الآن.</div>`;
     }
   },
 
@@ -1234,7 +1287,7 @@ const app = {
       </div>
       <div style="display:flex;gap:8px;margin-top:8px;">
         <input type="text" id="encyc-comment-input" placeholder="أضف تعليقك..." style="flex:1;" />
-        <button class="btn-primary-sm" onclick="app.addEncycComment('${mapId}','${kind}','${itemId}')">إرسال</button>
+        <button type="button" class="btn-primary-sm" onclick="app.addEncycComment('${mapId}','${kind}','${itemId}')">إرسال</button>
       </div>
     `);
   },
@@ -1252,7 +1305,7 @@ const app = {
     this.openEncycDetails(mapId, kind, itemId);
   },
 
-  // لائحة المتصدرين: 3 دوائر ثابتة لأول من وصل للمستوى 60 + قائمة من 4 إلى 99 فقط
+  // لائحة المتصدرين: 3 دوائر ثابتة شاغرة حتى يصلها 3 أعضاء حقيقيين للمستوى 60 + قائمة من 4 إلى 99
   renderLeaderboard() {
     const podiumBox = document.getElementById("podium-circles");
     const listBox = document.getElementById("leaderboard-list");
@@ -1264,7 +1317,7 @@ const app = {
       return `
         <div class="podium-circle-card">
           <div class="podium-avatar-ring ${idx === 0 ? "rank-1" : ""}">
-            ${u ? `<img src="${u.avatar || defaultAvatarSVG(u.nickname[0])}" alt="${u.nickname}" />` : `<span>#${idx + 1}</span>`}
+            ${u ? `<img src="${u.avatar || defaultAvatarSVG(u.nickname)}" alt="${u.nickname}" />` : `<span>#${idx + 1}</span>`}
           </div>
           <strong>${u ? u.nickname : "مقعد شاغر"}</strong>
           <span style="font-size:0.8rem;color:var(--gold);">${u ? "أسطورة مَدار (Lv.60)" : "بانتظار أول الواصلين"}</span>
@@ -1272,11 +1325,10 @@ const app = {
       `;
     }).join("");
 
-    // استبعاد الثلاثة الأوائل الثابتين وترتيب البقية من المركز 4 إلى 99
     const remaining = [...state.users]
       .filter(u => !state.podiumTop3.includes(u.username))
       .sort((a, b) => b.xp - a.xp)
-      .slice(0, 96); // المراكز من 4 إلى 99
+      .slice(0, 96);
 
     listBox.innerHTML = remaining.map((u, i) => {
       const rankNum = i + 4;
@@ -1292,7 +1344,7 @@ const app = {
           <span>المستوى ${r.level} (${u.xp} XP)</span>
         </div>
       `;
-    }).join("") || "<p>لا يوجد متنافسون إضافيون حالياً.</p>";
+    }).join("") || `<div class="empty-state">لا يوجد متنافسون في اللائحة بعد. ابدأ النشر والتفاعل لتتصدر!</div>`;
   },
 
   // المفضلة الخاصة
@@ -1306,13 +1358,13 @@ const app = {
     const grid = document.getElementById("favorites-grid");
     if (state.favSubTab === "books") {
       const list = state.books.filter(b => state.favorites.books.includes(b.id));
-      grid.innerHTML = list.map(b => this.renderBookCard(b)).join("") || "<p>لا توجد كتب في المفضلة.</p>";
+      grid.innerHTML = list.map(b => this.renderBookCard(b)).join("") || `<div class="empty-state">لا توجد كتب في المفضلة.</div>`;
     } else if (state.favSubTab === "articles") {
       const list = state.articles.filter(a => state.favorites.articles.includes(a.id));
-      grid.innerHTML = list.map(a => this.renderArticleCard(a)).join("") || "<p>لا توجد مقالات في المفضلة.</p>";
+      grid.innerHTML = list.map(a => this.renderArticleCard(a)).join("") || `<div class="empty-state">لا توجد مقالات في المفضلة.</div>`;
     } else {
       const list = state.maps.filter(m => state.favorites.maps.includes(m.id));
-      grid.innerHTML = list.map(m => this.renderMapCard(m)).join("") || "<p>لا توجد خرائط في المفضلة.</p>";
+      grid.innerHTML = list.map(m => this.renderMapCard(m)).join("") || `<div class="empty-state">لا توجد خرائط في المفضلة.</div>`;
     }
   },
 
@@ -1328,7 +1380,7 @@ const app = {
     this.renderFavorites();
   },
 
-  // مكتبتي + الإنشاء بالحدود القصوى الصارمة (3 كتب، 5 مقالات، 3 خرائط)
+  // مكتبتي
   switchLibraryTab(tab) {
     state.libSubTab = tab;
     document.querySelectorAll("[data-lib]").forEach(b => b.classList.toggle("active", b.dataset.lib === tab));
@@ -1337,7 +1389,7 @@ const app = {
 
   renderLibrary() {
     if (!state.currentUser) {
-      document.getElementById("library-grid").innerHTML = `<p>يرجى تسجيل الدخول لإدارة مكتبتك وأعمالك.</p>`;
+      document.getElementById("library-grid").innerHTML = `<div class="empty-state">يرجى تسجيل الدخول أو إنشاء حساب لإدارة مكتبتك وأعمالك.</div>`;
       return;
     }
     const u = state.currentUser;
@@ -1356,11 +1408,11 @@ const app = {
 
     const grid = document.getElementById("library-grid");
     if (state.libSubTab === "books") {
-      grid.innerHTML = myBooks.map(b => this.renderBookCard(b, true)).join("") || "<p>لم تنشر أي كتاب بعد.</p>";
+      grid.innerHTML = myBooks.map(b => this.renderBookCard(b, true)).join("") || `<div class="empty-state">لم تنشر أي كتاب بعد.</div>`;
     } else if (state.libSubTab === "articles") {
-      grid.innerHTML = myArticles.map(a => this.renderArticleCard(a, true)).join("") || "<p>لم تنشر أي مقال بعد.</p>";
+      grid.innerHTML = myArticles.map(a => this.renderArticleCard(a, true)).join("") || `<div class="empty-state">لم تنشر أي مقال بعد.</div>`;
     } else {
-      grid.innerHTML = myMaps.map(m => this.renderMapCard(m, true)).join("") || "<p>لم تنشئ أي خريطة بعد.</p>";
+      grid.innerHTML = myMaps.map(m => this.renderMapCard(m, true)).join("") || `<div class="empty-state">لم تنشئ أي خريطة بعد.</div>`;
     }
   },
 
@@ -1374,13 +1426,13 @@ const app = {
     this.openModal(`
       <h2>ماذا تريد أن تنشئ اليوم؟</h2>
       <div class="form-card" style="margin-top:12px;">
-        <button class="btn-primary" ${bCount >= 3 ? "disabled" : ""} onclick="app.openCreateBookModal()">
+        <button type="button" class="btn-primary" ${bCount >= 3 ? "disabled" : ""} onclick="app.openCreateBookModal()">
           إنشاء كتاب جديد (${bCount}/3) — [+10 XP]
         </button>
-        <button class="btn-primary" ${aCount >= 5 ? "disabled" : ""} onclick="app.openCreateArticleModal()">
+        <button type="button" class="btn-primary" ${aCount >= 5 ? "disabled" : ""} onclick="app.openCreateArticleModal()">
           كتابة مقال جديد (${aCount}/5) — [+5 XP]
         </button>
-        <button class="btn-primary" ${mCount >= 3 ? "disabled" : ""} onclick="app.closeModal();app.openMapStudio(null)">
+        <button type="button" class="btn-primary" ${mCount >= 3 ? "disabled" : ""} onclick="app.closeModal();app.openMapStudio(null)">
           رسم خريطة عالم جديدة (${mCount}/3) — [+15 XP]
         </button>
       </div>
@@ -1398,6 +1450,8 @@ const app = {
     }
 
     const draft = JSON.parse(localStorage.getItem("madar_draft_book") || "{}");
+    this._selectedBookMapId = myMaps[0].id;
+
     this.openModal(`
       <h2>إنشاء كتاب جديد</h2>
       <div class="form-card" style="margin-top:10px;">
@@ -1405,22 +1459,30 @@ const app = {
         <label>غلاف / صورة رمزية للكتاب:</label>
         <input type="file" accept="image/*" onchange="app.handleImageCropUpload(event, 'bookCover')" />
         <label>الخريطة المرتبطة بالكتاب (إلزامي):</label>
-        <select id="new-book-map">
-          ${myMaps.map(m => `<option value="${m.id}">${m.title}</option>`).join("")}
-        </select>
-        <input type="text" id="new-book-loc" placeholder="موقع أحداث الصفحة الأولى على الخريطة" />
+        <div id="new-book-map-dropdown" class="custom-select-wrap" style="width:100%;"></div>
+        <input type="text" id="new-book-loc" placeholder="موقع أحداث الصفحة الأولى على الخريطة (مثال: قلعة الشمال)" />
         <textarea id="new-book-page1" rows="5" maxlength="500" placeholder="نص الصفحة الأولى (500 حرف كحد أقصى)...">${draft.page1 || ""}</textarea>
-        <button class="btn-primary" onclick="app.publishBook()">نشر الكتاب</button>
+        <button type="button" class="btn-primary" onclick="app.publishBook()">نشر الكتاب</button>
       </div>
     `);
 
-    // حفظ تلقائي للمسودة كل 10 ثوانٍ
+    this.renderCustomDropdown(
+      "new-book-map-dropdown",
+      myMaps.map(m => ({ value: m.id, label: m.title })),
+      this._selectedBookMapId,
+      val => { this._selectedBookMapId = val; }
+    );
+
     clearInterval(this._draftTimer);
     this._draftTimer = setInterval(() => {
       const t = document.getElementById("new-book-title")?.value || "";
       const p = document.getElementById("new-book-page1")?.value || "";
       if (t || p) {
         localStorage.setItem("madar_draft_book", JSON.stringify({ title: t, page1: p }));
+        localStorage.setItem("madar_resume_state", JSON.stringify({
+          type: "draft_book",
+          title: t || "مسودة كتاب غير منشورة"
+        }));
       }
     }, 10000);
   },
@@ -1429,7 +1491,7 @@ const app = {
     const u = state.currentUser;
     if (state.books.filter(b => b.author === u.username).length >= 3) return;
     const title = document.getElementById("new-book-title").value.trim();
-    const mapId = document.getElementById("new-book-map").value;
+    const mapId = this._selectedBookMapId;
     const location = document.getElementById("new-book-loc").value.trim();
     const page1 = document.getElementById("new-book-page1").value.trim();
 
@@ -1451,6 +1513,7 @@ const app = {
     state.books.unshift(newBook);
     this._tempCroppedImage = "";
     localStorage.removeItem("madar_draft_book");
+    localStorage.removeItem("madar_resume_state");
     clearInterval(this._draftTimer);
     awardXP(u.username, 10, "books");
     saveAllState();
@@ -1472,7 +1535,7 @@ const app = {
         <label>صورة رمزية للمقال:</label>
         <input type="file" accept="image/*" onchange="app.handleImageCropUpload(event, 'artCover')" />
         <textarea id="new-art-content" rows="6" maxlength="1000" placeholder="نص المقال (1000 حرف كحد أقصى)...">${draft.content || ""}</textarea>
-        <button class="btn-primary" onclick="app.publishArticle()">نشر المقال</button>
+        <button type="button" class="btn-primary" onclick="app.publishArticle()">نشر المقال</button>
       </div>
     `);
 
@@ -1482,6 +1545,10 @@ const app = {
       const c = document.getElementById("new-art-content")?.value || "";
       if (t || c) {
         localStorage.setItem("madar_draft_art", JSON.stringify({ title: t, content: c }));
+        localStorage.setItem("madar_resume_state", JSON.stringify({
+          type: "draft_article",
+          title: t || "مسودة مقال غير منشورة"
+        }));
       }
     }, 10000);
   },
@@ -1507,6 +1574,7 @@ const app = {
 
     this._tempCroppedImage = "";
     localStorage.removeItem("madar_draft_art");
+    localStorage.removeItem("madar_resume_state");
     clearInterval(this._draftTimer);
     awardXP(u.username, 5, "articles");
     saveAllState();
@@ -1537,7 +1605,7 @@ const app = {
           <label>إزاحة أفقية: <input type="range" id="crop-x" min="0" max="100" value="50" /></label>
           <label>إزاحة عمودية: <input type="range" id="crop-y" min="0" max="100" value="50" /></label>
           <label>تقريب: <input type="range" id="crop-zoom" min="100" max="220" value="100" /></label>
-          <button class="btn-primary" id="confirm-crop-btn" style="margin-top:10px;">اعتماد القص</button>
+          <button type="button" class="btn-primary" id="confirm-crop-btn" style="margin-top:10px;">اعتماد القص</button>
         `);
 
         const cCanvas = document.getElementById("crop-preview-canvas");
@@ -1564,12 +1632,14 @@ const app = {
             if (u) u.avatar = croppedData;
             saveAllState();
             this.updateUserUI();
+            this.closeModal();
             this.openCreatorProfile(state.currentUser.username);
           } else if (targetType === "cover" && state.currentUser) {
             state.currentUser.cover = croppedData;
             const u = state.users.find(x => x.username === state.currentUser.username);
             if (u) u.cover = croppedData;
             saveAllState();
+            this.closeModal();
             this.openCreatorProfile(state.currentUser.username);
           } else if (targetType === "map") {
             const mCanvas = document.getElementById("world-map-canvas");
@@ -1577,12 +1647,15 @@ const app = {
             const finalImg = new Image();
             finalImg.onload = () => {
               mCtx.drawImage(finalImg, 0, 0, mCanvas.width, mCanvas.height);
+              state.mapDrawingSnapshot = mCanvas.toDataURL("image/png");
+              this.redrawPinsOnCanvas();
             };
             finalImg.src = croppedData;
+            this.closeModal();
           } else {
             this._tempCroppedImage = croppedData;
+            this.closeModal();
           }
-          this.closeModal();
         };
       };
       img.src = e.target.result;
@@ -1601,8 +1674,9 @@ const app = {
     const coverEl = document.getElementById("profile-cover-display");
     coverEl.style.backgroundImage = user.cover ? `url(${user.cover})` : "";
 
-    document.getElementById("profile-avatar-display").src = user.avatar || defaultAvatarSVG(user.nickname[0]);
-    document.getElementById("profile-nickname-display").textContent = user.nickname;
+    const nick = user.nickname || user.username;
+    document.getElementById("profile-avatar-display").src = user.avatar || defaultAvatarSVG(nick);
+    document.getElementById("profile-nickname-display").textContent = nick;
     document.getElementById("profile-username-display").textContent = "@" + user.username;
     const rBadge = document.getElementById("profile-rank-display");
     rBadge.textContent = `${rank.title} (المستوى ${rank.level})`;
@@ -1620,10 +1694,10 @@ const app = {
 
     const actionsBox = document.getElementById("profile-actions-group");
     if (state.currentUser && state.currentUser.username === username) {
-      actionsBox.innerHTML = `<button class="btn-primary-sm" onclick="app.openEditProfileModal()">تعديل الملف والغلاف</button>`;
+      actionsBox.innerHTML = `<button type="button" class="btn-primary-sm" onclick="app.openEditProfileModal()">تعديل الملف والغلاف</button>`;
     } else {
       const isF = state.currentUser && user.followers?.includes(state.currentUser.username);
-      actionsBox.innerHTML = `<button class="btn-primary-sm" onclick="app.toggleFollow('${username}')">${isF ? "متابَع ✓" : "+ متابعة"}</button>`;
+      actionsBox.innerHTML = `<button type="button" class="btn-primary-sm" onclick="app.toggleFollow('${username}')">${isF ? "متابَع" : "+ متابعة"}</button>`;
     }
 
     this.switchProfileTab("books");
@@ -1635,11 +1709,11 @@ const app = {
     const uname = state.viewingUsername;
     const grid = document.getElementById("profile-works-grid");
     if (tab === "books") {
-      grid.innerHTML = state.books.filter(b => b.author === uname).map(b => this.renderBookCard(b)).join("") || "<p>لا توجد كتب.</p>";
+      grid.innerHTML = state.books.filter(b => b.author === uname).map(b => this.renderBookCard(b)).join("") || `<div class="empty-state">لا توجد كتب منشورة.</div>`;
     } else if (tab === "articles") {
-      grid.innerHTML = state.articles.filter(a => a.author === uname).map(a => this.renderArticleCard(a)).join("") || "<p>لا توجد مقالات.</p>";
+      grid.innerHTML = state.articles.filter(a => a.author === uname).map(a => this.renderArticleCard(a)).join("") || `<div class="empty-state">لا توجد مقالات منشورة.</div>`;
     } else {
-      grid.innerHTML = state.maps.filter(m => m.author === uname).map(m => this.renderMapCard(m)).join("") || "<p>لا توجد خرائط.</p>";
+      grid.innerHTML = state.maps.filter(m => m.author === uname).map(m => this.renderMapCard(m)).join("") || `<div class="empty-state">لا توجد خرائط منشورة.</div>`;
     }
   },
 
@@ -1657,7 +1731,7 @@ const app = {
         <input type="file" accept="image/*" onchange="app.handleImageCropUpload(event, 'avatar')" />
         <label>تغيير صورة الغلاف (مع أداة القص):</label>
         <input type="file" accept="image/*" onchange="app.handleImageCropUpload(event, 'cover')" />
-        <button class="btn-primary" onclick="app.saveProfileEdits()">حفظ التعديلات</button>
+        <button type="button" class="btn-primary" onclick="app.saveProfileEdits()">حفظ التعديلات</button>
       </div>
     `);
   },
@@ -1677,7 +1751,7 @@ const app = {
     this.openCreatorProfile(u.username);
   },
 
-  // التفاعلات: إعجاب، متابعة، تعليق وردود مع وسام منشئ الكتاب/المقال
+  // التفاعلات
   toggleLike(kind, id) {
     if (!this.requireAuth()) return;
     const item = state[kind].find(x => x.id === id);
@@ -1695,7 +1769,7 @@ const app = {
           from: state.currentUser.nickname,
           title: "إعجاب جديد بعملك",
           body: `أُعجب ${state.currentUser.nickname} بـ «${item.title}».`,
-          read: false,
+          readBy: [],
           createdAt: Date.now()
         });
       }
@@ -1723,7 +1797,7 @@ const app = {
         from: state.currentUser.nickname,
         title: "متابع جديد لحسابك",
         body: `بدأ ${state.currentUser.nickname} بمتابعة أعمالك في مَدار.`,
-        read: false,
+        readBy: [],
         createdAt: Date.now()
       });
     }
@@ -1741,7 +1815,7 @@ const app = {
       <h3>التعليقات والنقاش (${item.comments.length})</h3>
       <div style="display:flex;gap:8px;margin:10px 0;">
         <input type="text" id="new-comment-${itemId}" placeholder="اكتب تعليقك..." style="flex:1;" />
-        <button class="btn-primary-sm" onclick="app.postComment('${kind}','${itemId}','${containerId}','${ownerBadgeLabel}')">نشر</button>
+        <button type="button" class="btn-primary-sm" onclick="app.postComment('${kind}','${itemId}','${containerId}','${ownerBadgeLabel}')">نشر</button>
       </div>
       <div>
         ${item.comments.map(c => {
@@ -1753,7 +1827,7 @@ const app = {
                 ${isOwner ? `<span class="creator-tag">${ownerBadgeLabel}</span>` : ""}
               </div>
               <p>${c.text}</p>
-              <button class="btn-sm" style="margin-top:4px;font-size:0.75rem;" onclick="app.promptReply('${kind}','${itemId}','${c.id}','${containerId}','${ownerBadgeLabel}')">رد</button>
+              <button type="button" class="btn-sm" style="margin-top:4px;font-size:0.75rem;" onclick="app.promptReply('${kind}','${itemId}','${c.id}','${containerId}','${ownerBadgeLabel}')">رد</button>
               <div class="reply-list">
                 ${(c.replies || []).map(rep => `
                   <div style="margin-top:6px;">
@@ -1790,7 +1864,7 @@ const app = {
         from: state.currentUser.nickname,
         title: "تعليق جديد",
         body: `علّق ${state.currentUser.nickname} على «${item.title}»: ${text}`,
-        read: false,
+        readBy: [],
         createdAt: Date.now()
       });
     }
@@ -1815,7 +1889,7 @@ const app = {
     this.renderCommentsBox(kind, itemId, containerId, ownerBadgeLabel);
   },
 
-  // قارئ الكتب التفاعلي
+  // قارئ الكتب التفاعلي + نافذة «موقع الأحداث» المطورة
   openReader(bookId, pageIdx = 0) {
     const book = state.books.find(b => b.id === bookId);
     if (!book) return;
@@ -1823,7 +1897,6 @@ const app = {
     state.activePageIndex = Math.max(0, Math.min(pageIdx, book.pages.length - 1));
     this.navigate("reader");
 
-    // حفظ حالة القراءة للذاكرة الذكية «رجّعني»
     localStorage.setItem("madar_resume_state", JSON.stringify({
       type: "read",
       bookId: book.id,
@@ -1874,13 +1947,46 @@ const app = {
     document.getElementById("reader-paper").classList.toggle("sepia-mode");
   },
 
+  // نافذة موقع الأحداث المطورة (خريطة مصغرة بمؤشر نابض + تفاصيل الموقع + انتقال للخريطة الكاملة)
+  openEventLocationModal() {
+    const book = state.books.find(b => b.id === state.activeBookId);
+    if (!book) return;
+    const map = state.maps.find(m => m.id === book.mapId);
+    const pageObj = book.pages[state.activePageIndex];
+    const locName = (pageObj?.location || "").trim();
+
+    if (!map) {
+      return this.openModal(`<h3>موقع الأحداث</h3><p>لم يتم العثور على خريطة مرتبطة بهذا الكتاب.</p>`);
+    }
+
+    const matchedPin = (map.pins || []).find(p => locName && p.name.includes(locName));
+    const px = matchedPin ? Math.min(90, Math.max(10, (matchedPin.x / 1000) * 100)) : 50;
+    const py = matchedPin ? Math.min(85, Math.max(15, (matchedPin.y / 620) * 100)) : 50;
+
+    this.openModal(`
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>موقع أحداث الصفحة ${state.activePageIndex + 1}</h3>
+        <span style="font-size:0.84rem;color:var(--accent);font-weight:700;">${map.title}</span>
+      </div>
+      <div class="mini-map-viewer">
+        ${map.imageData ? `<img src="${map.imageData}" alt="${map.title}" />` : ""}
+        ${locName ? `<span class="pulse-beacon" style="left:${px}%;top:${py}%;" title="${locName}"></span>` : ""}
+      </div>
+      <div class="form-card">
+        <strong>الموقع المذكور: ${locName || "لم يحدد الكاتب موقعاً خاصاً لهذه الصفحة"}</strong>
+        ${matchedPin ? `<p style="font-size:0.9rem;">${matchedPin.desc || ""}</p>` : ""}
+        <button type="button" class="btn-primary-sm" onclick="app.closeModal();app.openMapStudio('${map.id}')">استكشاف الخريطة الكاملة</button>
+      </div>
+    `);
+  },
+
   openAddPageModal() {
     this.openModal(`
       <h2>إضافة صفحة جديدة للكتاب</h2>
       <div class="form-card" style="margin-top:10px;">
         <input type="text" id="add-page-loc" placeholder="موقع الأحداث على الخريطة" />
         <textarea id="add-page-text" rows="6" maxlength="500" placeholder="اكتب نص الصفحة (500 حرف كحد أقصى)..."></textarea>
-        <button class="btn-primary" onclick="app.confirmAddPage()">إضافة الصفحة</button>
+        <button type="button" class="btn-primary" onclick="app.confirmAddPage()">إضافة الصفحة</button>
       </div>
     `);
   },
@@ -1894,11 +2000,6 @@ const app = {
     saveAllState();
     this.closeModal();
     this.openReader(book.id, book.pages.length - 1);
-  },
-
-  openLinkedMapFromReader() {
-    const book = state.books.find(b => b.id === state.activeBookId);
-    if (book?.mapId) this.openMapStudio(book.mapId);
   },
 
   openWorldLoreModal() {
@@ -1926,7 +2027,7 @@ const app = {
     `);
   },
 
-  // استوديو الخريطة (للإنشاء واستعراض خرائط الآخرين + الحدود + أيقونات أحداث صافية بدون دائرة أسطوانية)
+  // استوديو الخريطة المتكامل (دعم كامل للمس الجوال + فصل طبقة الرسم عن المعالم)
   openMapStudio(mapId) {
     state.activeMapId = mapId;
     this.navigate("map-studio");
@@ -1950,10 +2051,18 @@ const app = {
 
     document.getElementById("map-lore-text").value = existing?.lore || "";
     document.getElementById("map-lore-text").disabled = state.mapReadOnly;
-    document.getElementById("map-spoiler-select").value = existing?.spoilerMode || "open";
-    document.getElementById("map-spoiler-select").disabled = state.mapReadOnly;
+    state.mapSpoilerVal = existing?.spoilerMode || "open";
 
-    this.initMapCanvas(existing?.imageData || "");
+    this.renderCustomDropdown("map-spoiler-dropdown", [
+      { value: "open", label: "مفتوح لجميع القرّاء" },
+      { value: "after_finish", label: "يفتح بعد إنهاء القارئ للكتاب" },
+      { value: "locked", label: "مقفل لمنع الحرق" }
+    ], state.mapSpoilerVal, val => {
+      if (!state.mapReadOnly) state.mapSpoilerVal = val;
+    });
+
+    state.mapDrawingSnapshot = existing?.drawingData || existing?.imageData || "";
+    this.initMapCanvas();
     this.refreshMapSubLists();
 
     if (existing) {
@@ -1963,73 +2072,83 @@ const app = {
     }
   },
 
-  initMapCanvas(bgDataUrl) {
+  redrawPinsOnCanvas() {
+    const canvas = document.getElementById("world-map-canvas");
+    const ctx = canvas.getContext("2d");
+    state.mapPins.forEach(p => {
+      const s = (p.scale || 100) / 100;
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.scale(s, s);
+      ctx.fillStyle = "#12453b";
+      ctx.strokeStyle = "#12453b";
+      ctx.lineWidth = 2.4;
+
+      if (p.type === "event") {
+        ctx.beginPath();
+        ctx.moveTo(-10, -10);
+        ctx.lineTo(10, 10);
+        ctx.moveTo(10, -10);
+        ctx.lineTo(-10, 10);
+        ctx.stroke();
+      } else if (p.type === "army") {
+        ctx.beginPath();
+        ctx.moveTo(0, -12);
+        ctx.lineTo(10, 10);
+        ctx.lineTo(-10, 10);
+        ctx.closePath();
+        ctx.fill();
+      } else {
+        ctx.fillRect(-8, -8, 16, 16);
+      }
+
+      ctx.font = "bold 13px Tajawal";
+      ctx.textAlign = "center";
+      ctx.fillText(p.name, 0, 24);
+      ctx.restore();
+    });
+  },
+
+  initMapCanvas() {
     const canvas = document.getElementById("world-map-canvas");
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#f5efe0";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    const drawPinsOverlay = () => {
-      state.mapPins.forEach(p => {
-        const s = (p.scale || 100) / 100;
-        ctx.save();
-        ctx.translate(p.x, p.y);
-        ctx.scale(s, s);
-        ctx.fillStyle = "#12453b";
-        ctx.strokeStyle = "#12453b";
-        ctx.lineWidth = 2.2;
-
-        // أيقونات صافية بدون أي دائرة أسطوانية حول الأحداث
-        if (p.type === "event") {
-          ctx.beginPath();
-          ctx.moveTo(-10, -10);
-          ctx.lineTo(10, 10);
-          ctx.moveTo(10, -10);
-          ctx.lineTo(-10, 10);
-          ctx.stroke();
-        } else if (p.type === "army") {
-          ctx.beginPath();
-          ctx.moveTo(0, -12);
-          ctx.lineTo(10, 10);
-          ctx.lineTo(-10, 10);
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          ctx.fillRect(-8, -8, 16, 16);
-        }
-
-        ctx.font = "bold 13px Tajawal";
-        ctx.textAlign = "center";
-        ctx.fillText(p.name, 0, 24);
-        ctx.restore();
-      });
-    };
-
-    if (bgDataUrl) {
+    if (state.mapDrawingSnapshot) {
       const img = new Image();
       img.onload = () => {
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        drawPinsOverlay();
+        this.redrawPinsOnCanvas();
       };
-      img.src = bgDataUrl;
+      img.src = state.mapDrawingSnapshot;
     } else {
-      drawPinsOverlay();
+      this.redrawPinsOnCanvas();
     }
 
-    let drawing = false;
-    canvas.onmousedown = e => {
+    const getCanvasCoords = clientX => {
       const rect = canvas.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / state.mapZoom;
-      const y = (e.clientY - rect.top) / state.mapZoom;
+      return ((clientX - rect.left) / rect.width) * canvas.width;
+    };
+    const getCanvasCoordsY = clientY => {
+      const rect = canvas.getBoundingClientRect();
+      return ((clientY - rect.top) / rect.height) * canvas.height;
+    };
 
-      // فحص الضغط على معلم مثبت لعرض تفاصيله (حتى في خرائط الآخرين)
-      const hit = state.mapPins.find(p => Math.hypot(p.x - x, p.y - y) < 22);
+    let drawing = false;
+
+    const handleStart = (clientX, clientY) => {
+      const x = getCanvasCoords(clientX);
+      const y = getCanvasCoordsY(clientY);
+
+      const hit = state.mapPins.find(p => Math.hypot(p.x - x, p.y - y) < 24);
       if (hit) {
         this.openModal(`
           <h3>${hit.name} (${hit.subType || hit.type})</h3>
           <p style="margin:8px 0;">${hit.desc || "لا يوجد وصف إضافي."}</p>
           ${hit.armies ? `<p><strong>الجيوش:</strong> ${hit.armies} | <strong>المنتصر:</strong> ${hit.winner || "-"}</p>` : ""}
           ${hit.hasAllies === "نعم" ? `<p><strong>الحلفاء:</strong> ${hit.alliesNames}</p>` : ""}
+          ${!state.mapReadOnly ? `<button type="button" class="btn-danger-sm" style="margin-top:10px;" onclick="app.deleteMapPin('${hit.id}')">حذف هذا المعلم</button>` : ""}
         `);
         return;
       }
@@ -2039,7 +2158,8 @@ const app = {
       if (state.mapTool === "fill") {
         ctx.fillStyle = document.getElementById("map-color-picker").value;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-        drawPinsOverlay();
+        state.mapDrawingSnapshot = canvas.toDataURL("image/png");
+        this.redrawPinsOnCanvas();
         return;
       }
 
@@ -2048,11 +2168,10 @@ const app = {
       ctx.moveTo(x, y);
     };
 
-    canvas.onmousemove = e => {
+    const handleMove = (clientX, clientY) => {
       if (!drawing || state.mapReadOnly) return;
-      const rect = canvas.getBoundingClientRect();
-      const x = (e.clientX - rect.left) / state.mapZoom;
-      const y = (e.clientY - rect.top) / state.mapZoom;
+      const x = getCanvasCoords(clientX);
+      const y = getCanvasCoordsY(clientY);
       const size = Number(document.getElementById("map-brush-size").value);
       const color = document.getElementById("map-color-picker").value;
 
@@ -2062,7 +2181,6 @@ const app = {
         ctx.strokeStyle = "#f5efe0";
         ctx.setLineDash([]);
       } else if (state.mapTool === "border") {
-        // إعادة أداة الحدود لخط متقطع واضح ومميز عن الرسم العادي
         ctx.strokeStyle = color;
         ctx.setLineDash([12, 8]);
       } else {
@@ -2073,10 +2191,38 @@ const app = {
       ctx.stroke();
     };
 
-    canvas.onmouseup = () => {
-      drawing = false;
-      ctx.setLineDash([]);
+    const handleEnd = () => {
+      if (drawing) {
+        drawing = false;
+        ctx.setLineDash([]);
+        state.mapDrawingSnapshot = canvas.toDataURL("image/png");
+      }
     };
+
+    canvas.onmousedown = e => handleStart(e.clientX, e.clientY);
+    canvas.onmousemove = e => handleMove(e.clientX, e.clientY);
+    canvas.onmouseup = handleEnd;
+
+    canvas.ontouchstart = e => {
+      if (state.mapTool !== "pan") e.preventDefault();
+      const t = e.touches[0];
+      if (t) handleStart(t.clientX, t.clientY);
+    };
+    canvas.ontouchmove = e => {
+      if (state.mapTool !== "pan") e.preventDefault();
+      const t = e.touches[0];
+      if (t) handleMove(t.clientX, t.clientY);
+    };
+    canvas.ontouchend = handleEnd;
+  },
+
+  deleteMapPin(pinId) {
+    state.mapPins = state.mapPins.filter(p => p.id !== pinId);
+    state.mapEvents = state.mapEvents.filter(e => e.id !== pinId);
+    state.mapCities = state.mapCities.filter(c => c.id !== pinId);
+    this.closeModal();
+    this.initMapCanvas();
+    this.refreshMapSubLists();
   },
 
   setMapTool(tool) {
@@ -2104,37 +2250,66 @@ const app = {
     if (type === "event" && state.mapEvents.length >= 20) return alert("الحد الأقصى للأحداث 20 حدثاً.");
     if (type === "city" && state.mapCities.length >= 15) return alert("الحد الأقصى للمدن 15 مدينة.");
 
-    const subOptions = type === "city"
-      ? `<option value="عاصمة">مدينة كبرى / عاصمة</option><option value="قرية">قرية</option><option value="ميناء">ميناء</option><option value="مخيم عسكري">مخيم عسكري</option><option value="قلعة">قلعة وحصن</option>`
+    const subOpts = type === "city"
+      ? [
+          { value: "عاصمة", label: "مدينة كبرى / عاصمة" },
+          { value: "قرية", label: "قرية" },
+          { value: "ميناء", label: "ميناء" },
+          { value: "مخيم عسكري", label: "مخيم عسكري" },
+          { value: "قلعة", label: "قلعة وحصن" }
+        ]
       : type === "event"
-      ? `<option value="معركة">معركة</option><option value="تحالف">تحالف</option><option value="زواج سياسي">زواج سياسي</option><option value="تتويج">تتويج</option><option value="كارثة">كارثة / سقوط</option>`
-      : `<option value="قائد عسكري">تحرك قائد عسكري</option><option value="معسكر">معسكر جيش</option>`;
+      ? [
+          { value: "معركة", label: "معركة" },
+          { value: "تحالف", label: "تحالف" },
+          { value: "زواج سياسي", label: "زواج سياسي" },
+          { value: "تتويج", label: "تتويج" },
+          { value: "كارثة", label: "كارثة / سقوط" }
+        ]
+      : [
+          { value: "قائد عسكري", label: "تحرك قائد عسكري" },
+          { value: "معسكر", label: "معسكر جيش" }
+        ];
+
+    this._pinSubTypeVal = subOpts[0].value;
+    this._pinHasAlliesVal = "لا";
 
     const eventExtra = type === "event" ? `
       <input type="number" id="pin-armies" placeholder="عدد الجيوش المشاركة" />
       <input type="text" id="pin-winner" placeholder="الطرف المنتصر" />
       <label>هل كان هناك حلفاء؟</label>
-      <select id="pin-has-allies" onchange="document.getElementById('pin-allies-box').classList.toggle('hidden', this.value !== 'نعم')">
-        <option value="لا">لا</option>
-        <option value="نعم">نعم</option>
-      </select>
+      <div id="pin-allies-dropdown" class="custom-select-wrap" style="width:100%;"></div>
       <input type="text" id="pin-allies-box" class="hidden" placeholder="اذكر أسماء الحلفاء..." />
     ` : "";
 
     this.openModal(`
       <h3>إضافة معلم جديد على الخريطة</h3>
       <div class="form-card" style="margin-top:10px;">
-        <select id="pin-subtype">${subOptions}</select>
+        <div id="pin-subtype-dropdown" class="custom-select-wrap" style="width:100%;"></div>
         <input type="text" id="pin-name" placeholder="الاسم..." />
         ${eventExtra}
         <textarea id="pin-desc" rows="3" placeholder="التفاصيل التاريخية..."></textarea>
-        <button class="btn-primary" onclick="app.confirmPinCreation('${type}')">تثبيت على الخريطة</button>
+        <button type="button" class="btn-primary" onclick="app.confirmPinCreation('${type}')">تثبيت على الخريطة</button>
       </div>
     `);
+
+    this.renderCustomDropdown("pin-subtype-dropdown", subOpts, this._pinSubTypeVal, val => {
+      this._pinSubTypeVal = val;
+    });
+
+    if (type === "event") {
+      this.renderCustomDropdown("pin-allies-dropdown", [
+        { value: "لا", label: "لا يوجد حلفاء" },
+        { value: "نعم", label: "نعم، يوجد حلفاء" }
+      ], "لا", val => {
+        this._pinHasAlliesVal = val;
+        document.getElementById("pin-allies-box").classList.toggle("hidden", val !== "نعم");
+      });
+    }
   },
 
   confirmPinCreation(type) {
-    const subType = document.getElementById("pin-subtype").value;
+    const subType = this._pinSubTypeVal;
     const name = document.getElementById("pin-name").value.trim();
     const desc = document.getElementById("pin-desc").value.trim();
     const scale = Number(document.getElementById("map-icon-scale")?.value || 100);
@@ -2154,7 +2329,7 @@ const app = {
     if (type === "event") {
       pin.armies = Number(document.getElementById("pin-armies")?.value || 0);
       pin.winner = document.getElementById("pin-winner")?.value.trim() || "-";
-      pin.hasAllies = document.getElementById("pin-has-allies")?.value || "لا";
+      pin.hasAllies = this._pinHasAlliesVal || "لا";
       pin.alliesNames = document.getElementById("pin-allies-box")?.value.trim() || "";
       state.mapEvents.push({ ...pin, likes: [], comments: [] });
     } else if (type === "city") {
@@ -2163,23 +2338,20 @@ const app = {
 
     state.mapPins.push(pin);
     this.closeModal();
-    this.initMapCanvas(document.getElementById("world-map-canvas").toDataURL());
+    this.initMapCanvas();
     this.refreshMapSubLists();
   },
 
   openCharacterForm() {
     if (state.mapReadOnly) return;
     if (state.mapCharacters.length >= 30) return alert("الحد الأقصى للشخصيات في الخريطة الواحدة هو 30 شخصية.");
+    this._charStatusVal = "حي";
 
     this.openModal(`
       <h3>إضافة شخصية جديدة للسجل</h3>
       <div class="form-card" style="margin-top:10px;">
         <input type="text" id="ch-name" placeholder="اسم الشخصية" />
-        <select id="ch-status">
-          <option value="حي">حي</option>
-          <option value="متوفى">متوفى</option>
-          <option value="مجهول">مجهول المصير</option>
-        </select>
+        <div id="ch-status-dropdown" class="custom-select-wrap" style="width:100%;"></div>
         <input type="text" id="ch-age" placeholder="العمر" />
         <input type="text" id="ch-death" placeholder="تاريخ الوفاة (إن وجد)" />
         <input type="text" id="ch-killer" placeholder="من قتله / ذبحه (إن وجد)" />
@@ -2188,9 +2360,15 @@ const app = {
         <input type="text" id="ch-allies" placeholder="حلفاء الشخصية" />
         <input type="text" id="ch-enemies" placeholder="أعداء الشخصية" />
         <label><input type="checkbox" id="ch-hidden" /> إخفاء الشخصية عن القرّاء مؤقتاً</label>
-        <button class="btn-primary" onclick="app.saveCharacterForm()">حفظ الشخصية</button>
+        <button type="button" class="btn-primary" onclick="app.saveCharacterForm()">حفظ الشخصية</button>
       </div>
     `);
+
+    this.renderCustomDropdown("ch-status-dropdown", [
+      { value: "حي", label: "حي" },
+      { value: "متوفى", label: "متوفى" },
+      { value: "مجهول", label: "مجهول المصير" }
+    ], "حي", val => { this._charStatusVal = val; });
   },
 
   saveCharacterForm() {
@@ -2199,7 +2377,7 @@ const app = {
     state.mapCharacters.push({
       id: "ch-" + Date.now(),
       name,
-      status: document.getElementById("ch-status").value,
+      status: this._charStatusVal,
       age: document.getElementById("ch-age").value.trim(),
       deathDate: document.getElementById("ch-death").value.trim(),
       killer: document.getElementById("ch-killer").value.trim(),
@@ -2225,25 +2403,34 @@ const app = {
       <div class="work-card"><div class="card-body">
         <h4>${c.name} (${c.role || "-"})</h4>
         <p style="font-size:0.86rem;">الحالة: ${c.status} | المملكة: ${c.house || "-"} | الحلفاء: ${c.allies || "-"}</p>
+        ${!state.mapReadOnly ? `<button type="button" class="btn-danger-sm" onclick="app.deleteMapSubItem('characters','${c.id}')">حذف</button>` : ""}
       </div></div>
-    `).join("");
+    `).join("") || `<div class="empty-state">لا توجد شخصيات مضافة بعد.</div>`;
 
     document.getElementById("map-events-list").innerHTML = state.mapEvents.map(e => `
       <div class="work-card"><div class="card-body">
         <h4>${e.name} (${e.subType})</h4>
         <p style="font-size:0.86rem;">الجيوش: ${e.armies || 0} | المنتصر: ${e.winner || "-"}</p>
+        ${!state.mapReadOnly ? `<button type="button" class="btn-danger-sm" onclick="app.deleteMapPin('${e.id}')">حذف</button>` : ""}
       </div></div>
-    `).join("");
+    `).join("") || `<div class="empty-state">لا توجد أحداث مضافة بعد.</div>`;
 
     document.getElementById("map-cities-list").innerHTML = state.mapCities.map(ct => `
       <div class="work-card"><div class="card-body">
         <h4>${ct.name} (${ct.subType})</h4>
         <p style="font-size:0.86rem;">${ct.desc || ""}</p>
+        ${!state.mapReadOnly ? `<button type="button" class="btn-danger-sm" onclick="app.deleteMapPin('${ct.id}')">حذف</button>` : ""}
       </div></div>
-    `).join("");
+    `).join("") || `<div class="empty-state">لا توجد مدن مضافة بعد.</div>`;
   },
 
-  // تصدير الخريطة كصورة PNG مع حقوق المنصة بخط الرقعة
+  deleteMapSubItem(kind, id) {
+    if (kind === "characters") {
+      state.mapCharacters = state.mapCharacters.filter(c => c.id !== id);
+    }
+    this.refreshMapSubLists();
+  },
+
   exportMapPNG() {
     const srcCanvas = document.getElementById("world-map-canvas");
     const out = document.createElement("canvas");
@@ -2252,9 +2439,8 @@ const app = {
     const ctx = out.getContext("2d");
     ctx.drawImage(srcCanvas, 0, 0);
 
-    // ختم حقوق منصة مَدار بخط الرقعة في الزاوية السفلية
     ctx.save();
-    ctx.fillStyle = "rgba(18, 69, 59, 0.85)";
+    ctx.fillStyle = "rgba(18, 69, 59, 0.88)";
     ctx.font = "bold 28px 'Aref Ruqaa', serif";
     ctx.textAlign = "left";
     ctx.fillText("منصة مَدار", 24, out.height - 22);
@@ -2274,13 +2460,14 @@ const app = {
     const title = document.getElementById("map-title-input").value.trim() || "خريطة عالم جديد";
     const imageData = document.getElementById("world-map-canvas").toDataURL("image/png");
     const lore = document.getElementById("map-lore-text").value.trim();
-    const spoilerMode = document.getElementById("map-spoiler-select").value;
+    const spoilerMode = state.mapSpoilerVal;
 
     if (state.activeMapId) {
       const m = state.maps.find(x => x.id === state.activeMapId);
       if (m && m.author === u.username) {
         m.title = title;
         m.imageData = imageData;
+        m.drawingData = state.mapDrawingSnapshot;
         m.lore = lore;
         m.spoilerMode = spoilerMode;
         m.pins = state.mapPins;
@@ -2301,6 +2488,7 @@ const app = {
         likes: [],
         comments: [],
         imageData,
+        drawingData: state.mapDrawingSnapshot,
         lore,
         spoilerMode,
         pins: state.mapPins,
@@ -2315,30 +2503,30 @@ const app = {
     this.navigate("library");
   },
 
-  // البحث الشامل في جميع الأقسام مع الفرز والتصفية
+  // البحث الشامل
   performGlobalSearch() {
     const q = (document.getElementById("global-search-input")?.value || "").trim().toLowerCase();
-    const typeF = document.getElementById("search-type-filter")?.value || "all";
-    const sortF = document.getElementById("search-sort-filter")?.value || "newest";
+    const typeF = state.searchTypeVal;
+    const sortF = state.searchSortVal;
     const grid = document.getElementById("search-results-grid");
 
     let results = [];
     if (typeF === "all" || typeF === "books") {
       state.books.filter(b => b.title.toLowerCase().includes(q) || b.authorNick.toLowerCase().includes(q))
-        .forEach(b => results.push({ kind: "book", title: b.title, sub: b.authorNick, likes: b.likes.length, date: b.createdAt, html: this.renderBookCard(b) }));
+        .forEach(b => results.push({ title: b.title, likes: b.likes.length, date: b.createdAt, html: this.renderBookCard(b) }));
     }
     if (typeF === "all" || typeF === "articles") {
       state.articles.filter(a => a.title.toLowerCase().includes(q) || a.content.toLowerCase().includes(q))
-        .forEach(a => results.push({ kind: "article", title: a.title, sub: a.authorNick, likes: a.likes.length, date: a.createdAt, html: this.renderArticleCard(a) }));
+        .forEach(a => results.push({ title: a.title, likes: a.likes.length, date: a.createdAt, html: this.renderArticleCard(a) }));
     }
     if (typeF === "all" || typeF === "maps") {
       state.maps.filter(m => m.title.toLowerCase().includes(q) || (m.lore || "").toLowerCase().includes(q))
-        .forEach(m => results.push({ kind: "map", title: m.title, sub: m.authorNick, likes: m.likes.length, date: m.createdAt, html: this.renderMapCard(m) }));
+        .forEach(m => results.push({ title: m.title, likes: m.likes.length, date: m.createdAt, html: this.renderMapCard(m) }));
     }
     if (typeF === "all" || typeF === "characters") {
       state.maps.forEach(m => (m.characters || []).filter(c => !c.hidden && c.name.toLowerCase().includes(q)).forEach(c => {
         results.push({
-          kind: "char", title: c.name, likes: c.likes?.length || 0, date: m.createdAt,
+          title: c.name, likes: c.likes?.length || 0, date: m.createdAt,
           html: `<div class="work-card"><div class="card-body"><span class="card-top-meta">شخصية • ${m.title}</span><h3>${c.name}</h3><p>${c.role || ""}</p></div></div>`
         });
       }));
@@ -2346,7 +2534,7 @@ const app = {
     if (typeF === "all" || typeF === "events") {
       state.maps.forEach(m => (m.events || []).filter(e => e.name.toLowerCase().includes(q)).forEach(e => {
         results.push({
-          kind: "event", title: e.name, likes: e.likes?.length || 0, date: m.createdAt,
+          title: e.name, likes: e.likes?.length || 0, date: m.createdAt,
           html: `<div class="work-card"><div class="card-body"><span class="card-top-meta">حدث • ${m.title}</span><h3>${e.name}</h3><p>${e.subType}</p></div></div>`
         });
       }));
@@ -2354,7 +2542,7 @@ const app = {
     if (typeF === "all" || typeF === "cities") {
       state.maps.forEach(m => (m.cities || []).filter(ct => ct.name.toLowerCase().includes(q)).forEach(ct => {
         results.push({
-          kind: "city", title: ct.name, likes: ct.likes?.length || 0, date: m.createdAt,
+          title: ct.name, likes: ct.likes?.length || 0, date: m.createdAt,
           html: `<div class="work-card"><div class="card-body"><span class="card-top-meta">مدينة • ${m.title}</span><h3>${ct.name}</h3><p>${ct.subType}</p></div></div>`
         });
       }));
@@ -2366,10 +2554,10 @@ const app = {
       return b.date - a.date;
     });
 
-    grid.innerHTML = results.map(r => r.html).join("") || "<p>لا توجد نتائج مطابقة لبحثك.</p>";
+    grid.innerHTML = results.map(r => r.html).join("") || `<div class="empty-state">لا توجد نتائج مطابقة لبحثك.</div>`;
   },
 
-  // الذاكرة الذكية «رجّعني» (30 ثانية)
+  // الذاكرة الذكية «رجّعني»
   checkSmartResume() {
     const raw = localStorage.getItem("madar_resume_state");
     if (!raw) return;
@@ -2379,7 +2567,13 @@ const app = {
     const textEl = document.getElementById("resume-text");
     const bar = document.getElementById("resume-timer-bar");
 
-    textEl.textContent = `كنت تقرأ «${data.bookTitle}» — الصفحة ${data.pageIndex + 1}`;
+    if (data.type === "read") {
+      textEl.textContent = `كنت تقرأ «${data.bookTitle}» — الصفحة ${data.pageIndex + 1}`;
+    } else if (data.type === "draft_book") {
+      textEl.textContent = `لديك مسودة كتاب غير منشورة: «${data.title}»`;
+    } else if (data.type === "draft_article") {
+      textEl.textContent = `لديك مسودة مقال غير منشورة: «${data.title}»`;
+    }
     banner.classList.remove("hidden");
 
     let sec = 30;
@@ -2394,8 +2588,12 @@ const app = {
   },
 
   executeResume() {
-    if (this._resumeData?.bookId) {
+    if (this._resumeData?.type === "read" && this._resumeData?.bookId) {
       this.openReader(this._resumeData.bookId, this._resumeData.pageIndex);
+    } else if (this._resumeData?.type === "draft_book") {
+      this.openCreateBookModal();
+    } else if (this._resumeData?.type === "draft_article") {
+      this.openCreateArticleModal();
     }
     this.dismissResume();
   },
@@ -2404,7 +2602,6 @@ const app = {
     document.getElementById("resume-banner").classList.add("hidden");
   },
 
-  // البلاغات، الدعم الفني، ولوحة تحكم الإدارة
   reportWork(type, title) {
     if (!this.requireAuth()) return;
     const reason = prompt(`اكتب سبب الإبلاغ عن (${type}: ${title}):`);
@@ -2457,7 +2654,7 @@ const app = {
 
   sendAdminBroadcast() {
     if (!state.currentUser || state.currentUser.email !== ADMIN_EMAIL) return;
-    const target = document.getElementById("admin-broadcast-target").value;
+    const target = state.adminTargetVal;
     const title = document.getElementById("admin-broadcast-title").value.trim();
     const body = document.getElementById("admin-broadcast-body").value.trim();
     if (!title || !body) return alert("يرجى كتابة عنوان ونص الرسالة.");
@@ -2468,7 +2665,7 @@ const app = {
       from: "إدارة مَدار",
       title,
       body,
-      read: false,
+      readBy: [],
       createdAt: Date.now()
     });
     saveAllState();
@@ -2510,8 +2707,8 @@ const app = {
       <ul style="margin:12px 18px;line-height:1.9;">
         <li>نظام الخبرة التصاعدي حتى المستوى 60 (35,000 XP) مع 9 ألقاب ملونة ولائحة المتصدرين والدوائر الثلاث الدائمة.</li>
         <li>شعار «مَدار» بخط الرقعة مع تناوب حركتي دلو الحبر والكتاب الطائر (24FPS).</li>
-        <li>استوديو الخرائط بأقسامه الأربعة (الشخصيات، الأحداث، المدن، التفاصيل) وإمكانية استعراض خرائط الآخرين.</li>
-        <li>تبديل الألوان الثلاثي، التقويم الهجري والميلادي، وأداة قص الصور.</li>
+        <li>نافذة «موقع الأحداث» المصغرة داخل القارئ بمؤشر نابض يحدد موقع الصفحة على الخريطة.</li>
+        <li>قوائم فرز وتصفية مخصصة بالكامل، وأداة قص الصور، ودعم الرسم باللمس على الجوال.</li>
       </ul>
     `);
   },
@@ -2522,6 +2719,7 @@ const app = {
   },
 
   closeModal() {
+    clearInterval(this._draftTimer);
     document.getElementById("app-modal").classList.add("hidden");
   }
 };
