@@ -2,10 +2,9 @@
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>مَدار | منصة بناء العوالم والروايات التفاعلية</title>
 
-  <!-- وسوم معاينة الروابط في X ومنصات التواصل (Open Graph & Twitter Cards) -->
   <meta name="description" content="اصنع عالمك واكتب ملحمتك — منصة عربية متخصصة في الفانتازيا الضخمة، عوالم العصور الوسطى والقديمة، والخرائط التفاعلية." />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="مَدار | Madar" />
@@ -25,7 +24,6 @@
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
-  <!-- خلفية متحركة هادئة -->
   <div class="ambient-bg" aria-hidden="true">
     <svg class="ambient-book" viewBox="0 0 120 90" width="90" height="68">
       <path d="M60 18 C42 10, 18 12, 8 20 L8 74 C20 66, 42 66, 60 76 C78 66, 100 66, 112 74 L112 20 C102 12, 78 10, 60 18 Z" fill="none" stroke="currentColor" stroke-width="2.2"/>
@@ -50,40 +48,43 @@
     </div>
   </div>
 
+  <!-- إشعار عائم داخلي بديل alert -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
   <!-- الشريط العلوي -->
   <header class="topbar">
     <div class="topbar-main">
-      <div class="brand-wrapper" id="brand-wrapper" onclick="app.navigate('home')">
+      <button type="button" class="brand-wrapper" id="brand-wrapper" onclick="app.navigate('home')">
         <span class="brand-logo" id="brand-logo">مَدار</span>
         <span class="ink-spill-layer" id="ink-spill-layer" aria-hidden="true"></span>
         <canvas id="flying-book-canvas" width="220" height="90" aria-hidden="true"></canvas>
-      </div>
+      </button>
 
       <div class="topbar-actions">
-        <button class="icon-btn" onclick="app.navigate('search')" title="البحث بالعناوين" aria-label="البحث">
+        <button type="button" class="icon-btn" onclick="app.navigate('search')" title="البحث بالعناوين" aria-label="البحث">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
         </button>
 
-        <button class="icon-btn" onclick="app.openSymbolsModal()" title="زخارف مَدار الخاصة" aria-label="رموز خاصة">
+        <button type="button" class="icon-btn" onclick="app.openSymbolsModal()" title="زخارف مَدار الخاصة" aria-label="رموز خاصة">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15 9 22 9.5 16.5 14 18 21 12 17.2 6 21 7.5 14 2 9.5 9 9 12 2"/></svg>
         </button>
 
-        <button class="icon-btn notif-btn" id="notif-btn" onclick="app.openNotificationsModal()" title="الإشعارات والرسائل" aria-label="الإشعارات">
+        <button type="button" class="icon-btn notif-btn" id="notif-btn" onclick="app.openNotificationsModal()" title="الإشعارات والرسائل" aria-label="الإشعارات">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="notif-badge hidden" id="notif-badge">0</span>
         </button>
 
-        <button class="icon-btn" onclick="app.cycleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر">
+        <button type="button" class="icon-btn" onclick="app.cycleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
         </button>
 
-        <button class="icon-btn" onclick="app.openSettingsModal()" title="الإعدادات واللغة والتقويم" aria-label="الإعدادات">
+        <button type="button" class="icon-btn" onclick="app.openSettingsModal()" title="الإعدادات واللغة والتقويم" aria-label="الإعدادات">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
 
-        <button class="btn-admin hidden" id="admin-nav-btn" onclick="app.navigate('admin')" data-i18n="adminPanel">الإدارة</button>
+        <button type="button" class="btn-admin hidden" id="admin-nav-btn" onclick="app.navigate('admin')" data-i18n="adminPanel">الإدارة</button>
 
-        <button class="user-pill" id="user-nav-btn" onclick="app.handleUserNavClick()">
+        <button type="button" class="user-pill" id="user-nav-btn" onclick="app.handleUserNavClick()">
           <img id="nav-avatar" src="" alt="" class="nav-avatar hidden" />
           <span id="nav-username" data-i18n="login">دخول / حساب جديد</span>
         </button>
@@ -91,12 +92,12 @@
     </div>
 
     <nav class="subnav" aria-label="التنقل الرئيسي">
-      <button class="nav-tab active" data-page="home" onclick="app.navigate('home')" data-i18n="navHome">الرئيسية</button>
-      <button class="nav-tab" data-page="articles" onclick="app.navigate('articles')" data-i18n="navArticles">المقالات</button>
-      <button class="nav-tab" data-page="encyclopedia" onclick="app.navigate('encyclopedia')" data-i18n="navEncyclopedia">موسوعة العوالم</button>
-      <button class="nav-tab" data-page="leaderboard" onclick="app.navigate('leaderboard')" data-i18n="navLeaderboard">لائحة المتصدرين</button>
-      <button class="nav-tab" data-page="favorites" onclick="app.navigate('favorites')" data-i18n="navFavorites">المفضلة</button>
-      <button class="nav-tab" data-page="library" onclick="app.navigate('library')" data-i18n="navLibrary">مكتبتي</button>
+      <button type="button" class="nav-tab active" data-page="home" onclick="app.navigate('home')" data-i18n="navHome">الرئيسية</button>
+      <button type="button" class="nav-tab" data-page="articles" onclick="app.navigate('articles')" data-i18n="navArticles">المقالات</button>
+      <button type="button" class="nav-tab" data-page="encyclopedia" onclick="app.navigate('encyclopedia')" data-i18n="navEncyclopedia">موسوعة العوالم</button>
+      <button type="button" class="nav-tab" data-page="leaderboard" onclick="app.navigate('leaderboard')" data-i18n="navLeaderboard">لائحة المتصدرين</button>
+      <button type="button" class="nav-tab" data-page="favorites" onclick="app.navigate('favorites')" data-i18n="navFavorites">المفضلة</button>
+      <button type="button" class="nav-tab" data-page="library" onclick="app.navigate('library')" data-i18n="navLibrary">مكتبتي</button>
     </nav>
   </header>
 
@@ -113,10 +114,10 @@
 
       <div class="section-toolbar">
         <div class="pill-tabs" id="home-subtabs">
-          <button class="pill-tab active" data-sub="all" onclick="app.switchHomeTab('all')">الكل</button>
-          <button class="pill-tab" data-sub="books" onclick="app.switchHomeTab('books')" data-i18n="topBooks">أعلى الكتب تقييماً</button>
-          <button class="pill-tab" data-sub="maps" onclick="app.switchHomeTab('maps')" data-i18n="exploreMaps">استكشف الخرائط</button>
-          <button class="pill-tab" data-sub="creators" onclick="app.switchHomeTab('creators')" data-i18n="topCreators">الحسابات الأكثر متابعين</button>
+          <button type="button" class="pill-tab active" data-sub="all" onclick="app.switchHomeTab('all')">الكل</button>
+          <button type="button" class="pill-tab" data-sub="books" onclick="app.switchHomeTab('books')" data-i18n="topBooks">أعلى الكتب تقييماً</button>
+          <button type="button" class="pill-tab" data-sub="maps" onclick="app.switchHomeTab('maps')" data-i18n="exploreMaps">استكشف الخرائط</button>
+          <button type="button" class="pill-tab" data-sub="creators" onclick="app.switchHomeTab('creators')" data-i18n="topCreators">الحسابات الأكثر متابعين</button>
         </div>
 
         <div class="sort-box">
@@ -127,25 +128,25 @@
 
       <div id="home-grid" class="cards-grid"></div>
 
-      <!-- قسم: كيف تبدأ؟ بشروحات جرافيك تفاعلية مطابقة تماماً للموقع -->
+      <!-- قسم: كيف تبدأ؟ -->
       <div class="how-to-start-section">
         <div class="how-to-header">
           <h2 class="section-heading">كيف تبدأ في مَدار؟</h2>
           <p class="muted-note">شروحات تفاعلية مصوّرة خطوة بخطوة باستخدام نفس أدوات وأزرار المنصة</p>
         </div>
         <div class="how-to-tabs" id="howto-tabs">
-          <button class="pill-tab active" onclick="app.selectHowToDemo(0, this)">١. إنشاء حساب</button>
-          <button class="pill-tab" onclick="app.selectHowToDemo(1, this)">٢. رسم خريطة عالم</button>
-          <button class="pill-tab" onclick="app.selectHowToDemo(2, this)">٣. نشر كتاب وربطه</button>
-          <button class="pill-tab" onclick="app.selectHowToDemo(3, this)">٤. تتبع موقع الأحداث</button>
+          <button type="button" class="pill-tab active" onclick="app.selectHowToDemo(0, this)">١. إنشاء حساب</button>
+          <button type="button" class="pill-tab" onclick="app.selectHowToDemo(1, this)">٢. رسم خريطة عالم</button>
+          <button type="button" class="pill-tab" onclick="app.selectHowToDemo(2, this)">٣. نشر كتاب وربطه</button>
+          <button type="button" class="pill-tab" onclick="app.selectHowToDemo(3, this)">٤. تتبع موقع الأحداث</button>
         </div>
         <div id="howto-stage" class="howto-stage"></div>
       </div>
     </section>
 
-    <!-- ٢. صفحة التفاصيل المستقلة لأي كتاب / مقال / خريطة عند الضغط على صورته أو وصفه -->
+    <!-- ٢. صفحة التفاصيل المستقلة -->
     <section id="page-work-details" class="page">
-      <button class="btn-back" onclick="app.goBack()">رجوع</button>
+      <button type="button" class="btn-back" onclick="app.goBack()">رجوع</button>
       <div id="work-details-container" style="margin-top:14px;"></div>
     </section>
 
@@ -161,14 +162,14 @@
       <div id="articles-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ٤. قارئ المقالات الكامل (صفحة مستقلة مع رجوع وصفحات وتنسيق الكاتب) -->
+    <!-- ٤. قارئ المقالات الكامل -->
     <section id="page-article-reader" class="page">
       <div class="reader-topbar">
-        <button class="btn-back" onclick="app.goBack()">رجوع</button>
+        <button type="button" class="btn-back" onclick="app.goBack()">رجوع</button>
         <div class="reader-tools">
-          <button class="btn-sm" onclick="app.changeArticleFont(-2)">أ-</button>
-          <button class="btn-sm" onclick="app.changeArticleFont(2)">أ+</button>
-          <button class="btn-sm" onclick="document.getElementById('article-reader-paper').classList.toggle('sepia-mode')">وضع الورق</button>
+          <button type="button" class="btn-sm" onclick="app.changeArticleFont(-2)">أ-</button>
+          <button type="button" class="btn-sm" onclick="app.changeArticleFont(2)">أ+</button>
+          <button type="button" class="btn-sm" onclick="document.getElementById('article-reader-paper').classList.toggle('sepia-mode')">وضع الورق</button>
         </div>
       </div>
 
@@ -185,8 +186,8 @@
       </article>
 
       <div class="reader-nav-footer">
-        <button class="btn-outline" onclick="app.turnArticlePage(-1)">الصفحة السابقة</button>
-        <button class="btn-primary" onclick="app.turnArticlePage(1)">الصفحة التالية</button>
+        <button type="button" class="btn-outline" onclick="app.turnArticlePage(-1)">الصفحة السابقة</button>
+        <button type="button" class="btn-primary" onclick="app.turnArticlePage(1)">الصفحة التالية</button>
       </div>
 
       <div class="comments-section" id="article-comments-section"></div>
@@ -197,10 +198,10 @@
       <div class="section-toolbar">
         <h2 class="section-heading" data-i18n="encyclopediaHeading">سجلات العوالم (الشخصيات والأحداث والمدن)</h2>
         <div class="pill-tabs">
-          <button class="pill-tab active" data-encyc="all" onclick="app.switchEncycTab('all')">الكل</button>
-          <button class="pill-tab" data-encyc="characters" onclick="app.switchEncycTab('characters')">الشخصيات</button>
-          <button class="pill-tab" data-encyc="events" onclick="app.switchEncycTab('events')">الْأَحْداث</button>
-          <button class="pill-tab" data-encyc="cities" onclick="app.switchEncycTab('cities')">المدن والمعاقل</button>
+          <button type="button" class="pill-tab active" data-encyc="all" onclick="app.switchEncycTab('all')">الكل</button>
+          <button type="button" class="pill-tab" data-encyc="characters" onclick="app.switchEncycTab('characters')">الشخصيات</button>
+          <button type="button" class="pill-tab" data-encyc="events" onclick="app.switchEncycTab('events')">الْأَحْداث</button>
+          <button type="button" class="pill-tab" data-encyc="cities" onclick="app.switchEncycTab('cities')">المدن والمعاقل</button>
         </div>
       </div>
 
@@ -228,10 +229,10 @@
       <div class="section-toolbar">
         <h2 class="section-heading">مفضلاتي الخاصة</h2>
         <div class="pill-tabs">
-          <button class="pill-tab active" data-fav="all" onclick="app.switchFavTab('all')">الكل</button>
-          <button class="pill-tab" data-fav="books" onclick="app.switchFavTab('books')">الكتب المفضلة</button>
-          <button class="pill-tab" data-fav="articles" onclick="app.switchFavTab('articles')">المقالات المفضلة</button>
-          <button class="pill-tab" data-fav="maps" onclick="app.switchFavTab('maps')">الخرائط المفضلة</button>
+          <button type="button" class="pill-tab active" data-fav="all" onclick="app.switchFavTab('all')">الكل</button>
+          <button type="button" class="pill-tab" data-fav="books" onclick="app.switchFavTab('books')">الكتب المفضلة</button>
+          <button type="button" class="pill-tab" data-fav="articles" onclick="app.switchFavTab('articles')">المقالات المفضلة</button>
+          <button type="button" class="pill-tab" data-fav="maps" onclick="app.switchFavTab('maps')">الخرائط المفضلة</button>
         </div>
       </div>
       <div id="favorites-grid" class="cards-grid"></div>
@@ -254,17 +255,17 @@
           </div>
         </div>
 
-        <button class="btn-create-big" onclick="app.openCreateMenuModal()" title="إنشاء عمل جديد">
+        <button type="button" class="btn-create-big" onclick="app.openCreateMenuModal()" title="إنشاء عمل جديد">
           <span class="plus-symbol">+</span>
           <span>إنشاء جديد</span>
         </button>
       </div>
 
       <div class="pill-tabs library-tabs">
-        <button class="pill-tab active" data-lib="all" onclick="app.switchLibraryTab('all')">الكل</button>
-        <button class="pill-tab" data-lib="books" onclick="app.switchLibraryTab('books')">كُتُبي</button>
-        <button class="pill-tab" data-lib="articles" onclick="app.switchLibraryTab('articles')">مَقالاتي</button>
-        <button class="pill-tab" data-lib="maps" onclick="app.switchLibraryTab('maps')">خَرائطي</button>
+        <button type="button" class="pill-tab active" data-lib="all" onclick="app.switchLibraryTab('all')">الكل</button>
+        <button type="button" class="pill-tab" data-lib="books" onclick="app.switchLibraryTab('books')">كُتُبي</button>
+        <button type="button" class="pill-tab" data-lib="articles" onclick="app.switchLibraryTab('articles')">مَقالاتي</button>
+        <button type="button" class="pill-tab" data-lib="maps" onclick="app.switchLibraryTab('maps')">خَرائطي</button>
       </div>
 
       <div id="library-grid" class="cards-grid"></div>
@@ -284,7 +285,7 @@
 
     <!-- ١٠. الملف الشخصي العام للكاتب -->
     <section id="page-profile" class="page">
-      <button class="btn-back" onclick="app.goBack()">رجوع</button>
+      <button type="button" class="btn-back" onclick="app.goBack()">رجوع</button>
       <div class="profile-card">
         <div class="profile-cover" id="profile-cover-display"></div>
         <div class="profile-body">
@@ -319,10 +320,10 @@
       </div>
 
       <div class="pill-tabs" style="margin-top:16px;">
-        <button class="pill-tab active" data-prof="all" onclick="app.switchProfileTab('all')">الكل</button>
-        <button class="pill-tab" data-prof="books" onclick="app.switchProfileTab('books')">الكتب</button>
-        <button class="pill-tab" data-prof="articles" onclick="app.switchProfileTab('articles')">المقالات</button>
-        <button class="pill-tab" data-prof="maps" onclick="app.switchProfileTab('maps')">الخرائط</button>
+        <button type="button" class="pill-tab active" data-prof="all" onclick="app.switchProfileTab('all')">الكل</button>
+        <button type="button" class="pill-tab" data-prof="books" onclick="app.switchProfileTab('books')">الكتب</button>
+        <button type="button" class="pill-tab" data-prof="articles" onclick="app.switchProfileTab('articles')">المقالات</button>
+        <button type="button" class="pill-tab" data-prof="maps" onclick="app.switchProfileTab('maps')">الخرائط</button>
       </div>
       <div id="profile-works-grid" class="cards-grid"></div>
     </section>
@@ -330,14 +331,14 @@
     <!-- ١١. قارئ الكتب التفاعلي -->
     <section id="page-reader" class="page">
       <div class="reader-topbar">
-        <button class="btn-back" onclick="app.goBack()">رجوع</button>
+        <button type="button" class="btn-back" onclick="app.goBack()">رجوع</button>
         <div class="reader-tools">
-          <button class="btn-sm" onclick="app.changeReaderFont(-2)">أ-</button>
-          <button class="btn-sm" onclick="app.changeReaderFont(2)">أ+</button>
-          <button class="btn-sm" onclick="app.toggleSepiaMode()">وضع الورق</button>
-          <button class="btn-sm" id="reader-map-loc-btn" onclick="app.openEventLocationModal()">موقع الأحداث</button>
-          <button class="btn-primary-sm" onclick="app.openWorldLoreModal()">معلومات العالم</button>
-          <button class="btn-sm hidden" id="reader-add-page-btn" onclick="app.openAddPageModal()">+ إضافة صفحة</button>
+          <button type="button" class="btn-sm" onclick="app.changeReaderFont(-2)">أ-</button>
+          <button type="button" class="btn-sm" onclick="app.changeReaderFont(2)">أ+</button>
+          <button type="button" class="btn-sm" onclick="app.toggleSepiaMode()">وضع الورق</button>
+          <button type="button" class="btn-sm" id="reader-map-loc-btn" onclick="app.openEventLocationModal()">موقع الأحداث</button>
+          <button type="button" class="btn-primary-sm" onclick="app.openWorldLoreModal()">معلومات العالم</button>
+          <button type="button" class="btn-sm hidden" id="reader-add-page-btn" onclick="app.openAddPageModal()">+ إضافة صفحة</button>
         </div>
       </div>
 
@@ -355,8 +356,8 @@
       </article>
 
       <div class="reader-nav-footer">
-        <button class="btn-outline" id="btn-prev-page" onclick="app.turnPage(-1)">الصفحة السابقة</button>
-        <button class="btn-primary" id="btn-next-page" onclick="app.turnPage(1)">الصفحة التالية</button>
+        <button type="button" class="btn-outline" id="btn-prev-page" onclick="app.turnPage(-1)">الصفحة السابقة</button>
+        <button type="button" class="btn-primary" id="btn-next-page" onclick="app.turnPage(1)">الصفحة التالية</button>
       </div>
 
       <div class="comments-section" id="reader-comments-section"></div>
@@ -365,35 +366,34 @@
     <!-- ١٢. استوديو الخريطة التفاعلي -->
     <section id="page-map-studio" class="page">
       <div class="studio-header">
-        <button class="btn-back" onclick="app.goBack()">رجوع</button>
+        <button type="button" class="btn-back" onclick="app.goBack()">رجوع</button>
         <input type="text" id="map-title-input" class="studio-title-input" placeholder="عنوان الخريطة..." />
         <div class="studio-main-actions">
           <span id="map-autosave-badge" class="autosave-badge hidden">تم الحفظ تلقائياً ✓</span>
-          <button class="btn-sm" onclick="app.exportMapPNG()">تصدير صورة PNG</button>
-          <button class="btn-primary-sm" id="save-map-btn" onclick="app.saveMap()">حفظ الخريطة</button>
+          <button type="button" class="btn-sm" onclick="app.exportMapPNG()">تصدير صورة PNG</button>
+          <button type="button" class="btn-primary-sm" id="save-map-btn" onclick="app.saveMap()">حفظ الخريطة</button>
         </div>
       </div>
 
       <div class="map-top-sections">
-        <button class="map-sec-btn active" data-msec="canvas" onclick="app.switchMapPanel('canvas')">لوحة الخريطة</button>
-        <button class="map-sec-btn" data-msec="characters" onclick="app.switchMapPanel('characters')">الشخصيات (<span id="count-chars">0</span>/30)</button>
-        <button class="map-sec-btn" data-msec="events" onclick="app.switchMapPanel('events')">الْأَحْداث (<span id="count-events">0</span>/20)</button>
-        <button class="map-sec-btn" data-msec="cities" onclick="app.switchMapPanel('cities')">المدن (<span id="count-cities">0</span>/15)</button>
-        <button class="map-sec-btn" data-msec="details" onclick="app.switchMapPanel('details')">التفاصيل</button>
+        <button type="button" class="map-sec-btn active" data-msec="canvas" onclick="app.switchMapPanel('canvas')">لوحة الخريطة</button>
+        <button type="button" class="map-sec-btn" data-msec="characters" onclick="app.switchMapPanel('characters')">الشخصيات (<span id="count-chars">0</span>/30)</button>
+        <button type="button" class="map-sec-btn" data-msec="events" onclick="app.switchMapPanel('events')">الْأَحْداث (<span id="count-events">0</span>/20)</button>
+        <button type="button" class="map-sec-btn" data-msec="cities" onclick="app.switchMapPanel('cities')">المدن (<span id="count-cities">0</span>/15)</button>
+        <button type="button" class="map-sec-btn" data-msec="details" onclick="app.switchMapPanel('details')">التفاصيل</button>
       </div>
 
-      <!-- اللوحة 1: مساحة الرسم -->
       <div id="map-panel-canvas" class="map-panel active">
         <div class="map-draw-toolbar" id="map-draw-toolbar">
-          <button class="tool-btn active" data-tool="brush" onclick="app.setMapTool('brush')">فرشاة</button>
-          <button class="tool-btn" data-tool="fill" onclick="app.setMapTool('fill')">دلو</button>
-          <button class="tool-btn" data-tool="eraser" onclick="app.setMapTool('eraser')">ممحاة</button>
+          <button type="button" class="tool-btn active" data-tool="brush" onclick="app.setMapTool('brush')">فرشاة</button>
+          <button type="button" class="tool-btn" data-tool="fill" onclick="app.setMapTool('fill')">دلو</button>
+          <button type="button" class="tool-btn" data-tool="eraser" onclick="app.setMapTool('eraser')">ممحاة</button>
           <input type="color" id="map-color-picker" value="#12453b" title="لون الرسم" />
           <label class="range-label">الحجم: <input type="range" id="map-brush-size" min="2" max="36" value="6" /></label>
           <label class="range-label">الأيقونة: <input type="range" id="map-icon-scale" min="70" max="180" value="100" />%</label>
-          <button class="tool-btn" onclick="app.zoomMap(0.15)">+</button>
-          <button class="tool-btn" onclick="app.zoomMap(-0.15)">-</button>
-          <button class="tool-btn" onclick="app.resetMapZoom()">توسيط</button>
+          <button type="button" class="tool-btn" onclick="app.zoomMap(0.15)">+</button>
+          <button type="button" class="tool-btn" onclick="app.zoomMap(-0.15)">-</button>
+          <button type="button" class="tool-btn" onclick="app.resetMapZoom()">توسيط</button>
         </div>
 
         <div class="canvas-viewport" id="canvas-viewport">
@@ -401,14 +401,14 @@
         </div>
 
         <div class="map-bottom-toolbar" id="map-bottom-toolbar">
-          <button class="tool-btn" data-tool="pan" onclick="app.setMapTool('pan')">
+          <button type="button" class="tool-btn" data-tool="pan" onclick="app.setMapTool('pan')">
             <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/></svg>
             سحب
           </button>
-          <button class="tool-btn" data-tool="border" onclick="app.setMapTool('border')">الحدود</button>
-          <button class="tool-btn" data-tool="city" onclick="app.openPinCreator('city')">+ مدينة</button>
-          <button class="tool-btn" data-tool="army" onclick="app.openPinCreator('army')">+ قادة وجيوش</button>
-          <button class="tool-btn" data-tool="event" onclick="app.openPinCreator('event')">+ حدث</button>
+          <button type="button" class="tool-btn" data-tool="border" onclick="app.setMapTool('border')">الحدود</button>
+          <button type="button" class="tool-btn" data-tool="city" onclick="app.openPinCreator('city')">+ مدينة</button>
+          <button type="button" class="tool-btn" data-tool="army" onclick="app.openPinCreator('army')">+ قادة وجيوش</button>
+          <button type="button" class="tool-btn" data-tool="event" onclick="app.openPinCreator('event')">+ حدث</button>
           <label class="tool-btn upload-label">
             رفع صورة خريطة
             <input type="file" accept="image/*" hidden onchange="app.handleImageCropUpload(event, 'map')" />
@@ -416,31 +416,27 @@
         </div>
       </div>
 
-      <!-- اللوحة 2: الشخصيات -->
       <div id="map-panel-characters" class="map-panel">
         <div class="panel-top-actions">
-          <button class="btn-primary-sm" id="add-char-btn" onclick="app.openCharacterForm()">+ إضافة شخصية</button>
+          <button type="button" class="btn-primary-sm" id="add-char-btn" onclick="app.openCharacterForm()">+ إضافة شخصية</button>
         </div>
         <div id="map-characters-list" class="cards-grid"></div>
       </div>
 
-      <!-- اللوحة 3: الْأَحْداث -->
       <div id="map-panel-events" class="map-panel">
         <div class="panel-top-actions">
-          <button class="btn-primary-sm" id="add-event-btn" onclick="app.openPinCreator('event')">+ إضافة حدث</button>
+          <button type="button" class="btn-primary-sm" id="add-event-btn" onclick="app.openPinCreator('event')">+ إضافة حدث</button>
         </div>
         <div id="map-events-list" class="cards-grid"></div>
       </div>
 
-      <!-- اللوحة 4: المدن -->
       <div id="map-panel-cities" class="map-panel">
         <div class="panel-top-actions">
-          <button class="btn-primary-sm" id="add-city-btn" onclick="app.openPinCreator('city')">+ إضافة مدينة</button>
+          <button type="button" class="btn-primary-sm" id="add-city-btn" onclick="app.openPinCreator('city')">+ إضافة مدينة</button>
         </div>
         <div id="map-cities-list" class="cards-grid"></div>
       </div>
 
-      <!-- اللوحة 5: تفاصيل العالم المقسمة إلى 4 أقسام متخصصة + قفل الحرق لصاحب الخريطة فقط -->
       <div id="map-panel-details" class="map-panel">
         <div class="lore-sections-grid">
           <div class="form-card">
@@ -485,7 +481,7 @@
       <div id="faq-list" class="faq-list"></div>
     </section>
 
-    <!-- ١٥. الشروط والأحكام وسياسة الخصوصية -->
+    <!-- ١٥. الشروط والأحكام -->
     <section id="page-terms" class="page">
       <h2 class="section-heading">الشروط والأحكام وسياسة الخصوصية وإخلاء المسؤولية</h2>
       <div class="legal-box">
@@ -524,7 +520,7 @@
         <div id="admin-target-dropdown" class="custom-select-wrap"></div>
         <input type="text" id="admin-broadcast-title" placeholder="عنوان الرسالة..." />
         <textarea id="admin-broadcast-body" rows="3" placeholder="نص الرسالة الإدارية..."></textarea>
-        <button class="btn-primary" onclick="app.sendAdminBroadcast()">إرسال الإشعار الآن</button>
+        <button type="button" class="btn-primary" onclick="app.sendAdminBroadcast()">إرسال الإشعار الآن</button>
       </div>
 
       <div class="admin-columns" style="margin-top:16px;display:grid;gap:16px;">
@@ -540,7 +536,7 @@
     </section>
   </main>
 
-  <!-- زر الاقتراحات والتبليغ السريع العائم -->
+  <!-- زر الاقتراحات العائم -->
   <button type="button" class="floating-feedback-btn" onclick="app.openFeedbackModal()">
     <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
     <span>اقترح ميزة أو بلّغ عن مشكلة</span>
@@ -551,16 +547,16 @@
     <div class="resume-content">
       <span id="resume-text">استئناف الجلسة السابقة...</span>
       <div class="resume-actions">
-        <button class="btn-primary-sm" onclick="app.executeResume()">رجّعني</button>
-        <button class="btn-sm" onclick="app.dismissResume()">إغلاق</button>
+        <button type="button" class="btn-primary-sm" onclick="app.executeResume()">رجّعني</button>
+        <button type="button" class="btn-sm" onclick="app.dismissResume()">إغلاق</button>
       </div>
     </div>
     <div class="resume-timer-bar" id="resume-timer-bar"></div>
   </div>
 
-  <!-- نافذة منبثقة موحدة مع زر إغلاق X واضح -->
-  <div id="app-modal" class="modal-backdrop hidden" onclick="if(event.target===this) app.closeModal()">
-    <div class="modal-box">
+  <!-- نافذة منبثقة موحدة -->
+  <div id="app-modal" class="modal-backdrop hidden">
+    <div class="modal-box" id="app-modal-container">
       <button type="button" class="modal-close-x" onclick="app.closeModal()" aria-label="إغلاق">×</button>
       <div id="app-modal-box"></div>
     </div>
@@ -569,11 +565,11 @@
   <!-- التذييل -->
   <footer class="site-footer">
     <div class="footer-links">
-      <button onclick="app.navigate('icons-guide')">دليل الأيقونات</button>
-      <button onclick="app.navigate('faq')">الأسئلة الشائعة</button>
-      <button onclick="app.navigate('terms')">الشروط والخصوصية</button>
-      <button onclick="app.navigate('support')">اتصل بالدعم</button>
-      <button onclick="app.openWhatsNewModal(true)">ما أَضَفْنا؟</button>
+      <button type="button" onclick="app.navigate('icons-guide')">دليل الأيقونات</button>
+      <button type="button" onclick="app.navigate('faq')">الأسئلة الشائعة</button>
+      <button type="button" onclick="app.navigate('terms')">الشروط والخصوصية</button>
+      <button type="button" onclick="app.navigate('support')">اتصل بالدعم</button>
+      <button type="button" onclick="app.openWhatsNewModal(true)">ما أَضَفْنا؟</button>
     </div>
     <div class="footer-founder">
       <a href="https://x.com/nrth7z?s=11" target="_blank" rel="noopener noreferrer" class="founder-x-link">
@@ -583,12 +579,11 @@
     </div>
   </footer>
 
-  <!-- صمام أمان مستقل لإخفاء الشاشة الافتتاحية فوراً -->
   <script>
     setTimeout(function () {
       var intro = document.getElementById("intro-overlay");
       if (intro) intro.classList.add("fade-out");
-    }, 1500);
+    }, 1400);
   </script>
   <script src="app.js"></script>
 </body>
