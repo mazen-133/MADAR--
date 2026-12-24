@@ -1,23 +1,3 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import {
-  getFirestore,
-  collection,
-  addDoc,
-  serverTimestamp
-} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-
-const firebaseConfig = {
-  projectId: "madr-platform"
-};
-
-let db = null;
-try {
-  const fbApp = initializeApp(firebaseConfig);
-  db = getFirestore(fbApp);
-} catch (e) {
-  console.warn("Firestore offline fallback active", e);
-}
-
 const ADMIN_EMAIL = "maznanzih529@gmail.com";
 const FEEDBACK_EMAIL = "maznh7080@gmail.com";
 
@@ -105,13 +85,13 @@ const FAQ_DATA = [
   ["ما هي منصة مَدار؟", "منصة عربية متخصصة في بناء عوالم الفانتازيا الضخمة والملاحم التاريخية وعوالم العصور الوسطى والقديمة وربطها بخرائط تفاعلية."],
   ["كيف أستعرض تفاصيل أي كتاب أو مقال قبل القراءة؟", "اضغط على صورة الغلاف أو العنوان أو الوصف في أي بطاقة، وستنتقل لصفحة التفاصيل الكاملة التي تعرض التصنيف والنبذة والتقييم والمفضلة."],
   ["هل يمكن للزائر استكشاف العوالم بدون تسجيل؟", "نعم، يمكن لأي زائر فتح العوالم الجاهزة، استعراض الخرائط، الضغط على الدبابيس، وقراءة الفصول بحرية، ويُطلب التسجيل فقط عند التفاعل أو الإنشاء."],
-  ["كيف أشارك رابط ملفي الشخصي في منصة X؟", "ادخل إلى ملفك الشخصي واضغط زر (نسخ رابط حسابي)، وسيُنسخ رابطك النظيف بصيغة #/@username."],
+  ["كيف أشارك رابط ملفي الشخصي في منصة X؟", "ادخل إلى ملفك الشخصي واضغط زر (نسخ رابط الحساب)، وسيُنسخ رابطك النظيف بصيغة #/@username."],
   ["ما الحد الأقصى لإنشاء الأعمال لكل حساب؟", "يحق لكل حساب إنشاء 3 كتب كحد أقصى، و5 مقالات، و3 خرائط تفاعلية."],
   ["كيف أكتسب نقاط الخبرة؟", "تُحتسب الخبرة من القراءة والتفاعل النشط داخل المنصة (+3 XP كل 15 دقيقة من التواجد الفعلي)."],
   ["كيف يعمل نظام التقييم من 5 نجوم والمراجعات؟", "يمكن تقييم الأعمال من 1 إلى 5 نجوم (أحمر للضعيف، أصفر للمتوسط، أخضر للممتاز)، وتُتاح كتابة المراجعات النصية لأصحاب المستوى 25 فأعلى."],
   ["كيف تعمل الدوائر الثلاث في لائحة المتصدرين؟", "تُخلّد أول 3 حسابات تصل للمستوى 60 في ثلاث دوائر ثابتة لا تتغير أبداً، بينما تتنافس بقية الحسابات من المركز 4 إلى 99."],
   ["ما هي ميزة الذاكرة الذكية (رجّعني)؟", "تتذكر آخر صفحة كنت تقرأها أو مسودة كنت تكتبها وتعرض لك شريطاً لمدة 30 ثانية يعيدك إليها بنقرة واحدة."],
-  ["كيف أضيف عنوان فصل جديد داخل الكتاب؟", "عند إضافة صفحة جديدة لكتابك، فعّل خيار (بدء فصل جديد بعنوان) واكتب عنوان الفصل بشكل اختياري."],
+  ["كيف أضيف عنوان فصل جديد داخل الكتاب؟", "عند إضافة صفحة جديدة لكتابك، فعّل خيار (بدء فصل جديد وإضافة عنوان) واكتب عنوان الفصل بشكل اختياري."],
   ["كيف أستخدم شريط تنسيق الكاتب؟", "أثناء كتابة صفحة كتاب أو مقال، استخدم أزرار التنسيق لإضافة عنوان رئيسي، عنوان فرعي، أو اقتباس أدبي."],
   ["كيف أمنع حرق أحداث روايتي على القرّاء؟", "من تبويب (التفاصيل) في الخريطة (لصاحب الخريطة فقط) اختر: مفتوح للجميع، أو يفتح بعد إنهاء الكتاب، أو مقفل لمنع الحرق."],
   ["كيف أصدّر خريطتي كصورة؟", "من شريط استوديو الخريطة اضغط (تصدير صورة PNG) وستُحمّل فوراً مع ختم حقوق منصة مَدار."],
@@ -128,70 +108,68 @@ const ICONS_GUIDE = [
   { name: "الْأَحْداث التاريخية", desc: "توثيق المعارك والتحالفات والتتويج والسلالات." }
 ];
 
-// إنشاء صورة خريطة مرسومة عالية الجودة للعالم التجريبي الجاهز للاستكشاف
 function generateDemoMapImage() {
-  const c = document.createElement("canvas");
-  c.width = 1000;
-  c.height = 620;
-  const ctx = c.getContext("2d");
+  try {
+    const c = document.createElement("canvas");
+    c.width = 1000;
+    c.height = 620;
+    const ctx = c.getContext("2d");
 
-  ctx.fillStyle = "#e8dec8";
-  ctx.fillRect(0, 0, 1000, 620);
+    ctx.fillStyle = "#e8dec8";
+    ctx.fillRect(0, 0, 1000, 620);
 
-  // بحر داخلي وخلجان
-  ctx.fillStyle = "#cad8d4";
-  ctx.beginPath();
-  ctx.moveTo(0, 420);
-  ctx.quadraticCurveTo(280, 360, 520, 470);
-  ctx.quadraticCurveTo(780, 560, 1000, 440);
-  ctx.lineTo(1000, 620);
-  ctx.lineTo(0, 620);
-  ctx.closePath();
-  ctx.fill();
-
-  // تضاريس القارة الشمالية
-  ctx.fillStyle = "#d9ccb2";
-  ctx.strokeStyle = "#12453b";
-  ctx.lineWidth = 3;
-  ctx.beginPath();
-  ctx.moveTo(110, 110);
-  ctx.lineTo(420, 85);
-  ctx.lineTo(680, 140);
-  ctx.lineTo(860, 220);
-  ctx.lineTo(790, 380);
-  ctx.lineTo(520, 350);
-  ctx.lineTo(240, 340);
-  ctx.lineTo(120, 240);
-  ctx.closePath();
-  ctx.fill();
-  ctx.stroke();
-
-  // حدود الممالك المتقطعة
-  ctx.save();
-  ctx.setLineDash([12, 8]);
-  ctx.strokeStyle = "#8b2635";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  ctx.moveTo(470, 95);
-  ctx.lineTo(490, 350);
-  ctx.stroke();
-  ctx.restore();
-
-  // رموز الجبال
-  ctx.fillStyle = "#5c492e";
-  [[310, 170], [340, 160], [370, 175], [610, 210], [640, 200]].forEach(([mx, my]) => {
+    ctx.fillStyle = "#cad8d4";
     ctx.beginPath();
-    ctx.moveTo(mx, my - 18);
-    ctx.lineTo(mx + 14, my + 8);
-    ctx.lineTo(mx - 14, my + 8);
+    ctx.moveTo(0, 420);
+    ctx.quadraticCurveTo(280, 360, 520, 470);
+    ctx.quadraticCurveTo(780, 560, 1000, 440);
+    ctx.lineTo(1000, 620);
+    ctx.lineTo(0, 620);
     ctx.closePath();
     ctx.fill();
-  });
 
-  return c.toDataURL("image/png");
+    ctx.fillStyle = "#d9ccb2";
+    ctx.strokeStyle = "#12453b";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(110, 110);
+    ctx.lineTo(420, 85);
+    ctx.lineTo(680, 140);
+    ctx.lineTo(860, 220);
+    ctx.lineTo(790, 380);
+    ctx.lineTo(520, 350);
+    ctx.lineTo(240, 340);
+    ctx.lineTo(120, 240);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.save();
+    ctx.setLineDash([12, 8]);
+    ctx.strokeStyle = "#8b2635";
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(470, 95);
+    ctx.lineTo(490, 350);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.fillStyle = "#5c492e";
+    [[310, 170], [340, 160], [370, 175], [610, 210], [640, 200]].forEach(([mx, my]) => {
+      ctx.beginPath();
+      ctx.moveTo(mx, my - 18);
+      ctx.lineTo(mx + 14, my + 8);
+      ctx.lineTo(mx - 14, my + 8);
+      ctx.closePath();
+      ctx.fill();
+    });
+
+    return c.toDataURL("image/png");
+  } catch (e) {
+    return "";
+  }
 }
 
-// تهيئة عالم تجريبي جاهز للاستكشاف (Demo World) للزوار بدون إضافة أي حسابات وهمية في لائحة المتصدرين
 function ensureDemoWorldsSeeded() {
   if (localStorage.getItem("madar_demo_v4")) return;
 
@@ -375,7 +353,7 @@ function formatDate(ts) {
       return new Intl.DateTimeFormat("ar-SA-u-ca-islamic", { year: "numeric", month: "short", day: "numeric" }).format(date);
     }
     return new Intl.DateTimeFormat(state.lang === "ar" ? "ar-SA" : "en-US", { year: "numeric", month: "short", day: "numeric" }).format(date);
-  } catch {
+  } catch (e) {
     return date.toLocaleDateString();
   }
 }
@@ -438,7 +416,6 @@ function defaultAvatarSVG(letter = "م") {
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 
-// خبرة القارئ والتفاعل النشط فقط (تم إيقاف نقاط النشر مؤقتاً بناءً على طلبك)
 function awardReaderXP(username, amount) {
   const user = state.users.find(u => u.username === username);
   if (!user || user.xp >= 35000) return;
@@ -491,7 +468,6 @@ window.onTurnstileSuccess = function (token) {
   state.humanVerified = Boolean(token);
 };
 
-// التناوب كل 30 ثانية بين دلو الحبر والكتاب الطائر (24FPS)
 function startLogoAnimations() {
   const logoEl = document.getElementById("brand-logo");
   const inkEl = document.getElementById("ink-spill-layer");
@@ -584,7 +560,6 @@ const app = {
     this.checkSmartResume();
     startLogoAnimations();
 
-    // دعم الروابط المباشرة لملف الكاتب (#/@username)
     this.handleHashRouting();
     window.addEventListener("hashchange", () => this.handleHashRouting());
 
@@ -597,13 +572,11 @@ const app = {
     setTimeout(() => {
       const intro = document.getElementById("intro-overlay");
       if (intro) intro.classList.add("fade-out");
-      // إظهار نافذة «ما أَضَفْنا؟» عند الدخول ما لم يفعّل المستخدم خيار عدم الإظهار
       if (!localStorage.getItem("madar_hide_whatsnew_v4")) {
         this.openWhatsNewModal(false);
       }
     }, 1500);
 
-    // خبرة القارئ النشط (+3 XP كل 15 دقيقة من التواجد الفعلي)
     let activeSeconds = 0;
     let lastTick = Date.now();
     setInterval(() => {
@@ -1064,7 +1037,6 @@ const app = {
     this.openModal(`<h2>الإشعارات والرسائل</h2><div style="margin-top:12px;">${listHTML}</div>`);
   },
 
-  // الصفحة الرئيسية (مع خيار «الكل» + الفرز والتصفية الخاصة)
   switchHomeTab(sub) {
     state.homeSubTab = sub;
     document.querySelectorAll("#home-subtabs .pill-tab").forEach(b => b.classList.toggle("active", b.dataset.sub === sub));
@@ -1147,7 +1119,6 @@ const app = {
     }
   },
 
-  // بطاقات الكتب والمقالات والخرائط: الضغط على الصورة أو الوصف يفتح صفحة التفاصيل المستقلة
   renderBookCard(b, showOwnerControls = false) {
     const liked = state.currentUser && b.likes.includes(state.currentUser.username);
     const faved = state.favorites.books.includes(b.id);
@@ -1244,7 +1215,6 @@ const app = {
     `;
   },
 
-  // صفحة التفاصيل المستقلة عند الضغط على صورة أو وصف أي كتاب/مقال/خريطة
   openWorkDetails(kind, id) {
     const item = state[kind].find(x => x.id === id);
     if (!item) return;
@@ -1292,7 +1262,6 @@ const app = {
             <button type="button" class="action-chip" onclick="app.reportWork('${kind}','${item.title}')">إبلاغ</button>
           </div>
 
-          <!-- نظام التقييم من 5 نجوم + المراجعة الحصرية للمستوى 25+ -->
           <div class="form-card" style="margin-top:12px;">
             <h4>قيّم هذا العمل من 5 نجوم</h4>
             <div class="star-picker">
@@ -1357,7 +1326,6 @@ const app = {
     this.openWorkDetails(kind, id);
   },
 
-  // صفحة المقالات وقارئ المقالات كصفحة كاملة
   renderArticles() {
     const grid = document.getElementById("articles-grid");
     let list = [...state.articles];
@@ -1377,7 +1345,6 @@ const app = {
     if (!art) return;
     state.activeArticleId = artId;
 
-    // تقسيم المقال تلقائياً إلى صفحات مريحة للقراءة (500 حرف لكل صفحة)
     const chunks = [];
     const fullText = art.content || "";
     for (let i = 0; i < fullText.length; i += 500) {
@@ -1422,7 +1389,6 @@ const app = {
     this.renderArticleReaderPage();
   },
 
-  // شريط تنسيق النصوص للكاتب
   renderFormattingToolbar(textareaId) {
     return `
       <div class="editor-format-toolbar">
@@ -1445,7 +1411,6 @@ const app = {
     ta.focus();
   },
 
-  // موسوعة العوالم (مع خيار «الكل»)
   switchEncycTab(tab) {
     state.encycSubTab = tab;
     state.encycFilterVal = "all";
@@ -1602,7 +1567,6 @@ const app = {
     this.openEncycDetails(mapId, kind, itemId);
   },
 
-  // لائحة المتصدرين
   renderLeaderboard() {
     const podiumBox = document.getElementById("podium-circles");
     const listBox = document.getElementById("leaderboard-list");
@@ -1643,7 +1607,6 @@ const app = {
     }).join("") || `<div class="empty-state">لا يوجد متنافسون في اللائحة بعد. ابدأ القراءة والتفاعل لتتصدر!</div>`;
   },
 
-  // المفضلة (مع خيار «الكل»)
   switchFavTab(tab) {
     state.favSubTab = tab;
     document.querySelectorAll("[data-fav]").forEach(b => b.classList.toggle("active", b.dataset.fav === tab));
@@ -1684,7 +1647,6 @@ const app = {
     if (state.currentPage === "favorites") this.renderFavorites();
   },
 
-  // مكتبتي (بدون عبارة الهدف 35,000 وبدون تكرار حد أقصى في الأزرار السفلية + خيار الكل)
   switchLibraryTab(tab) {
     state.libSubTab = tab;
     document.querySelectorAll("[data-lib]").forEach(b => b.classList.toggle("active", b.dataset.lib === tab));
@@ -1918,7 +1880,6 @@ const app = {
     this.renderLibrary();
   },
 
-  // أداة القص التفاعلية البصرية المتكاملة (سحب مباشر + تقريب + شبكة قص)
   handleImageCropUpload(event, targetType) {
     const file = event.target.files?.[0];
     if (!file) return;
@@ -2015,7 +1976,6 @@ const app = {
     reader.readAsDataURL(file);
   },
 
-  // الملف الشخصي العام للكاتب + رابط المشاركة النظيف + شريط الخبرة للجميع
   openCreatorProfile(username) {
     const user = state.users.find(u => u.username === username);
     if (!user) return;
@@ -2118,7 +2078,6 @@ const app = {
     this.openCreatorProfile(u.username);
   },
 
-  // التفاعلات
   toggleLike(kind, id) {
     if (!this.requireAuth()) return;
     const item = state[kind].find(x => x.id === id);
@@ -2239,7 +2198,6 @@ const app = {
     this.renderCommentsBox(kind, itemId, containerId, ownerBadgeLabel);
   },
 
-  // قارئ الكتب التفاعلي
   openReader(bookId, pageIdx = 0) {
     const book = state.books.find(b => b.id === bookId);
     if (!book) return;
@@ -2389,7 +2347,6 @@ const app = {
     `);
   },
 
-  // استوديو الخريطة + الحفظ التلقائي المستمر + قفل التحكم بالحرق على صاحب الخريطة فقط
   openMapStudio(mapId) {
     state.activeMapId = mapId;
     this.navigate("map-studio");
@@ -2859,7 +2816,6 @@ const app = {
     if (!isSilentAutoSave) this.navigate("library");
   },
 
-  // البحث بالعناوين فقط (تم حذف البحث داخل النصوص والصفحات)
   performGlobalSearch() {
     const q = (document.getElementById("global-search-input")?.value || "").trim().toLowerCase();
     const typeF = state.searchTypeVal;
@@ -2918,7 +2874,6 @@ const app = {
     grid.innerHTML = results.map(r => r.html).join("") || `<div class="empty-state">لا توجد عناوين مطابقة لبحثك.</div>`;
   },
 
-  // قسم: كيف تبدأ؟ شروحات تفاعلية مصوّرة مطابقة تماماً للموقع
   selectHowToDemo(stepIdx, btnEl) {
     if (btnEl) {
       document.querySelectorAll("#howto-tabs .pill-tab").forEach(b => b.classList.remove("active"));
@@ -2931,7 +2886,7 @@ const app = {
       `
         <span class="mock-step-badge">الخطوة الأولى: إنشاء حساب في ثوانٍ</span>
         <h4>اضغط على زر «دخول / حساب جديد» في أعلى الشاشة</h4>
-        <p style="font-size:0.9rem;color:var(--text-muted);">يمكنك الدخول فوراً عبر Google بضغطة زر أو تسجيل اسم مستخدم فريدخاص بك لتحصل على رابط ملفك الشخصي.</p>
+        <p style="font-size:0.9rem;color:var(--text-muted);">يمكنك الدخول فوراً عبر Google بضغطة زر أو تسجيل اسم مستخدم فريد خاص بك لتحصل على رابط ملفك الشخصي.</p>
         <div class="mock-ui-frame">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <span class="brand-logo" style="font-size:1.5rem;">مَدار</span>
@@ -2972,18 +2927,22 @@ const app = {
             <span class="fmt-btn">خط عريض</span>
             <span class="fmt-btn">اقتباس</span>
           </div>
-          <div style="font-size:0.86rem;color:var(--accent);font-weight:700;">✓ الخريطة المرتبطة: أطلس قارة لوناريس</div>
+          <div style="font-size:0.86rem;color:var(--accent);font-weight:700;">✓ الخريطة المرتبطة: أطلس قارة لوناريس وممالك العرش القديم</div>
         </div>
       `,
       `
         <span class="mock-step-badge">الخطوة الرابعة: تتبع موقع الأحداث أثناء القراءة</span>
-        <h4>أثناء قراءة أي كتاب، اضغط على زر «موقع الأحداث» في شريط القارئ</h4>
-        <p style="font-size:0.9rem;color:var(--text-muted);">تُفتح لك خريطة العالم فوراً وتنبض نقطة حمراء على المدينة أو ساحة المعركة التي تقرأ عنها الآن.</p>
+        <h4>داخل قارئ الكتاب اضغط زر «موقع الأحداث»</h4>
+        <p style="font-size:0.9rem;color:var(--text-muted);">ستظهر لك نافذة مصغرة تعرض الخريطة مع نبضة حمراء تحدد مكان المعركة أو المدينة التي تقرأ عنها الآن.</p>
         <div class="mock-ui-frame">
-          <div style="display:flex;gap:6px;justify-content:flex-end;">
-            <span class="btn-sm">موقع الأحداث</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+            <span class="btn-sm">أ-</span>
+            <span class="btn-sm">أ+</span>
+            <span class="btn-sm">وضع الورق</span>
+            <span class="btn-sm" style="border-color:var(--accent);color:var(--accent);">موقع الأحداث</span>
             <span class="btn-primary-sm">معلومات العالم</span>
           </div>
+          <div style="font-size:0.84rem;color:var(--text-muted);">الموقع المذكور في هذه الصفحة: معركة معبر الرماد</div>
         </div>
       `
     ];
@@ -2991,87 +2950,122 @@ const app = {
     stage.innerHTML = demos[stepIdx] || demos[0];
   },
 
-  // نافذة «ما أَضَفْنا؟» مع زر «لا تظهر لي مجدداً»
-  openWhatsNewModal(manualOpen = false) {
-    this.openModal(`
-      <h2>ما أَضَفْنا في تحديث مَدار الجديد؟</h2>
-      <ul style="margin:12px 20px;line-height:1.95;font-size:0.94rem;">
-        <li><strong>صفحة تفاصيل مستقلة للأعمال:</strong> اضغط على صورة أو وصف أي كتاب أو مقال لاستعراض تصنيفه ونبذته وتقييمه والمفضلة قبل بدء القراءة.</li>
-        <li><strong>عالم تجريبي متكامل:</strong> استكشف قارة لوناريس ومعاركها وسلالاتها فوراً بدون الحاجة لتسجيل دخول مسبق.</li>
-        <li><strong>تقييم 5 نجوم والمراجعات الحصرية:</strong> تقييم لوني دقيق (أحمر / أصفر / أخضر) مع مراجعات أدبية لأصحاب المستوى 25 فأعلى.</li>
-        <li><strong>قارئ مقالات متكامل وشريط تنسيق الكاتب:</strong> قراءة المقالات بصفحات كاملة مع أدوات العناوين والاقتباس وفصول الكتب الاختيارية.</li>
-        <li><strong>تقسيم تفاصيل العالم وأداة القص البصرية:</strong> 4 أقسام متخصصة لتاريخ العالم وسلالاته، وقص بصري حي للصور.</li>
-      </ul>
-      ${!manualOpen ? `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:10px;border-top:1px solid var(--border-color);">
-          <button type="button" class="btn-sm" onclick="localStorage.setItem('madar_hide_whatsnew_v4','1');app.closeModal()">لا تظهر لي مجدداً</button>
-          <button type="button" class="btn-primary-sm" onclick="app.closeModal()">ابدأ الاستكشاف</button>
-        </div>
-      ` : ""}
-    `);
-  },
-
-  // زر الاقتراحات والتبليغ السريع العائم -> يُرسل لقاعدة البيانات ويوجه لإيميلك maznh7080@gmail.com
   openFeedbackModal() {
+    this._feedbackTypeVal = "اقتراح ميزة جديدة";
     this.openModal(`
       <h2>اقترح ميزة أو بلّغ عن مشكلة</h2>
-      <p style="font-size:0.86rem;color:var(--text-muted);margin:6px 0 12px;">تصل رسالتك مباشرة إلى بريد مؤسس المنصة (${FEEDBACK_EMAIL}) ولوحة الإدارة:</p>
+      <p style="font-size:0.86rem;color:var(--text-muted);margin:6px 0 12px;">تُرسل رسالتك مباشرة إلى فريق التطوير وإيميل الدعم (${FEEDBACK_EMAIL}).</p>
       <div class="form-card">
-        <div id="fb-type-dropdown" class="custom-select-wrap" style="width:100%;"></div>
-        <textarea id="fb-message" rows="4" placeholder="اكتب اقتراحك أو تفاصيل المشكلة التي واجهتك..."></textarea>
-        <button type="button" class="btn-primary" onclick="app.submitQuickFeedback()">إرسال الآن</button>
+        <div id="feedback-type-dropdown" class="custom-select-wrap" style="width:100%;"></div>
+        <input type="text" id="fb-title" placeholder="عنوان مختصر..." />
+        <textarea id="fb-body" rows="4" placeholder="اشرح فكرتك أو المشكلة التي واجهتك بالتفصيل..."></textarea>
+        <button type="button" class="btn-primary" onclick="app.submitFeedback()">إرسال الآن</button>
       </div>
     `);
-    this._fbTypeVal = "اقتراح ميزة جديدة";
-    this.renderCustomDropdown("fb-type-dropdown", [
+
+    this.renderCustomDropdown("feedback-type-dropdown", [
       { value: "اقتراح ميزة جديدة", label: "اقتراح ميزة جديدة" },
-      { value: "التبليغ عن مشكلة تقنية", label: "التبليغ عن مشكلة تقنية" }
-    ], this._fbTypeVal, val => { this._fbTypeVal = val; });
+      { value: "التبليغ عن مشكلة تقنية", label: "التبليغ عن مشكلة تقنية" },
+      { value: "ملاحظة على التصميم والتجربة", label: "ملاحظة على التصميم والتجربة" }
+    ], this._feedbackTypeVal, val => { this._feedbackTypeVal = val; });
   },
 
-  async submitQuickFeedback() {
-    const msg = document.getElementById("fb-message")?.value.trim();
-    if (!msg) return alert("يرجى كتابة نص الرسالة أولاً.");
+  submitFeedback() {
+    const title = document.getElementById("fb-title")?.value.trim();
+    const body = document.getElementById("fb-body")?.value.trim();
+    if (!title || !body) return alert("يرجى كتابة العنوان والتفاصيل.");
 
-    const senderName = state.currentUser ? `${state.currentUser.nickname} (@${state.currentUser.username})` : "زائر";
-    const senderEmail = state.currentUser ? state.currentUser.email : "زائر بدون بريد";
-
+    const sender = state.currentUser ? `${state.currentUser.nickname} (${state.currentUser.email})` : "زائر";
     state.supportMsgs.unshift({
-      name: senderName,
-      email: senderEmail,
-      subject: `[${this._fbTypeVal}] → ${FEEDBACK_EMAIL}`,
-      message: msg,
+      id: "fb-" + Date.now(),
+      name: sender,
+      email: FEEDBACK_EMAIL,
+      subject: `[${this._feedbackTypeVal}] ${title}`,
+      message: body,
       createdAt: Date.now()
     });
     saveAllState();
 
-    if (db) {
-      try {
-        await addDoc(collection(db, "feedback_and_support"), {
-          targetEmail: FEEDBACK_EMAIL,
-          type: this._fbTypeVal,
-          senderName,
-          senderEmail,
-          message: msg,
-          createdAt: serverTimestamp()
-        });
-      } catch (err) {
-        console.warn("Firestore feedback sync fallback", err);
-      }
-    }
-
-    const mailSubject = encodeURIComponent(`مَدار - ${this._fbTypeVal}`);
-    const mailBody = encodeURIComponent(`المرسل: ${senderName}\nالبريد: ${senderEmail}\n\nالتفاصيل:\n${msg}`);
-    window.open(`mailto:${FEEDBACK_EMAIL}?subject=${mailSubject}&body=${mailBody}`, "_blank");
+    const mailtoUrl = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent(`[مَدار - ${this._feedbackTypeVal}] ${title}`)}&body=${encodeURIComponent(`المرسل: ${sender}\n\n${body}`)}`;
+    const link = document.createElement("a");
+    link.href = mailtoUrl;
+    link.click();
 
     this.closeModal();
-    alert("تم حفظ رسالتك وتوجيهها إلى بريد الإدارة بنجاح.");
+    alert("تم استلام رسالتك بنجاح وتوجيهها إلى فريق مَدار.");
   },
 
-  // الإبلاغ والدعم والإدارة
+  openWhatsNewModal(forceShow = false) {
+    if (!forceShow && localStorage.getItem("madar_hide_whatsnew_v4")) return;
+    this.openModal(`
+      <h2>ما أَضَفْنا في هذا التحديث؟</h2>
+      <ul style="margin:12px 18px;line-height:1.9;">
+        <li><strong>صفحة تفاصيل مستقلة:</strong> اضغط على صورة أو وصف أي كتاب أو مقال أو خريطة لمعاينة التصنيف والنبذة والتقييم.</li>
+        <li><strong>نظام التقييم من 5 نجوم والمراجعات:</strong> تقييم بصري ذكي (أحمر / أصفر / أخضر) ومراجعات نقدية حصرية للمستوى 25 فأعلى.</li>
+        <li><strong>شروحات «كيف تبدأ؟» التفاعلية:</strong> محاكاة بصرية كاملة بأزرار المنصة الحقيقية في الصفحة الرئيسية.</li>
+        <li><strong>أداة القص البصرية التفاعلية:</strong> سحب وتكبير الصور بإصبعك أو المؤشر قبل اعتماد الغلاف أو الصورة الشخصية.</li>
+        <li><strong>شريط تنسيق الكاتب وإضافة الفصول:</strong> تنسيق العناوين والاقتباسات وفتح فصول جديدة داخل الكتب.</li>
+      </ul>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:12px;cursor:pointer;">
+        <input type="checkbox" id="dont-show-whatsnew" />
+        <span>عدم الإظهار مجدداً</span>
+      </label>
+      <button type="button" class="btn-primary" style="margin-top:12px;width:100%;" onclick="app.confirmWhatsNewClose()">حسناً، فهمت</button>
+    `);
+  },
+
+  confirmWhatsNewClose() {
+    const chk = document.getElementById("dont-show-whatsnew");
+    if (chk && chk.checked) localStorage.setItem("madar_hide_whatsnew_v4", "1");
+    this.closeModal();
+  },
+
+  checkSmartResume() {
+    const raw = localStorage.getItem("madar_resume_state");
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    const banner = document.getElementById("resume-banner");
+    const textEl = document.getElementById("resume-text");
+    const timerBar = document.getElementById("resume-timer-bar");
+
+    if (data.type === "read") {
+      textEl.textContent = `كنت تقرأ «${data.bookTitle}» (صفحة ${(data.pageIndex || 0) + 1})`;
+    } else if (data.type === "draft_book" || data.type === "draft_article") {
+      textEl.textContent = `لديك مسودة غير منشورة: «${data.title}»`;
+    } else {
+      return;
+    }
+
+    this._resumeData = data;
+    banner.classList.remove("hidden");
+
+    let left = 30;
+    const iv = setInterval(() => {
+      left--;
+      timerBar.style.width = `${(left / 30) * 100}%`;
+      if (left <= 0) {
+        clearInterval(iv);
+        banner.classList.add("hidden");
+      }
+    }, 1000);
+  },
+
+  executeResume() {
+    const data = this._resumeData;
+    this.dismissResume();
+    if (!data) return;
+    if (data.type === "read") this.openReader(data.bookId, data.pageIndex || 0);
+    else if (data.type === "draft_book") { this.navigate("library"); this.openCreateBookModal(); }
+    else if (data.type === "draft_article") { this.navigate("library"); this.openCreateArticleModal(); }
+  },
+
+  dismissResume() {
+    document.getElementById("resume-banner").classList.add("hidden");
+  },
+
   reportWork(kind, title) {
     if (!this.requireAuth()) return;
-    const reason = prompt(`ما سبب الإبلاغ عن «${title}»؟`);
+    const reason = prompt(`سبب الإبلاغ عن «${title}»:`);
     if (!reason || !reason.trim()) return;
     state.reports.unshift({
       id: "rep-" + Date.now(),
@@ -3082,41 +3076,32 @@ const app = {
       createdAt: Date.now()
     });
     saveAllState();
-    alert("تم استلام بلاغك بنجاح وسيراجعه فريق الإدارة.");
+    alert("تم رفع البلاغ للإدارة للمراجعة.");
   },
 
-  async submitSupportForm(e) {
-    e.preventDefault();
+  submitSupportForm(event) {
+    event.preventDefault();
     if (document.getElementById("support-honeypot").value) return;
-    if (!state.humanVerified) return alert("يرجى إكمال التحقق الأمني (Turnstile) أولاً.");
-    if (Date.now() - state.lastSupportTime < 60000) return alert("يرجى الانتظار دقيقة واحدة بين كل رسالة وأخرى.");
+    if (Date.now() - state.lastSupportTime < 60000) return alert("يرجى الانتظار دقيقة قبل إرسال رسالة جديدة.");
+    if (!state.humanVerified && typeof turnstile !== "undefined") return alert("يرجى إكمال التحقق الأمني.");
 
+    state.lastSupportTime = Date.now();
     const name = document.getElementById("support-name").value.trim();
     const email = document.getElementById("support-email").value.trim();
     const subject = document.getElementById("support-subject").value.trim();
     const message = document.getElementById("support-message").value.trim();
 
-    state.lastSupportTime = Date.now();
-    state.supportMsgs.unshift({ name, email, subject: `${subject} → ${FEEDBACK_EMAIL}`, message, createdAt: Date.now() });
+    state.supportMsgs.unshift({
+      id: "sup-" + Date.now(),
+      name,
+      email,
+      subject,
+      message,
+      createdAt: Date.now()
+    });
     saveAllState();
-
-    if (db) {
-      try {
-        await addDoc(collection(db, "support_tickets"), {
-          targetEmail: FEEDBACK_EMAIL,
-          name,
-          email,
-          subject,
-          message,
-          createdAt: serverTimestamp()
-        });
-      } catch (err) {
-        console.warn("Firestore ticket fallback", err);
-      }
-    }
-
-    e.target.reset();
-    alert("تم إرسال رسالتك إلى فريق الدعم بنجاح.");
+    event.target.reset();
+    alert("تم استلام رسالتك بنجاح من قبل فريق دعم مَدار.");
   },
 
   renderAdminPanel() {
@@ -3124,19 +3109,13 @@ const app = {
       this.navigate("home");
       return;
     }
-    document.getElementById("admin-reports-list").innerHTML = state.reports.map(r => `
-      <div class="comment-item">
-        <strong>${r.title}</strong> (${r.kind}) - المُبلّغ: @${r.reporter}
-        <p>${r.reason}</p>
-      </div>
-    `).join("") || `<p>لا توجد بلاغات حالياً.</p>`;
+    document.getElementById("admin-support-list").innerHTML = state.supportMsgs.map(s => `
+      <div class="comment-item"><strong>${s.subject}</strong> - ${s.name} (${s.email})<p>${s.message}</p></div>
+    `).join("") || "<p>لا توجد رسائل دعم.</p>";
 
-    document.getElementById("admin-support-list").innerHTML = state.supportMsgs.map(m => `
-      <div class="comment-item">
-        <strong>${m.subject}</strong> - من: ${m.name} (${m.email})
-        <p>${m.message}</p>
-      </div>
-    `).join("") || `<p>لا توجد رسائل دعم حالياً.</p>`;
+    document.getElementById("admin-reports-list").innerHTML = state.reports.map(r => `
+      <div class="comment-item"><strong>${r.title}</strong> (${r.kind}) - المُبلّغ: ${r.reporter}<p>${r.reason}</p></div>
+    `).join("") || "<p>لا توجد بلاغات.</p>";
   },
 
   sendAdminBroadcast() {
@@ -3144,10 +3123,10 @@ const app = {
     const target = state.adminTargetVal;
     const title = document.getElementById("admin-broadcast-title").value.trim();
     const body = document.getElementById("admin-broadcast-body").value.trim();
-    if (!title || !body) return alert("يرجى كتابة عنوان ونص الرسالة.");
+    if (!title || !body) return alert("اكتب عنوان الرسالة ونصها.");
 
     state.notifications.unshift({
-      id: "n-" + Date.now(),
+      id: "adm-" + Date.now(),
       to: target,
       from: "مؤسس الموقع",
       title,
@@ -3158,48 +3137,8 @@ const app = {
     saveAllState();
     document.getElementById("admin-broadcast-title").value = "";
     document.getElementById("admin-broadcast-body").value = "";
-    alert("تم إرسال الرسالة الإدارية بنجاح.");
-  },
-
-  // الذاكرة الذكية «رجّعني»
-  checkSmartResume() {
-    const raw = localStorage.getItem("madar_resume_state");
-    if (!raw) return;
-    const data = JSON.parse(raw);
-    this._resumeData = data;
-    const banner = document.getElementById("resume-banner");
-    const txt = document.getElementById("resume-text");
-    const bar = document.getElementById("resume-timer-bar");
-
-    if (data.type === "read") {
-      txt.textContent = `متابعة قراءة «${data.bookTitle}» (صفحة ${data.pageIndex + 1})؟`;
-    } else {
-      txt.textContent = `استئناف كتابة «${data.title}»؟`;
-    }
-
-    banner.classList.remove("hidden");
-    let sec = 30;
-    const t = setInterval(() => {
-      sec--;
-      bar.style.width = `${(sec / 30) * 100}%`;
-      if (sec <= 0) {
-        clearInterval(t);
-        this.dismissResume();
-      }
-    }, 1000);
-  },
-
-  executeResume() {
-    const d = this._resumeData;
-    this.dismissResume();
-    if (!d) return;
-    if (d.type === "read") this.openReader(d.bookId, d.pageIndex);
-    else if (d.type === "draft_book") this.openCreateBookModal();
-    else if (d.type === "draft_article") this.openCreateArticleModal();
-  },
-
-  dismissResume() {
-    document.getElementById("resume-banner").classList.add("hidden");
+    this.updateUserUI();
+    alert("تم إرسال الإشعار الإداري بنجاح.");
   },
 
   renderGuidesAndFAQ() {
@@ -3230,11 +3169,3 @@ if (document.readyState === "loading") {
 } else {
   app.init();
 }
-
-// صمام أمان إضافي لضمان إخفاء الشاشة الافتتاحية دائماً بعد ثانية ونصف
-setTimeout(() => {
-  const intro = document.getElementById("intro-overlay");
-  if (intro && !intro.classList.contains("fade-out")) {
-    intro.classList.add("fade-out");
-  }
-}, 1600);
