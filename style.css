@@ -90,7 +90,7 @@ body {
   justify-content: center;
   transition: opacity 0.6s ease, visibility 0.6s ease;
 }
-.intro-overlay.fade-out { opacity: 0; visibility: hidden; }
+.intro-overlay.fade-out { opacity: 0; visibility: hidden; pointer-events: none; }
 .intro-stage { text-align: center; }
 .intro-word {
   font-family: 'Aref Ruqaa', serif;
@@ -591,7 +591,7 @@ input[type="text"], input[type="email"], input[type="number"], textarea {
 .rank-badge { padding: 3px 12px; border-radius: 999px; font-weight: 800; font-size: 0.84rem; color: #ffffff; display: inline-block; }
 .xp-bar-wrap { width: 100%; height: 12px; background: var(--bg-elevated); border-radius: 999px; overflow: hidden; border: 1px solid var(--border-color); }
 .xp-bar-fill { height: 100%; background: var(--accent); transition: width 0.4s ease; }
-.xp-numbers, .limits-summary { display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--text-muted); margin-top: 6px; }
+.xp-numbers { display: flex; justify-content: space-between; font-size: 0.84rem; color: var(--text-muted); margin-top: 6px; }
 .btn-create-big {
   display: inline-flex;
   flex-direction: column;
