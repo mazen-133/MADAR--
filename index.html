@@ -1,10 +1,23 @@
-<!-- index.html -->
 <!DOCTYPE html>
 <html lang="ar" dir="rtl" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مَدار | منصة بناء العوالم والروايات التفاعلية</title>
+
+  <!-- وسوم معاينة الروابط في X ومنصات التواصل (Open Graph & Twitter Cards) -->
+  <meta name="description" content="اصنع عالمك واكتب ملحمتك — منصة عربية متخصصة في الفانتازيا الضخمة، عوالم العصور الوسطى والقديمة، والخرائط التفاعلية." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="مَدار | Madar" />
+  <meta property="og:title" content="مَدار | اصنع عالمك واكتب ملحمتك" />
+  <meta property="og:description" content="منصة بناء العوالم الخيالية وعوالم العصور الوسطى والقديمة، ربط الروايات بالخرائط التفاعلية، وسجلات السلالات والمعارك." />
+  <meta property="og:image" content="https://mazen-133.github.io/urban-broccoli/og-madar.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@nrth7z" />
+  <meta name="twitter:title" content="مَدار | اصنع عالمك واكتب ملحمتك" />
+  <meta name="twitter:description" content="منصة بناء العوالم الفانتازية وعوالم العصور الوسطى والقديمة والخرائط التفاعلية." />
+  <meta name="twitter:image" content="https://mazen-133.github.io/urban-broccoli/og-madar.png" />
+
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Aref+Ruqaa:wght@400;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -12,7 +25,7 @@
   <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
 </head>
 <body>
-  <!-- خلفية متحركة هادئة (كتاب وقلم سحري) -->
+  <!-- خلفية متحركة هادئة -->
   <div class="ambient-bg" aria-hidden="true">
     <svg class="ambient-book" viewBox="0 0 120 90" width="90" height="68">
       <path d="M60 18 C42 10, 18 12, 8 20 L8 74 C20 66, 42 66, 60 76 C78 66, 100 66, 112 74 L112 20 C102 12, 78 10, 60 18 Z" fill="none" stroke="currentColor" stroke-width="2.2"/>
@@ -40,16 +53,14 @@
   <!-- الشريط العلوي -->
   <header class="topbar">
     <div class="topbar-main">
-      <!-- الشعار + حركات الدلو والكتاب الطائر -->
       <div class="brand-wrapper" id="brand-wrapper" onclick="app.navigate('home')">
         <span class="brand-logo" id="brand-logo">مَدار</span>
         <span class="ink-spill-layer" id="ink-spill-layer" aria-hidden="true"></span>
         <canvas id="flying-book-canvas" width="220" height="90" aria-hidden="true"></canvas>
       </div>
 
-      <!-- أدوات الرأس (بدون تكرار) -->
       <div class="topbar-actions">
-        <button class="icon-btn" onclick="app.navigate('search')" title="البحث الشامل" aria-label="البحث">
+        <button class="icon-btn" onclick="app.navigate('search')" title="البحث بالعناوين" aria-label="البحث">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="20" y1="20" x2="16.2" y2="16.2"/></svg>
         </button>
 
@@ -62,7 +73,7 @@
           <span class="notif-badge hidden" id="notif-badge">0</span>
         </button>
 
-        <button class="icon-btn" onclick="app.cycleTheme()" title="تبديل المظهر (نهاري / مظلم بيج / أبيض وبيج)" aria-label="تبديل المظهر">
+        <button class="icon-btn" onclick="app.cycleTheme()" title="تبديل المظهر" aria-label="تبديل المظهر">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
         </button>
 
@@ -79,7 +90,6 @@
       </div>
     </div>
 
-    <!-- شريط التنقل الرئيسي -->
     <nav class="subnav" aria-label="التنقل الرئيسي">
       <button class="nav-tab active" data-page="home" onclick="app.navigate('home')" data-i18n="navHome">الرئيسية</button>
       <button class="nav-tab" data-page="articles" onclick="app.navigate('articles')" data-i18n="navArticles">المقالات</button>
@@ -90,7 +100,6 @@
     </nav>
   </header>
 
-  <!-- المحتوى الرئيسي -->
   <main class="container">
     <!-- ١. الصفحة الرئيسية -->
     <section id="page-home" class="page active">
@@ -98,45 +107,98 @@
         <h1 class="hero-title" data-i18n="heroTitle">اصنع عالمك واكتب ملحمتك</h1>
         <p class="hero-subtitle" data-i18n="heroSubtitle">منصة بناء العوالم والروايات التفاعلية والخرائط الملحمية</p>
         <div class="genre-notice" data-i18n="genreNotice">
-          تنبيه: صُممت منصة «مَدار» خصيصاً للروايات الخيالية وعوالم العصور الوسطى والقديمة؛ ولا يُفضّل استخدامها للروايات الرومانسية أو الجرائمية أو القصص المعاصرة.
+          تنبيه: صُممت منصة «مَدار» حصيصاً لعوالم الفانتازيا الضخمة، الملاحم التاريخية، وعوالم العصور الوسطى والقديمة؛ حيث تُبنى الممالك والسلالات وتُرسم الخرائط الكبرى.
         </div>
       </div>
 
-      <!-- تبويبات الرئيسية مع قائمة فرز مخصصة -->
       <div class="section-toolbar">
         <div class="pill-tabs" id="home-subtabs">
-          <button class="pill-tab active" data-sub="books" onclick="app.switchHomeTab('books')" data-i18n="topBooks">أعلى الكتب تقييماً</button>
+          <button class="pill-tab active" data-sub="all" onclick="app.switchHomeTab('all')">الكل</button>
+          <button class="pill-tab" data-sub="books" onclick="app.switchHomeTab('books')" data-i18n="topBooks">أعلى الكتب تقييماً</button>
           <button class="pill-tab" data-sub="maps" onclick="app.switchHomeTab('maps')" data-i18n="exploreMaps">استكشف الخرائط</button>
           <button class="pill-tab" data-sub="creators" onclick="app.switchHomeTab('creators')" data-i18n="topCreators">الحسابات الأكثر متابعين</button>
         </div>
 
         <div class="sort-box">
-          <span class="sort-label" data-i18n="sortBy">ترتيب حسب:</span>
+          <div id="home-filter-dropdown" class="custom-select-wrap"></div>
           <div id="home-sort-dropdown" class="custom-select-wrap"></div>
         </div>
       </div>
 
       <div id="home-grid" class="cards-grid"></div>
+
+      <!-- قسم: كيف تبدأ؟ بشروحات جرافيك تفاعلية مطابقة تماماً للموقع -->
+      <div class="how-to-start-section">
+        <div class="how-to-header">
+          <h2 class="section-heading">كيف تبدأ في مَدار؟</h2>
+          <p class="muted-note">شروحات تفاعلية مصوّرة خطوة بخطوة باستخدام نفس أدوات وأزرار المنصة</p>
+        </div>
+        <div class="how-to-tabs" id="howto-tabs">
+          <button class="pill-tab active" onclick="app.selectHowToDemo(0, this)">١. إنشاء حساب</button>
+          <button class="pill-tab" onclick="app.selectHowToDemo(1, this)">٢. رسم خريطة عالم</button>
+          <button class="pill-tab" onclick="app.selectHowToDemo(2, this)">٣. نشر كتاب وربطه</button>
+          <button class="pill-tab" onclick="app.selectHowToDemo(3, this)">٤. تتبع موقع الأحداث</button>
+        </div>
+        <div id="howto-stage" class="howto-stage"></div>
+      </div>
     </section>
 
-    <!-- ٢. صفحة المقالات -->
+    <!-- ٢. صفحة التفاصيل المستقلة لأي كتاب / مقال / خريطة عند الضغط على صورته أو وصفه -->
+    <section id="page-work-details" class="page">
+      <button class="btn-back" onclick="app.goBack()">رجوع</button>
+      <div id="work-details-container" style="margin-top:14px;"></div>
+    </section>
+
+    <!-- ٣. صفحة المقالات -->
     <section id="page-articles" class="page">
       <div class="section-toolbar">
         <h2 class="section-heading" data-i18n="articlesHeading">المقالات الأدبية والتاريخية</h2>
         <div class="sort-box">
-          <span class="sort-label" data-i18n="sortBy">ترتيب حسب:</span>
+          <div id="articles-filter-dropdown" class="custom-select-wrap"></div>
           <div id="articles-sort-dropdown" class="custom-select-wrap"></div>
         </div>
       </div>
       <div id="articles-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ٣. موسوعة العوالم المستقلة (شخصيات، أحداث، مدن) -->
+    <!-- ٤. قارئ المقالات الكامل (صفحة مستقلة مع رجوع وصفحات وتنسيق الكاتب) -->
+    <section id="page-article-reader" class="page">
+      <div class="reader-topbar">
+        <button class="btn-back" onclick="app.goBack()">رجوع</button>
+        <div class="reader-tools">
+          <button class="btn-sm" onclick="app.changeArticleFont(-2)">أ-</button>
+          <button class="btn-sm" onclick="app.changeArticleFont(2)">أ+</button>
+          <button class="btn-sm" onclick="document.getElementById('article-reader-paper').classList.toggle('sepia-mode')">وضع الورق</button>
+        </div>
+      </div>
+
+      <div class="reader-progress-wrap">
+        <div class="reader-progress-bar" id="art-reader-progress"></div>
+      </div>
+      <div class="reader-meta-bar">
+        <span id="art-reader-title">عنوان المقال</span>
+        <span id="art-reader-indicator">الصفحة 1 من 1</span>
+      </div>
+
+      <article id="article-reader-paper" class="reader-paper">
+        <div id="art-reader-content" class="formatted-rich-text"></div>
+      </article>
+
+      <div class="reader-nav-footer">
+        <button class="btn-outline" onclick="app.turnArticlePage(-1)">الصفحة السابقة</button>
+        <button class="btn-primary" onclick="app.turnArticlePage(1)">الصفحة التالية</button>
+      </div>
+
+      <div class="comments-section" id="article-comments-section"></div>
+    </section>
+
+    <!-- ٥. موسوعة العوالم -->
     <section id="page-encyclopedia" class="page">
       <div class="section-toolbar">
         <h2 class="section-heading" data-i18n="encyclopediaHeading">سجلات العوالم (الشخصيات والأحداث والمدن)</h2>
         <div class="pill-tabs">
-          <button class="pill-tab active" data-encyc="characters" onclick="app.switchEncycTab('characters')">الشخصيات</button>
+          <button class="pill-tab active" data-encyc="all" onclick="app.switchEncycTab('all')">الكل</button>
+          <button class="pill-tab" data-encyc="characters" onclick="app.switchEncycTab('characters')">الشخصيات</button>
           <button class="pill-tab" data-encyc="events" onclick="app.switchEncycTab('events')">الْأَحْداث</button>
           <button class="pill-tab" data-encyc="cities" onclick="app.switchEncycTab('cities')">المدن والمعاقل</button>
         </div>
@@ -146,7 +208,7 @@
       <div id="encyclopedia-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ٤. لائحة المتصدرين (أول 3 دوائر ثابتة + المراكز 4 إلى 99) -->
+    <!-- ٦. لائحة المتصدرين -->
     <section id="page-leaderboard" class="page">
       <div class="section-toolbar">
         <h2 class="section-heading">لائحة أساطير ومتصدري مَدار</h2>
@@ -161,12 +223,13 @@
       <div class="leaderboard-list" id="leaderboard-list"></div>
     </section>
 
-    <!-- ٥. المفضلة الخاصة المقسمة -->
+    <!-- ٧. المفضلة الخاصة -->
     <section id="page-favorites" class="page">
       <div class="section-toolbar">
         <h2 class="section-heading">مفضلاتي الخاصة</h2>
         <div class="pill-tabs">
-          <button class="pill-tab active" data-fav="books" onclick="app.switchFavTab('books')">الكتب المفضلة</button>
+          <button class="pill-tab active" data-fav="all" onclick="app.switchFavTab('all')">الكل</button>
+          <button class="pill-tab" data-fav="books" onclick="app.switchFavTab('books')">الكتب المفضلة</button>
           <button class="pill-tab" data-fav="articles" onclick="app.switchFavTab('articles')">المقالات المفضلة</button>
           <button class="pill-tab" data-fav="maps" onclick="app.switchFavTab('maps')">الخرائط المفضلة</button>
         </div>
@@ -174,7 +237,7 @@
       <div id="favorites-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ٦. مكتبتي (بجانبها زر الإنشاء + الموحد) -->
+    <!-- ٨. مكتبتي -->
     <section id="page-library" class="page">
       <div class="library-header-card">
         <div class="library-xp-info">
@@ -187,7 +250,7 @@
           </div>
           <div class="xp-numbers">
             <span id="lib-xp-current">0 XP</span>
-            <span id="lib-xp-next">الهدف الأقصى: 35,000 XP</span>
+            <span>الحدود: الكتب 0/3 • المقالات 0/5 • الخرائط 0/3</span>
           </div>
           <div class="limits-summary" id="lib-limits-summary">
             الكتب: 0/3 • المقالات: 0/5 • الخرائط: 0/3
@@ -201,18 +264,19 @@
       </div>
 
       <div class="pill-tabs library-tabs">
-        <button class="pill-tab active" data-lib="books" onclick="app.switchLibraryTab('books')">كُتُبي (حد أقصى 3)</button>
-        <button class="pill-tab" data-lib="articles" onclick="app.switchLibraryTab('articles')">مَقالاتي (حد أقصى 5)</button>
-        <button class="pill-tab" data-lib="maps" onclick="app.switchLibraryTab('maps')">خَرائطي (حد أقصى 3)</button>
+        <button class="pill-tab active" data-lib="all" onclick="app.switchLibraryTab('all')">الكل</button>
+        <button class="pill-tab" data-lib="books" onclick="app.switchLibraryTab('books')">كُتُبي</button>
+        <button class="pill-tab" data-lib="articles" onclick="app.switchLibraryTab('articles')">مَقالاتي</button>
+        <button class="pill-tab" data-lib="maps" onclick="app.switchLibraryTab('maps')">خَرائطي</button>
       </div>
 
       <div id="library-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ٧. صفحة البحث الشامل -->
+    <!-- ٩. صفحة البحث بالعناوين -->
     <section id="page-search" class="page">
       <div class="search-hero">
-        <input type="text" id="global-search-input" class="search-input-lg" placeholder="ابحث في الكتب، المقالات، الخرائط، الشخصيات، الأحداث، والمدن..." oninput="app.performGlobalSearch()" />
+        <input type="text" id="global-search-input" class="search-input-lg" placeholder="ابحث بعنوان الكتاب، المقال، الخريطة، الشخصية، الحدث، أو المدينة..." oninput="app.performGlobalSearch()" />
         <div class="search-controls">
           <div id="search-type-dropdown" class="custom-select-wrap"></div>
           <div id="search-sort-dropdown" class="custom-select-wrap"></div>
@@ -221,7 +285,7 @@
       <div id="search-results-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ٨. الملف الشخصي (للمستخدم أو لأي كاتب عند الضغط على اسمه) -->
+    <!-- ١٠. الملف الشخصي العام للكاتب -->
     <section id="page-profile" class="page">
       <button class="btn-back" onclick="app.goBack()">رجوع</button>
       <div class="profile-card">
@@ -236,6 +300,18 @@
             <span class="username-tag" id="profile-username-display">@username</span>
             <span class="rank-badge" id="profile-rank-display">كاتب مبتدئ</span>
           </div>
+
+          <!-- شريط الخبرة ظاهر للجميع في الملف الشخصي -->
+          <div class="profile-xp-box">
+            <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:4px;">
+              <strong id="prof-level-label">المستوى 1 / 60</strong>
+              <span id="prof-xp-label">0 XP</span>
+            </div>
+            <div class="xp-bar-wrap">
+              <div class="xp-bar-fill" id="prof-xp-fill" style="width:0%"></div>
+            </div>
+          </div>
+
           <p class="profile-bio" id="profile-bio-display"></p>
           <div class="profile-stats">
             <span><strong id="stat-followers">0</strong> متابع</span>
@@ -247,14 +323,15 @@
       </div>
 
       <div class="pill-tabs" style="margin-top:16px;">
-        <button class="pill-tab active" data-prof="books" onclick="app.switchProfileTab('books')">الكتب</button>
+        <button class="pill-tab active" data-prof="all" onclick="app.switchProfileTab('all')">الكل</button>
+        <button class="pill-tab" data-prof="books" onclick="app.switchProfileTab('books')">الكتب</button>
         <button class="pill-tab" data-prof="articles" onclick="app.switchProfileTab('articles')">المقالات</button>
         <button class="pill-tab" data-prof="maps" onclick="app.switchProfileTab('maps')">الخرائط</button>
       </div>
       <div id="profile-works-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ٩. قارئ الكتب التفاعلي وموسوعة العالم وموقع الأحداث المطور -->
+    <!-- ١١. قارئ الكتب التفاعلي -->
     <section id="page-reader" class="page">
       <div class="reader-topbar">
         <button class="btn-back" onclick="app.goBack()">رجوع</button>
@@ -277,7 +354,8 @@
       </div>
 
       <article id="reader-paper" class="reader-paper">
-        <p id="reader-content"></p>
+        <h3 id="reader-chapter-heading" class="chapter-heading hidden"></h3>
+        <div id="reader-content" class="formatted-rich-text"></div>
       </article>
 
       <div class="reader-nav-footer">
@@ -288,12 +366,13 @@
       <div class="comments-section" id="reader-comments-section"></div>
     </section>
 
-    <!-- ١٠. استوديو الخريطة التفاعلي (للإنشاء وللعرض للقراءة فقط) -->
+    <!-- ١٢. استوديو الخريطة التفاعلي -->
     <section id="page-map-studio" class="page">
       <div class="studio-header">
         <button class="btn-back" onclick="app.goBack()">رجوع</button>
         <input type="text" id="map-title-input" class="studio-title-input" placeholder="عنوان الخريطة..." />
         <div class="studio-main-actions">
+          <span id="map-autosave-badge" class="autosave-badge hidden">تم الحفظ تلقائياً ✓</span>
           <button class="btn-sm" onclick="app.exportMapPNG()">تصدير صورة PNG</button>
           <button class="btn-primary-sm" id="save-map-btn" onclick="app.saveMap()">حفظ الخريطة</button>
         </div>
@@ -307,7 +386,7 @@
         <button class="map-sec-btn" data-msec="details" onclick="app.switchMapPanel('details')">التفاصيل</button>
       </div>
 
-      <!-- اللوحة 1: مساحة الرسم والرموز -->
+      <!-- اللوحة 1: مساحة الرسم -->
       <div id="map-panel-canvas" class="map-panel active">
         <div class="map-draw-toolbar" id="map-draw-toolbar">
           <button class="tool-btn active" data-tool="brush" onclick="app.setMapTool('brush')">فرشاة</button>
@@ -341,74 +420,91 @@
         </div>
       </div>
 
-      <!-- اللوحة 2: الشخصيات (بحد أقصى 30) -->
+      <!-- اللوحة 2: الشخصيات -->
       <div id="map-panel-characters" class="map-panel">
         <div class="panel-top-actions">
-          <button class="btn-primary-sm" id="add-char-btn" onclick="app.openCharacterForm()">+ إضافة شخصية (30 كحد أقصى)</button>
-          <div class="filter-inline" id="map-chars-filter"></div>
+          <button class="btn-primary-sm" id="add-char-btn" onclick="app.openCharacterForm()">+ إضافة شخصية</button>
         </div>
         <div id="map-characters-list" class="cards-grid"></div>
       </div>
 
-      <!-- اللوحة 3: الْأَحْداث (بحد أقصى 20) -->
+      <!-- اللوحة 3: الْأَحْداث -->
       <div id="map-panel-events" class="map-panel">
         <div class="panel-top-actions">
-          <button class="btn-primary-sm" id="add-event-btn" onclick="app.openPinCreator('event')">+ إضافة حدث (20 كحد أقصى)</button>
-          <div class="filter-inline" id="map-events-filter"></div>
+          <button class="btn-primary-sm" id="add-event-btn" onclick="app.openPinCreator('event')">+ إضافة حدث</button>
         </div>
         <div id="map-events-list" class="cards-grid"></div>
       </div>
 
-      <!-- اللوحة 4: المدن (بحد أقصى 15) -->
+      <!-- اللوحة 4: المدن -->
       <div id="map-panel-cities" class="map-panel">
         <div class="panel-top-actions">
-          <button class="btn-primary-sm" id="add-city-btn" onclick="app.openPinCreator('city')">+ إضافة مدينة (15 كحد أقصى)</button>
-          <div class="filter-inline" id="map-cities-filter"></div>
+          <button class="btn-primary-sm" id="add-city-btn" onclick="app.openPinCreator('city')">+ إضافة مدينة</button>
         </div>
         <div id="map-cities-list" class="cards-grid"></div>
       </div>
 
-      <!-- اللوحة 5: تفاصيل العالم وقواعد منع الحرق -->
+      <!-- اللوحة 5: تفاصيل العالم المقسمة إلى 4 أقسام متخصصة + قفل الحرق لصاحب الخريطة فقط -->
       <div id="map-panel-details" class="map-panel">
-        <div class="form-card">
-          <label>التاريخ والأساطير وتفاصيل العالم العامة:</label>
-          <textarea id="map-lore-text" rows="6" placeholder="اكتب تاريخ القارات، الأعراق، القوانين، والأساطير..."></textarea>
-          <label>حماية منع الحرق (Spoiler Protection):</label>
-          <div id="map-spoiler-dropdown" class="custom-select-wrap"></div>
+        <div class="lore-sections-grid">
+          <div class="form-card">
+            <h4>١. تاريخ القارات والأقاليم</h4>
+            <textarea id="map-lore-geography" rows="4" placeholder="اكتب جغرافيا العالم، القارات الكبرى، المناخ، والممرات البحرية..."></textarea>
+          </div>
+          <div class="form-card">
+            <h4>٢. السلالات والأجداد</h4>
+            <textarea id="map-lore-ancestors" rows="4" placeholder="اكتب تاريخ الملوك المؤسسين، الأجداد القدماء، وأنساب البيوت الحاكمة..."></textarea>
+          </div>
+          <div class="form-card">
+            <h4>٣. الأعراق والممالك</h4>
+            <textarea id="map-lore-kingdoms" rows="4" placeholder="اكتب تفاصيل الشعوب، الممالك المتناحرة، والتحالفات القديمة..."></textarea>
+          </div>
+          <div class="form-card">
+            <h4>٤. القوانين والأساطير</h4>
+            <textarea id="map-lore-myths" rows="4" placeholder="اكتب القوانين السائدة، النبوءات القديمة، والأساطير المتوارثة..."></textarea>
+          </div>
+        </div>
+
+        <div class="form-card" style="margin-top:12px;">
+          <label>إعدادات حماية منع الحرق (Spoiler Protection):</label>
+          <div id="map-spoiler-owner-box">
+            <div id="map-spoiler-dropdown" class="custom-select-wrap" style="width:100%;"></div>
+          </div>
+          <div id="map-spoiler-readonly-badge" class="hidden" style="padding:10px;border-radius:10px;background:var(--accent-soft);font-weight:700;"></div>
         </div>
       </div>
 
       <div class="comments-section" id="map-comments-section"></div>
     </section>
 
-    <!-- ١١. دليل دلالات الأيقونات -->
+    <!-- ١٣. دليل دلالات الأيقونات -->
     <section id="page-icons-guide" class="page">
       <h2 class="section-heading">دليل دلالات الأيقونات في مَدار</h2>
       <div id="icons-guide-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ١٢. الأسئلة الشائعة (30 سؤالاً وجواباً) -->
+    <!-- ١٤. الأسئلة الشائعة -->
     <section id="page-faq" class="page">
       <h2 class="section-heading">الأسئلة الشائعة (30 سؤالاً وجواباً)</h2>
       <div id="faq-list" class="faq-list"></div>
     </section>
 
-    <!-- ١٣. الشروط والأحكام وسياسة الخصوصية -->
+    <!-- ١٥. الشروط والأحكام وسياسة الخصوصية -->
     <section id="page-terms" class="page">
       <h2 class="section-heading">الشروط والأحكام وسياسة الخصوصية وإخلاء المسؤولية</h2>
       <div class="legal-box">
         <h3>١. الملكية الفكرية وإخلاء المسؤولية</h3>
-        <p>جميع الروايات والخرائط والشخصيات والأسماء والأحداث المنشورة في منصة «مَدار» تعود مسؤوليتها الفكرية والقانونية الكاملة لأصحابها الناشرين. تخلي منصة «مَدار» ومؤسسها إخلاءً تاماً من أي مسؤولية قانونية أو أدبية عن المحتوى المنشور من قِبل المستخدمين.</p>
+        <p>جميع الروايات والخرائط والشخصيات والسلالات والأحداث المنشورة في منصة «مَدار» تعود مسؤوليتها الفكرية والقانونية الكاملة لأصحابها الناشرين. تخلي منصة «مَدار» ومؤسسها إخلاءً تاماً من أي مسؤولية قانونية أو أدبية عن المحتوى المنشور من قِبل المستخدمين.</p>
         <h3>٢. حظر النسخ والانتحال</h3>
         <p>يُحظر تماماً نسخ أو اقتباس أو إعادة نشر أي خريطة أو نص أو بناء عالمي منشور على المنصة خارج نطاقها دون إذن خطي صريح من مالكه الأصلي، كما لا تتحمل المنصة أي تبعات ناتجة عن أي أخذ غير مصرح به من أطراف خارجية.</p>
-        <h3>٣. ضوابط المحتوى والخبرة</h3>
-        <p>تلتزم المنصة بتقديم بيئة مخصصة للأدب الخيالي والتاريخي، ويُحظر أي تلاعب بنظام نقاط الخبرة أو استخدام رموز مخالفة، ويحق للإدارة حذف أي محتوى مخالف أو تجميد الحسابات المسيئة فوراً.</p>
-        <h3>٤. الخصوصية وحماية البيانات</h3>
-        <p>تُحفظ بيانات الحسابات وتفضيلات القراءة والكتابة بأمان تام، ولا يتم بيع أو مشاركة البريد الإلكتروني لأي مستخدم مع جهات إعلانية خارجية.</p>
+        <h3>٣. ضوابط المحتوى الأدبي</h3>
+        <p>صُممت منصة «مَدار» حصيصاً لأدب الفانتازيا الضخمة والملاحم التاريخية وعوالم العصور الوسطى والقديمة، ويُمنع نشر أي محتوى مسيء أو منتهك لحقوق الآخرين.</p>
+        <h3>٤. سياسة الخصوصية وحماية البيانات</h3>
+        <p>تحترم منصة «مَدار» خصوصية الكُتّاب والقرّاء؛ تُستخدم بيانات الحساب فقط لتشغيل الملف الشخصي ومزامنة الأعمال، ولا يتم بيع أو مشاركة البريد الإلكتروني أو بيانات التصفح مع أي طرف إعلاني خارجي، ويحق للمستخدم حذف أعماله في أي وقت.</p>
       </div>
     </section>
 
-    <!-- ١٤. اتصل بالدعم (صفحة عامة بدون زر رجوع، محمية بـ Cloudflare Turnstile + Honeypot + 3 دقائق تهدئة) -->
+    <!-- ١٦. اتصل بالدعم -->
     <section id="page-support" class="page">
       <div class="form-card">
         <h2>اتصل بالدعم الفني</h2>
@@ -424,7 +520,7 @@
       </div>
     </section>
 
-    <!-- ١٥. لوحة تحكم الإدارة (لبريد الأدمن فقط) -->
+    <!-- ١٧. لوحة تحكم الإدارة -->
     <section id="page-admin" class="page">
       <h2 class="section-heading">لوحة تحكم الإدارة والمؤسس</h2>
       <div class="form-card">
@@ -437,7 +533,7 @@
 
       <div class="admin-columns" style="margin-top:16px;display:grid;gap:16px;">
         <div class="form-card">
-          <h3>رسائل الدعم الواردة</h3>
+          <h3>الاقتراحات ورسائل الدعم الواردة (مرتبطة بـ maznh7080@gmail.com)</h3>
           <div id="admin-support-list"></div>
         </div>
         <div class="form-card">
@@ -448,7 +544,13 @@
     </section>
   </main>
 
-  <!-- شريط الذاكرة الذكية «رجّعني» (30 ثانية) -->
+  <!-- زر الاقتراحات والتبليغ السريع العائم -->
+  <button type="button" class="floating-feedback-btn" onclick="app.openFeedbackModal()">
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span>اقترح ميزة أو بلّغ عن مشكلة</span>
+  </button>
+
+  <!-- شريط الذاكرة الذكية «رجّعني» -->
   <div id="resume-banner" class="resume-banner hidden">
     <div class="resume-content">
       <span id="resume-text">استئناف الجلسة السابقة...</span>
@@ -460,24 +562,27 @@
     <div class="resume-timer-bar" id="resume-timer-bar"></div>
   </div>
 
-  <!-- نافذة عامة متعددة الاستخدام (Modal) -->
+  <!-- نافذة منبثقة موحدة مع زر إغلاق X واضح -->
   <div id="app-modal" class="modal-backdrop hidden" onclick="if(event.target===this) app.closeModal()">
-    <div class="modal-box" id="app-modal-box"></div>
+    <div class="modal-box">
+      <button type="button" class="modal-close-x" onclick="app.closeModal()" aria-label="إغلاق">×</button>
+      <div id="app-modal-box"></div>
+    </div>
   </div>
 
-  <!-- التذييل (Footer) -->
+  <!-- التذييل -->
   <footer class="site-footer">
     <div class="footer-links">
       <button onclick="app.navigate('icons-guide')">دليل الأيقونات</button>
       <button onclick="app.navigate('faq')">الأسئلة الشائعة</button>
-      <button onclick="app.navigate('terms')">الشروط والأحكام</button>
+      <button onclick="app.navigate('terms')">الشروط والخصوصية</button>
       <button onclick="app.navigate('support')">اتصل بالدعم</button>
-      <button onclick="app.openWhatsNewModal()">ما أَضَفْنا؟</button>
+      <button onclick="app.openWhatsNewModal(true)">ما أَضَفْنا؟</button>
     </div>
     <div class="footer-founder">
       <a href="https://x.com/nrth7z?s=11" target="_blank" rel="noopener noreferrer" class="founder-x-link">
         <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
-        <span>حساب مؤسس مَدار (nrth7z)</span>
+        <span>كل تحديث هنا ❖</span>
       </a>
     </div>
   </footer>
