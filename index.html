@@ -250,10 +250,7 @@
           </div>
           <div class="xp-numbers">
             <span id="lib-xp-current">0 XP</span>
-            <span>الحدود: الكتب 0/3 • المقالات 0/5 • الخرائط 0/3</span>
-          </div>
-          <div class="limits-summary" id="lib-limits-summary">
-            الكتب: 0/3 • المقالات: 0/5 • الخرائط: 0/3
+            <span id="lib-limits-summary">الكتب: 0/3 • المقالات: 0/5 • الخرائط: 0/3</span>
           </div>
         </div>
 
@@ -301,7 +298,6 @@
             <span class="rank-badge" id="profile-rank-display">كاتب مبتدئ</span>
           </div>
 
-          <!-- شريط الخبرة ظاهر للجميع في الملف الشخصي -->
           <div class="profile-xp-box">
             <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:4px;">
               <strong id="prof-level-label">المستوى 1 / 60</strong>
@@ -485,7 +481,7 @@
 
     <!-- ١٤. الأسئلة الشائعة -->
     <section id="page-faq" class="page">
-      <h2 class="section-heading">الأسئلة الشائعة (30 سؤالاً وجواباً)</h2>
+      <h2 class="section-heading">الأسئلة الشائعة</h2>
       <div id="faq-list" class="faq-list"></div>
     </section>
 
@@ -587,6 +583,13 @@
     </div>
   </footer>
 
-  <script type="module" src="app.js"></script>
+  <!-- صمام أمان مستقل لإخفاء الشاشة الافتتاحية فوراً -->
+  <script>
+    setTimeout(function () {
+      var intro = document.getElementById("intro-overlay");
+      if (intro) intro.classList.add("fade-out");
+    }, 1500);
+  </script>
+  <script src="app.js"></script>
 </body>
 </html>
