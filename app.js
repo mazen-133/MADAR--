@@ -3224,4 +3224,17 @@ const app = {
 };
 
 window.app = app;
-document.addEventListener("DOMContentLoaded", () => app.init());
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", () => app.init());
+} else {
+  app.init();
+}
+
+// صمام أمان إضافي لضمان إخفاء الشاشة الافتتاحية دائماً بعد ثانية ونصف
+setTimeout(() => {
+  const intro = document.getElementById("intro-overlay");
+  if (intro && !intro.classList.contains("fade-out")) {
+    intro.classList.add("fade-out");
+  }
+}, 1600);
