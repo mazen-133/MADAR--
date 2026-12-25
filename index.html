@@ -48,7 +48,7 @@
     </div>
   </div>
 
-  <!-- إشعار عائم داخلي بديل alert -->
+  <!-- إشعارات مختصرة داخلية -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
   <!-- الشريط العلوي -->
@@ -108,7 +108,7 @@
         <h1 class="hero-title" data-i18n="heroTitle">اصنع عالمك واكتب ملحمتك</h1>
         <p class="hero-subtitle" data-i18n="heroSubtitle">منصة بناء العوالم والروايات التفاعلية والخرائط الملحمية</p>
         <div class="genre-notice" data-i18n="genreNotice">
-          تنبيه: صُممت منصة «مَدار» حصيصاً لعوالم الفانتازيا الضخمة، الملاحم التاريخية، وعوالم العصور الوسطى والقديمة؛ حيث تُبنى الممالك والسلالات وتُرسم الخرائط الكبرى.
+          تنبيه: صُممت منصة «مَدار» خصيصاً لعوالم الفانتازيا الضخمة، الملاحم التاريخية، وعوالم العصور الوسطى والقديمة؛ حيث تُبنى الممالك والسلالات وتُرسم الخرائط الكبرى.
         </div>
       </div>
 
@@ -132,12 +132,12 @@
       <div class="how-to-start-section">
         <div class="how-to-header">
           <h2 class="section-heading">كيف تبدأ في مَدار؟</h2>
-          <p class="muted-note">شروحات تفاعلية مصوّرة خطوة بخطوة باستخدام نفس أدوات وأزرار المنصة</p>
+          <p class="muted-note">شروحات تفاعلية مصوّرة خطوة بخطوة باستخدام أدوات المنصة</p>
         </div>
         <div class="how-to-tabs" id="howto-tabs">
           <button type="button" class="pill-tab active" onclick="app.selectHowToDemo(0, this)">١. إنشاء حساب</button>
           <button type="button" class="pill-tab" onclick="app.selectHowToDemo(1, this)">٢. رسم خريطة عالم</button>
-          <button type="button" class="pill-tab" onclick="app.selectHowToDemo(2, this)">٣. نشر كتاب وربطه</button>
+          <button type="button" class="pill-tab" onclick="app.selectHowToDemo(2, this)">٣. كتابة الصفحات وربطها</button>
           <button type="button" class="pill-tab" onclick="app.selectHowToDemo(3, this)">٤. تتبع موقع الأحداث</button>
         </div>
         <div id="howto-stage" class="howto-stage"></div>
@@ -150,7 +150,66 @@
       <div id="work-details-container" style="margin-top:14px;"></div>
     </section>
 
-    <!-- ٣. صفحة المقالات -->
+    <!-- ٣. استوديو كتابة وتحرير صفحات الكتاب -->
+    <section id="page-book-editor" class="page">
+      <div class="studio-header">
+        <button type="button" class="btn-back" onclick="app.goBack()">إلغاء ورجوع</button>
+        <div style="flex:1;min-width:180px;">
+          <strong id="editor-book-heading" style="font-family:'Amiri',serif;font-size:1.3rem;color:var(--accent);">كتابة صفحات الكتاب</strong>
+          <div style="font-size:0.82rem;color:var(--text-muted);" id="editor-autosave-status">مسودة محفوظة تلقائياً</div>
+        </div>
+        <div class="studio-main-actions">
+          <button type="button" class="btn-sm" onclick="app.addEditorPage()">+ صفحة جديدة</button>
+          <button type="button" class="btn-danger-sm" id="btn-delete-editor-page" onclick="app.deleteEditorPage()">حذف الصفحة</button>
+          <button type="button" class="btn-primary-sm" onclick="app.finalizePublishBook()">نشر الكتاب</button>
+        </div>
+      </div>
+
+      <!-- شريط التنقل بين الصفحات داخل المحرر -->
+      <div class="editor-pages-bar" id="editor-pages-pills"></div>
+
+      <div class="form-card" style="margin-bottom:14px;">
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:700;">
+            <input type="checkbox" id="editor-chapter-toggle" onchange="app.toggleEditorChapterInput(this.checked)" />
+            <span>عنوان فصل لهذه الصفحة</span>
+          </label>
+          <input type="text" id="editor-chapter-input" class="hidden" placeholder="مثال: الفصل الأول: عهد الصقيع" style="flex:1;min-width:200px;" oninput="app.syncCurrentEditorPage()" />
+        </div>
+
+        <!-- تحديد موقع الأحداث التفاعلي للصفحة -->
+        <div class="location-picker-row">
+          <div style="flex:1;min-width:200px;">
+            <label style="font-size:0.85rem;font-weight:700;display:block;margin-bottom:4px;">موقع أحداث هذه الصفحة على الخريطة:</label>
+            <input type="text" id="editor-location-display" readonly placeholder="لم يُحدد موقع على الخريطة بعد" style="width:100%;background:var(--bg-main);" />
+          </div>
+          <button type="button" class="btn-primary-sm" id="btn-pick-location-on-map" onclick="app.openInteractiveLocationPicker()">تحديد الموقع على الخريطة</button>
+          <button type="button" class="btn-sm" onclick="app.clearEditorPageLocation()">مسح الموقع</button>
+        </div>
+
+        <!-- شريط التنسيق المباشر (بدون رموز معقدة) -->
+        <div class="editor-format-toolbar" id="visual-format-toolbar">
+          <button type="button" class="fmt-btn" onmousedown="event.preventDefault()" onclick="app.applyVisualFormat('h2')">عنوان رئيسي</button>
+          <button type="button" class="fmt-btn" onmousedown="event.preventDefault()" onclick="app.applyVisualFormat('h3')">عنوان فرعي</button>
+          <button type="button" class="fmt-btn" onmousedown="event.preventDefault()" onclick="app.applyVisualFormat('bold')">خط عريض</button>
+          <button type="button" class="fmt-btn" onmousedown="event.preventDefault()" onclick="app.applyVisualFormat('quote')">اقتباس</button>
+          <button type="button" class="fmt-btn" onmousedown="event.preventDefault()" onclick="app.applyVisualFormat('normal')">نص عادي</button>
+        </div>
+
+        <div
+          id="visual-page-editor"
+          class="visual-editor-box"
+          contenteditable="true"
+          data-placeholder="ابدأ كتابة أحداث هذه الصفحة هنا... (اختر أي تنسيق من الأعلى وسيزول تلقائياً عند الانتقال لسطر جديد)"
+        ></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.82rem;color:var(--text-muted);">
+          <span id="editor-char-counter">0 / 1800 حرف</span>
+          <span>ينتقل التنسيق للسطر العادي تلقائياً عند الضغط على Enter</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ٤. صفحة المقالات -->
     <section id="page-articles" class="page">
       <div class="section-toolbar">
         <h2 class="section-heading" data-i18n="articlesHeading">المقالات الأدبية والتاريخية</h2>
@@ -162,7 +221,7 @@
       <div id="articles-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ٤. قارئ المقالات الكامل -->
+    <!-- ٥. قارئ المقالات الكامل -->
     <section id="page-article-reader" class="page">
       <div class="reader-topbar">
         <button type="button" class="btn-back" onclick="app.goBack()">رجوع</button>
@@ -193,7 +252,7 @@
       <div class="comments-section" id="article-comments-section"></div>
     </section>
 
-    <!-- ٥. موسوعة العوالم -->
+    <!-- ٦. موسوعة العوالم -->
     <section id="page-encyclopedia" class="page">
       <div class="section-toolbar">
         <h2 class="section-heading" data-i18n="encyclopediaHeading">سجلات العوالم (الشخصيات والأحداث والمدن)</h2>
@@ -209,7 +268,7 @@
       <div id="encyclopedia-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ٦. لائحة المتصدرين -->
+    <!-- ٧. لائحة المتصدرين -->
     <section id="page-leaderboard" class="page">
       <div class="section-toolbar">
         <h2 class="section-heading">لائحة أساطير ومتصدري مَدار</h2>
@@ -224,7 +283,7 @@
       <div class="leaderboard-list" id="leaderboard-list"></div>
     </section>
 
-    <!-- ٧. المفضلة الخاصة -->
+    <!-- ٨. المفضلة الخاصة -->
     <section id="page-favorites" class="page">
       <div class="section-toolbar">
         <h2 class="section-heading">مفضلاتي الخاصة</h2>
@@ -238,13 +297,13 @@
       <div id="favorites-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ٨. مكتبتي -->
+    <!-- ٩. مكتبتي -->
     <section id="page-library" class="page">
       <div class="library-header-card">
         <div class="library-xp-info">
           <div class="rank-row">
             <span class="rank-badge" id="lib-rank-badge">كاتب مبتدئ</span>
-            <span class="level-pill" id="lib-level-text">المستوى 1 / 60</span>
+            <span class="level-pill" id="lib-level-text">المستوى 1</span>
           </div>
           <div class="xp-bar-wrap">
             <div class="xp-bar-fill" id="lib-xp-fill" style="width: 0%"></div>
@@ -271,7 +330,7 @@
       <div id="library-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ٩. صفحة البحث بالعناوين -->
+    <!-- ١٠. صفحة البحث بالعناوين -->
     <section id="page-search" class="page">
       <div class="search-hero">
         <input type="text" id="global-search-input" class="search-input-lg" placeholder="ابحث بعنوان الكتاب، المقال، الخريطة، الشخصية، الحدث، أو المدينة..." oninput="app.performGlobalSearch()" />
@@ -283,7 +342,7 @@
       <div id="search-results-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ١٠. الملف الشخصي العام للكاتب -->
+    <!-- ١١. الملف الشخصي العام للكاتب -->
     <section id="page-profile" class="page">
       <button type="button" class="btn-back" onclick="app.goBack()">رجوع</button>
       <div class="profile-card">
@@ -301,7 +360,7 @@
 
           <div class="profile-xp-box">
             <div style="display:flex;justify-content:space-between;font-size:0.84rem;margin-bottom:4px;">
-              <strong id="prof-level-label">المستوى 1 / 60</strong>
+              <strong id="prof-level-label">المستوى 1</strong>
               <span id="prof-xp-label">0 XP</span>
             </div>
             <div class="xp-bar-wrap">
@@ -328,17 +387,18 @@
       <div id="profile-works-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ١١. قارئ الكتب التفاعلي -->
+    <!-- ١٢. قارئ الكتب التفاعلي -->
     <section id="page-reader" class="page">
       <div class="reader-topbar">
         <button type="button" class="btn-back" onclick="app.goBack()">رجوع</button>
         <div class="reader-tools">
+          <div id="reader-toc-dropdown" class="custom-select-wrap" style="min-width:140px;"></div>
           <button type="button" class="btn-sm" onclick="app.changeReaderFont(-2)">أ-</button>
           <button type="button" class="btn-sm" onclick="app.changeReaderFont(2)">أ+</button>
           <button type="button" class="btn-sm" onclick="app.toggleSepiaMode()">وضع الورق</button>
           <button type="button" class="btn-sm" id="reader-map-loc-btn" onclick="app.openEventLocationModal()">موقع الأحداث</button>
           <button type="button" class="btn-primary-sm" onclick="app.openWorldLoreModal()">معلومات العالم</button>
-          <button type="button" class="btn-sm hidden" id="reader-add-page-btn" onclick="app.openAddPageModal()">+ إضافة صفحة</button>
+          <button type="button" class="btn-sm hidden" id="reader-edit-book-btn" onclick="app.openBookEditorForExisting()">تحرير الكتاب</button>
         </div>
       </div>
 
@@ -363,23 +423,28 @@
       <div class="comments-section" id="reader-comments-section"></div>
     </section>
 
-    <!-- ١٢. استوديو الخريطة التفاعلي -->
+    <!-- ١٣. استوديو الخريطة التفاعلي -->
     <section id="page-map-studio" class="page">
       <div class="studio-header">
         <button type="button" class="btn-back" onclick="app.goBack()">رجوع</button>
         <input type="text" id="map-title-input" class="studio-title-input" placeholder="عنوان الخريطة..." />
         <div class="studio-main-actions">
-          <span id="map-autosave-badge" class="autosave-badge hidden">تم الحفظ تلقائياً ✓</span>
           <button type="button" class="btn-sm" onclick="app.exportMapPNG()">تصدير صورة PNG</button>
           <button type="button" class="btn-primary-sm" id="save-map-btn" onclick="app.saveMap()">حفظ الخريطة</button>
         </div>
       </div>
 
+      <!-- شريط التثبيت التفاعلي عند وضع دبوس جديد -->
+      <div id="map-placement-banner" class="placement-banner hidden">
+        <span id="map-placement-text">اضغط على المكان المطلوب في الخريطة لتثبيت المعلم</span>
+        <button type="button" class="btn-sm" onclick="app.cancelPinPlacement()">إلغاء</button>
+      </div>
+
       <div class="map-top-sections">
         <button type="button" class="map-sec-btn active" data-msec="canvas" onclick="app.switchMapPanel('canvas')">لوحة الخريطة</button>
-        <button type="button" class="map-sec-btn" data-msec="characters" onclick="app.switchMapPanel('characters')">الشخصيات (<span id="count-chars">0</span>/30)</button>
-        <button type="button" class="map-sec-btn" data-msec="events" onclick="app.switchMapPanel('events')">الْأَحْداث (<span id="count-events">0</span>/20)</button>
-        <button type="button" class="map-sec-btn" data-msec="cities" onclick="app.switchMapPanel('cities')">المدن (<span id="count-cities">0</span>/15)</button>
+        <button type="button" class="map-sec-btn" data-msec="characters" onclick="app.switchMapPanel('characters')" id="tab-map-chars">الشخصيات (0)</button>
+        <button type="button" class="map-sec-btn" data-msec="events" onclick="app.switchMapPanel('events')" id="tab-map-events">الْأَحْداث (0)</button>
+        <button type="button" class="map-sec-btn" data-msec="cities" onclick="app.switchMapPanel('cities')" id="tab-map-cities">المدن (0)</button>
         <button type="button" class="map-sec-btn" data-msec="details" onclick="app.switchMapPanel('details')">التفاصيل</button>
       </div>
 
@@ -388,11 +453,20 @@
           <button type="button" class="tool-btn active" data-tool="brush" onclick="app.setMapTool('brush')">فرشاة</button>
           <button type="button" class="tool-btn" data-tool="fill" onclick="app.setMapTool('fill')">دلو</button>
           <button type="button" class="tool-btn" data-tool="eraser" onclick="app.setMapTool('eraser')">ممحاة</button>
+          <button type="button" class="tool-btn" onclick="app.undoMapStroke()" title="تراجع عن آخر خطوة">تراجع ↶</button>
           <input type="color" id="map-color-picker" value="#12453b" title="لون الرسم" />
           <label class="range-label">الحجم: <input type="range" id="map-brush-size" min="2" max="36" value="6" /></label>
           <label class="range-label">الأيقونة: <input type="range" id="map-icon-scale" min="70" max="180" value="100" />%</label>
           <button type="button" class="tool-btn" onclick="app.zoomMap(0.15)">+</button>
           <button type="button" class="tool-btn" onclick="app.zoomMap(-0.15)">-</button>
+          <button type="button" class="tool-btn" onclick="app.resetMapZoom()">توسيط</button>
+        </div>
+
+        <!-- شريط تكبير وتوسيط مبسط للقارئ -->
+        <div class="map-draw-toolbar hidden" id="map-reader-zoombar">
+          <span style="font-size:0.85rem;font-weight:700;color:var(--accent);">اسحب الخريطة للتنقل واضغط على أي معلم لعرض تفاصيله:</span>
+          <button type="button" class="tool-btn" onclick="app.zoomMap(0.15)">تكبير +</button>
+          <button type="button" class="tool-btn" onclick="app.zoomMap(-0.15)">تصغير -</button>
           <button type="button" class="tool-btn" onclick="app.resetMapZoom()">توسيط</button>
         </div>
 
@@ -402,8 +476,8 @@
 
         <div class="map-bottom-toolbar" id="map-bottom-toolbar">
           <button type="button" class="tool-btn" data-tool="pan" onclick="app.setMapTool('pan')">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/></svg>
-            سحب
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 9l-3 3 3 3M9 5l3-3 3 3M19 9l3 3-3 3M9 19l3 3 3-3M2 12h20M12 2v20"/></svg>
+            سحب وتحريك
           </button>
           <button type="button" class="tool-btn" data-tool="border" onclick="app.setMapTool('border')">الحدود</button>
           <button type="button" class="tool-btn" data-tool="city" onclick="app.openPinCreator('city')">+ مدينة</button>
@@ -469,19 +543,19 @@
       <div class="comments-section" id="map-comments-section"></div>
     </section>
 
-    <!-- ١٣. دليل دلالات الأيقونات -->
+    <!-- ١٤. دليل دلالات الأيقونات -->
     <section id="page-icons-guide" class="page">
       <h2 class="section-heading">دليل دلالات الأيقونات في مَدار</h2>
       <div id="icons-guide-grid" class="cards-grid"></div>
     </section>
 
-    <!-- ١٤. الأسئلة الشائعة -->
+    <!-- ١٥. الأسئلة الشائعة -->
     <section id="page-faq" class="page">
       <h2 class="section-heading">الأسئلة الشائعة</h2>
       <div id="faq-list" class="faq-list"></div>
     </section>
 
-    <!-- ١٥. الشروط والأحكام -->
+    <!-- ١٦. الشروط والأحكام -->
     <section id="page-terms" class="page">
       <h2 class="section-heading">الشروط والأحكام وسياسة الخصوصية وإخلاء المسؤولية</h2>
       <div class="legal-box">
@@ -490,13 +564,13 @@
         <h3>٢. حظر النسخ والانتحال</h3>
         <p>يُحظر تماماً نسخ أو اقتباس أو إعادة نشر أي خريطة أو نص أو بناء عالمي منشور على المنصة خارج نطاقها دون إذن خطي صريح من مالكه الأصلي، كما لا تتحمل المنصة أي تبعات ناتجة عن أي أخذ غير مصرح به من أطراف خارجية.</p>
         <h3>٣. ضوابط المحتوى الأدبي</h3>
-        <p>صُممت منصة «مَدار» حصيصاً لأدب الفانتازيا الضخمة والملاحم التاريخية وعوالم العصور الوسطى والقديمة، ويُمنع نشر أي محتوى مسيء أو منتهك لحقوق الآخرين.</p>
+        <p>صُممت منصة «مَدار» خصيصاً لأدب الفانتازيا الضخمة والملاحم التاريخية وعوالم العصور الوسطى والقديمة، ويُمنع نشر أي محتوى مسيء أو منتهك لحقوق الآخرين.</p>
         <h3>٤. سياسة الخصوصية وحماية البيانات</h3>
         <p>تحترم منصة «مَدار» خصوصية الكُتّاب والقرّاء؛ تُستخدم بيانات الحساب فقط لتشغيل الملف الشخصي ومزامنة الأعمال، ولا يتم بيع أو مشاركة البريد الإلكتروني أو بيانات التصفح مع أي طرف إعلاني خارجي، ويحق للمستخدم حذف أعماله في أي وقت.</p>
       </div>
     </section>
 
-    <!-- ١٦. اتصل بالدعم -->
+    <!-- ١٧. اتصل بالدعم -->
     <section id="page-support" class="page">
       <div class="form-card">
         <h2>اتصل بالدعم الفني</h2>
@@ -512,7 +586,7 @@
       </div>
     </section>
 
-    <!-- ١٧. لوحة تحكم الإدارة -->
+    <!-- ١٨. لوحة تحكم الإدارة -->
     <section id="page-admin" class="page">
       <h2 class="section-heading">لوحة تحكم الإدارة والمؤسس</h2>
       <div class="form-card">
@@ -536,10 +610,10 @@
     </section>
   </main>
 
-  <!-- زر الاقتراحات العائم -->
-  <button type="button" class="floating-feedback-btn" onclick="app.openFeedbackModal()">
-    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-    <span>اقترح ميزة أو بلّغ عن مشكلة</span>
+  <!-- زر الاقتراحات العائم المصغّر والأنيق -->
+  <button type="button" class="floating-feedback-btn" onclick="app.openFeedbackModal()" title="اقترح ميزة أو بلّغ عن مشكلة" aria-label="اقترح ميزة">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span class="fb-btn-label">اقتراح</span>
   </button>
 
   <!-- شريط الذاكرة الذكية «رجّعني» -->
@@ -583,7 +657,7 @@
     setTimeout(function () {
       var intro = document.getElementById("intro-overlay");
       if (intro) intro.classList.add("fade-out");
-    }, 1400);
+    }, 1300);
   </script>
   <script src="app.js"></script>
 </body>
