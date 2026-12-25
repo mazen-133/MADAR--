@@ -45,7 +45,7 @@ const I18N = {
     introSub: "اصنع عالمك واكتب ملحمتك",
     heroTitle: "اصنع عالمك واكتب ملحمتك",
     heroSubtitle: "منصة بناء العوالم والروايات التفاعلية والخرائط الملحمية",
-    genreNotice: "تنبيه: صُممت منصة «مَدار» حصيصاً لعوالم الفانتازيا الضخمة، الملاحم التاريخية، وعوالم العصور الوسطى والقديمة؛ حيث تُبنى الممالك والسلالات وتُرسم الخرائط الكبرى.",
+    genreNotice: "تنبيه: صُممت منصة «مَدار» خصيصاً لعوالم الفانتازيا الضخمة، الملاحم التاريخية، وعوالم العصور الوسطى والقديمة؛ حيث تُبنى الممالك والسلالات وتُرسم الخرائط الكبرى.",
     navHome: "الرئيسية",
     navArticles: "المقالات",
     navEncyclopedia: "موسوعة العوالم",
@@ -84,23 +84,19 @@ const I18N = {
 const FAQ_DATA = [
   ["ما هي منصة مَدار؟", "منصة عربية متخصصة في بناء عوالم الفانتازيا الضخمة والملاحم التاريخية وعوالم العصور الوسطى والقديمة وربطها بخرائط تفاعلية."],
   ["كيف أستعرض تفاصيل أي كتاب أو مقال قبل القراءة؟", "اضغط على صورة الغلاف أو العنوان أو الوصف في أي بطاقة، وستنتقل لصفحة التفاصيل الكاملة التي تعرض التصنيف والنبذة والتقييم والمفضلة."],
-  ["هل يمكن للزائر استكشاف العوالم بدون تسجيل؟", "نعم، يمكن لأي زائر فتح العوالم الجاهزة، استعراض الخرائط، الضغط على الدبابيس، وقراءة الفصول بحرية، ويُطلب التسجيل فقط عند التفاعل أو الإنشاء."],
-  ["كيف أشارك رابط ملفي الشخصي في منصة X؟", "ادخل إلى ملفك الشخصي واضغط زر (نسخ رابط الحساب)، وسيُنسخ رابطك النظيف بصيغة #/@username."],
+  ["هل يمكن للزائر استكشاف العوالم بدون تسجيل؟", "نعم، يمكن لأي زائر فتح العوالم، استعراض الخرائط، الضغط على المعالم، وقراءة الفصول بحرية، ويُطلب التسجيل فقط عند التفاعل أو الإنشاء."],
   ["ما الحد الأقصى لإنشاء الأعمال لكل حساب؟", "يحق لكل حساب إنشاء 3 كتب كحد أقصى، و5 مقالات، و3 خرائط تفاعلية."],
-  ["كيف أكتسب نقاط الخبرة؟", "تُحتسب الخبرة من القراءة والتفاعل النشط داخل المنصة (+3 XP كل 15 دقيقة من التواجد الفعلي)."],
-  ["كيف يعمل نظام التقييم من 5 نجوم والمراجعات؟", "يمكن تقييم الأعمال من 1 إلى 5 نجوم (أحمر للضعيف، أصفر للمتوسط، أخضر للممتاز)، وتُتاح كتابة المراجعات النصية لأصحاب المستوى 25 فأعلى."],
-  ["كيف تعمل الدوائر الثلاث في لائحة المتصدرين؟", "تُخلّد أول 3 حسابات تصل للمستوى 60 في ثلاث دوائر ثابتة لا تتغير أبداً، بينما تتنافس بقية الحسابات من المركز 4 إلى 99."],
-  ["ما هي ميزة الذاكرة الذكية (رجّعني)؟", "تتذكر آخر صفحة كنت تقرأها أو مسودة كنت تكتبها وتعرض لك شريطاً لمدة 30 ثانية يعيدك إليها بنقرة واحدة."],
-  ["كيف أمنع حرق أحداث روايتي على القرّاء؟", "من تبويب (التفاصيل) في الخريطة (لصاحب الخريطة فقط) اختر: مفتوح للجميع، أو يفتح بعد إنهاء الكتاب، أو مقفل لمنع الحرق."]
+  ["كيف أكتسب نقاط الخبرة؟", "تُحتسب الخبرة من القراءة وإتمام الكتب (+15 XP) والمقالات (+8 XP) واستكشاف الخرائط (+5 XP) والتواجد النشط (+3 XP كل 15 دقيقة)."],
+  ["متى يُفتح نظام التقييم والمراجعات؟", "يُفتح تقييم الأعمال بالنجوم وكتابة المراجعات النقدية عند وصول الحساب إلى المستوى 25 فأعلى لضمان جودة التقييمات."]
 ];
 
 const ICONS_GUIDE = [
-  { name: "فرشاة التضاريس", desc: "رسم اليابسة والجبال والأنهار بحرية على لوحة الخريطة." },
-  { name: "دلو التعبئة", desc: "ملء المساحات المغلقة والمحيطات بلون موحد بضغطة واحدة." },
-  { name: "الحدود السياسية", desc: "رسم خطوط متقطعة دقيقة للفصل بين الممالك والإمبراطوريات." },
-  { name: "مدينة كبرى / عاصمة", desc: "تحديد مراكز الحكم والمدن الرئيسية على الخريطة." },
-  { name: "القادة والجيوش", desc: "تثبيت مواقع المعسكرات وتحركات القادة العسكريين." },
-  { name: "الْأَحْداث التاريخية", desc: "توثيق المعارك والتحالفات والتتويج والسلالات." }
+  { name: "تاج العاصمة (♛)", desc: "يدل على المدن الكبرى وعواصم الممالك والإمبراطوريات." },
+  { name: "مرساة الميناء (⚓)", desc: "يدل على الموانئ البحرية والثغور التجارية والأساطيل." },
+  { name: "برج القلعة (♜)", desc: "يدل على الحصون والقلاع العسكرية على الحدود والجبال." },
+  { name: "سيفان متقاطعان (⚔)", desc: "يدل على مواقع المعارك والحروب الكبرى بين الجيوش." },
+  { name: "تاج التتويج (♔)", desc: "يدل على مواقع تتويج الملوك وانتقال العروش." },
+  { name: "حلقتان متشابكتان (⚭)", desc: "يدل على المصاهرات والزواج السياسي بين السلالات." }
 ];
 
 function safeReadJSON(key, fallback) {
@@ -130,58 +126,74 @@ function showToast(msg, isError = false) {
   box.appendChild(el);
   setTimeout(() => {
     el.style.opacity = "0";
-    setTimeout(() => el.remove(), 300);
-  }, 3000);
+    setTimeout(() => el.remove(), 220);
+  }, 1700);
 }
 
-function generateDemoMapImage() {
+// تحويل التاريخ الفعلي بين الهجري والميلادي بشكل مضمون على Safari و Chrome
+function gregorianToHijriManual(date) {
+  const jd = Math.floor((date.getTime() / 86400000) + 2440587.5);
+  let l = jd - 1948440 + 10632;
+  const n = Math.floor((l - 1) / 10631);
+  l = l - 10631 * n + 354;
+  const j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+  l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+  const month = Math.floor((24 * l) / 709);
+  const day = l - Math.floor((709 * month) / 24);
+  const year = 30 * n + j - 30;
+  const hijriMonths = ["محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة"];
+  return `${day} ${hijriMonths[Math.max(0, Math.min(11, month - 1))]} ${year} هـ`;
+}
+
+function formatDate(ts) {
+  const date = new Date(ts || Date.now());
+  const timeStr = date.toLocaleTimeString("ar-SA", { hour: "2-digit", minute: "2-digit" });
+  if (state.calendar === "hijri") {
+    return `${gregorianToHijriManual(date)} • ${timeStr}`;
+  }
+  const gregMonths = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+  return `${date.getDate()} ${gregMonths[date.getMonth()]} ${date.getFullYear()} م • ${timeStr}`;
+}
+
+// توليد خريطة تجريبية جديدة تماماً من تأليف المنصة (بدون أي صلة برواية المستخدم)
+function generateFreshDemoMapImage() {
   try {
     const c = document.createElement("canvas");
     c.width = 640;
     c.height = 400;
     const ctx = c.getContext("2d");
 
-    ctx.fillStyle = "#e8dec8";
+    ctx.fillStyle = "#e6dcc6";
     ctx.fillRect(0, 0, 640, 400);
 
-    ctx.fillStyle = "#cad8d4";
+    // بحر الزمرد الشرقي
+    ctx.fillStyle = "#c3d5d0";
     ctx.beginPath();
-    ctx.moveTo(0, 270);
-    ctx.quadraticCurveTo(180, 230, 330, 300);
-    ctx.quadraticCurveTo(500, 360, 640, 280);
+    ctx.moveTo(410, 0);
+    ctx.quadraticCurveTo(370, 180, 440, 400);
     ctx.lineTo(640, 400);
-    ctx.lineTo(0, 400);
+    ctx.lineTo(640, 0);
     ctx.closePath();
     ctx.fill();
 
-    ctx.fillStyle = "#d9ccb2";
+    // قارة أركاديا
+    ctx.fillStyle = "#d8cbb0";
     ctx.strokeStyle = "#12453b";
     ctx.lineWidth = 2.5;
     ctx.beginPath();
-    ctx.moveTo(70, 70);
-    ctx.lineTo(270, 55);
-    ctx.lineTo(435, 90);
-    ctx.lineTo(550, 140);
-    ctx.lineTo(505, 245);
-    ctx.lineTo(330, 225);
-    ctx.lineTo(155, 220);
-    ctx.lineTo(75, 155);
+    ctx.moveTo(60, 50);
+    ctx.lineTo(350, 45);
+    ctx.lineTo(395, 195);
+    ctx.lineTo(360, 345);
+    ctx.lineTo(80, 330);
+    ctx.lineTo(45, 185);
     ctx.closePath();
     ctx.fill();
     ctx.stroke();
 
-    ctx.save();
-    ctx.setLineDash([10, 6]);
-    ctx.strokeStyle = "#8b2635";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(300, 60);
-    ctx.lineTo(315, 225);
-    ctx.stroke();
-    ctx.restore();
-
+    // سلسلة جبال السحاب
     ctx.fillStyle = "#5c492e";
-    [[200, 110], [220, 102], [240, 112], [390, 135], [410, 128]].forEach(([mx, my]) => {
+    [[160, 110], [182, 100], [204, 112], [225, 104]].forEach(([mx, my]) => {
       ctx.beginPath();
       ctx.moveTo(mx, my - 12);
       ctx.lineTo(mx + 10, my + 6);
@@ -197,14 +209,19 @@ function generateDemoMapImage() {
 }
 
 function ensureDemoWorldsSeeded() {
-  if (localStorage.getItem("madar_demo_v5")) return;
+  // مسح أي بيانات تجريبية سابقة مرتبطة برواية المستخدم واستبدالها بمحتوى جديد تماماً
+  const oldMaps = safeReadJSON("madar_maps", []).filter(m => !m.id.includes("lunaris"));
+  const oldBooks = safeReadJSON("madar_books", []).filter(b => !b.id.includes("chronicles"));
+  const oldArts = safeReadJSON("madar_articles", []).filter(a => !a.id.includes("worldbuilding"));
 
-  const demoMapImg = generateDemoMapImage();
+  if (localStorage.getItem("madar_demo_v6")) return;
+
+  const demoMapImg = generateFreshDemoMapImage();
   const demoMap = {
-    id: "map-demo-lunaris",
-    title: "أطلس قارة لوناريس وممالك العرش القديم",
-    author: "madar_official",
-    authorNick: "أرشيف مَدار الملحمي",
+    id: "map-demo-arcadia",
+    title: "أطلس أركاديا وسواحل بحر الزمرد",
+    author: "madar_archive",
+    authorNick: "ديوان مَدار الأدبي",
     category: "فانتازيا ملحمية",
     createdAt: Date.now() - 86400000 * 2,
     likes: [],
@@ -213,38 +230,37 @@ function ensureDemoWorldsSeeded() {
     comments: [],
     imageData: demoMapImg,
     drawingData: demoMapImg,
-    loreGeography: "تمتد قارة لوناريس من جبال الصقيع الشمالية حتى بحر الرماد الجنوبي، وتفصلها سلسلة جبال الحديد إلى مملكتين متناحرتين.",
-    loreAncestors: "تأسست السلالة الأولى على يد الملك المؤسس أوريون الأول الذي وحّد القبائل السبع تحت راية النسر البرونزي.",
-    loreKingdoms: "مملكة غيديون في الغرب تشتهر بفرسان الحديد، بينما تسيطر مملكة هيدرون في الشرق على الموانئ والأساطيل.",
-    loreMyths: "تقول النبوءة القديمة إن انكسار التاج المزدوج يفتح بوابات الشمال حين يلتقي القمر الأحمر بالبحر.",
+    loreGeography: "تقع أركاديا على ضفاف بحر الزمرد، وتفصلها سلسلة جبال السحاب عن سهول القمح في الجنوب.",
+    loreAncestors: "تأسست رابطة المدن الحرة على يد الحكيم سامر بن طارق بعد توقيع ميثاق السلم البحري.",
+    loreKingdoms: "تضم القارة إمارة الساحل الشرقي ومشيخة الجبال الشمالية، وتجمعهما طرق القوافل التجارية.",
+    loreMyths: "تروي الأساطير أن منارة الزمرد القديمة تضيء تلقائياً كلما اقترب أسطول غريب من المضيق.",
     spoilerMode: "open",
     pins: [
-      { id: "p-demo-1", type: "city", subType: "عاصمة", name: "قلعة غيديون الكبرى", desc: "عاصمة المملكة الغربية ومقر المجلس الحربي.", scale: 110, x: 300, y: 230 },
-      { id: "p-demo-2", type: "city", subType: "ميناء", name: "ميناء هيدرون", desc: "أكبر ثغر بحري في الشرق ومركز التجارة والأساطيل.", scale: 105, x: 700, y: 270 },
-      { id: "p-demo-3", type: "event", subType: "معركة", name: "معركة معبر الرماد", desc: "صدام حاسم بين جيشي غيديون وهيدرون عند الجسر الحجري.", scale: 115, x: 485, y: 245, armies: 45000, winner: "مملكة غيديون", hasAllies: "نعم", alliesNames: "عشائر الجبل" }
+      { id: "p-arc-1", type: "city", subType: "عاصمة", name: "حاضرة أركاديا", desc: "عاصمة الرابطة ومقر مجلس الحكماء.", scale: 110, x: 240, y: 170 },
+      { id: "p-arc-2", type: "city", subType: "ميناء", name: "ثغر الزمرد", desc: "أكبر ميناء تجاري على الساحل الشرقي.", scale: 105, x: 580, y: 240 },
+      { id: "p-arc-3", type: "event", subType: "تحالف", name: "ميثاق السلم البحري", desc: "توقيع معاهدة التجارة بين الإمارات الساحلية.", scale: 110, x: 410, y: 205, partnerA: "إمارة الساحل", partnerB: "مشيخة الجبال", treatyTerms: "حرية الملاحة وتبادل الحبوب" }
     ],
     characters: [
-      { id: "ch-demo-1", name: "الملك أوريون الأول", status: "متوفى", age: "68", deathDate: "عام 112 للتأسيس", killer: "توفي في فراشه", house: "سلالة غيديون", role: "مؤسس المملكة", allies: "حرس التاج", enemies: "متمردو الجنوب", hidden: false, likes: [], comments: [] },
-      { id: "ch-demo-2", name: "القائد داريوس", status: "حي", age: "34", deathDate: "-", killer: "-", house: "بيت هيدرون", role: "قائد الأسطول الشرقي", allies: "أمراء البحر", enemies: "فرسان غيديون", hidden: false, likes: [], comments: [] }
+      { id: "ch-arc-1", name: "الحكيم سامر", titleAlias: "حارس المنارة", weaponOrTrait: "البصيرة الفلكية", birthplace: "ثغر الزمرد", status: "حي", age: "54", deathDate: "", killer: "", house: "رابطة المدن الحرة", role: "كبير المستشارين", allies: "بحارة الزمرد", enemies: "قراصنة المضيق", hidden: false, likes: [], comments: [] }
     ],
     events: [
-      { id: "p-demo-3", type: "event", subType: "معركة", name: "معركة معبر الرماد", desc: "صدام حاسم بين جيشي غيديون وهيدرون عند الجسر الحجري.", armies: 45000, winner: "مملكة غيديون", hasAllies: "نعم", alliesNames: "عشائر الجبل", likes: [], comments: [] }
+      { id: "p-arc-3", type: "event", subType: "تحالف", name: "ميثاق السلم البحري", desc: "توقيع معاهدة التجارة بين الإمارات الساحلية.", partnerA: "إمارة الساحل", partnerB: "مشيخة الجبال", treatyTerms: "حرية الملاحة وتبادل الحبوب", likes: [], comments: [] }
     ],
     cities: [
-      { id: "p-demo-1", type: "city", subType: "عاصمة", name: "قلعة غيديون الكبرى", region: "الغرب", desc: "عاصمة المملكة الغربية ومقر المجلس الحربي.", likes: [], comments: [] },
-      { id: "p-demo-2", type: "city", subType: "ميناء", name: "ميناء هيدرون", region: "الشرق", desc: "أكبر ثغر بحري في الشرق ومركز التجارة والأساطيل.", likes: [], comments: [] }
+      { id: "p-arc-1", type: "city", subType: "عاصمة", name: "حاضرة أركاديا", region: "الوسط", desc: "عاصمة الرابطة ومقر مجلس الحكماء.", likes: [], comments: [] },
+      { id: "p-arc-2", type: "city", subType: "ميناء", name: "ثغر الزمرد", region: "الشرق", desc: "أكبر ميناء تجاري على الساحل الشرقي.", likes: [], comments: [] }
     ]
   };
 
   const demoBook = {
-    id: "book-demo-chronicles",
-    title: "سجلات العرش المنكسر: حرب المملكتين",
-    author: "madar_official",
-    authorNick: "أرشيف مَدار الملحمي",
+    id: "book-demo-emerald",
+    title: "منارة بحر الزمرد: رحلة القوافل",
+    author: "madar_archive",
+    authorNick: "ديوان مَدار الأدبي",
     category: "فانتازيا ملحمية",
-    summary: "ملحمة تدور رحاها في قارة لوناريس بعد مئة عام من السلام الهش بين مملكة غيديون ومملكة هيدرون، حيث يشتعل الصراع مجدداً عند معبر الرماد.",
+    summary: "رواية تتابع رحلة بحّار شاب يكتشف خريطة مفقودة تقوده عبر جبال السحاب إلى أسرار المنارة القديمة.",
     cover: demoMapImg,
-    mapId: "map-demo-lunaris",
+    mapId: "map-demo-arcadia",
     createdAt: Date.now() - 86400000,
     likes: [],
     ratings: [{ user: "system", stars: 5 }],
@@ -252,46 +268,46 @@ function ensureDemoWorldsSeeded() {
     comments: [],
     pages: [
       {
-        chapterTitle: "الفصل الأول: طبول معبر الرماد",
-        location: "معركة معبر الرماد",
-        text: "لم تكن رياح الشمال تحمل المطر هذه الليلة، بل كانت تحمل رائحة الحديد والدخان المتصاعد من معبر الرماد. وقف القائد على أسوار قلعة غيديون يراقب المشاعل البعيدة لأسطول هيدرون وهي تقترب من الضفة الشرقية."
+        chapterTitle: "الفصل الأول: أشرعة الفجر",
+        location: "ثغر الزمرد",
+        pinX: 580,
+        pinY: 240,
+        html: "<p>مع أول خيوط الفجر فوق بحر الزمرد، كانت السفن التجارية تستعد لرفع أشرعتها البيضاء نحو المضيق الشرقي. وقف البحّار الشاب عند الرصيف الحجري يتأمل البوصلة النحاسية التي ورثها عن جده.</p>"
       },
       {
-        chapterTitle: "الفصل الثاني: مجلس السلالة",
-        location: "قلعة غيديون الكبرى",
-        text: "في قاعة العرش الكبرى، اجتمع أمراء البيوت السبعة أمام خريطة لوناريس الحجرية. كانت الخيوط الحمراء التي تحدد حدود المملكتين قد تقطعت، ولم يعد هناك مجال للصلح قبل شروق شمس الغد."
+        chapterTitle: "الفصل الثاني: ميثاق الحكماء",
+        location: "حاضرة أركاديا",
+        pinX: 240,
+        pinY: 170,
+        html: "<p>في قاعة مجلس الحكماء وسط حاضرة أركاديا، نُشرت المخطوطة القديمة على الطاولة الرخامية، لتكشف عن مسار لم يسلكه أحد منذ ثلاثة قرون.</p>"
       }
     ]
   };
 
   const demoArticle = {
-    id: "art-demo-worldbuilding",
-    title: "أصول بناء السلالات الحاكمة في روايات العصور الوسطى",
-    author: "madar_official",
-    authorNick: "أرشيف مَدار الملحمي",
+    id: "art-demo-geography",
+    title: "كيف تصنع جغرافيا مقنعة لعالمك الخيالي؟",
+    author: "madar_archive",
+    authorNick: "ديوان مَدار الأدبي",
     category: "بناء عوالم وسلالات",
-    summary: "دراسة أدبية في كيفية صياغة شجرة الملوك، الصراعات الوراثية، وربط الجغرافيا بالقرارات العسكرية في العوالم الخيالية.",
+    summary: "دليل عملي لربط الأنهار والموانئ والسلاسل الجبلية بحركة التجارة ونشوء المدن الكبرى في الروايات.",
     cover: demoMapImg,
     createdAt: Date.now() - 43200000,
     likes: [],
     ratings: [{ user: "system", stars: 5 }],
     reviews: [],
     comments: [],
-    content: "إن قوة أي عالم فانتازي لا تُقاس بحجم خريطته فحسب، بل بعمق تاريخ سلالاته ووضوح الدوافع السياسية لكل مملكة.\n\nحين تضع عاصمة عند مضيق بحري أو جبل حصين، فإنك تخلق سبباً منطقياً للحروب والتحالفات عبر الأجيال."
+    content: "تنشأ الحضارات الكبرى دائماً حول مصادر المياه والممرات التجارية الآمنة. عندما ترسم خريطتك في مَدار، ابدأ بتحديد الأنهار والموانئ الطبيعية قبل توزيع القلاع والمدن."
   };
 
-  const existingMaps = safeReadJSON("madar_maps", []);
-  const existingBooks = safeReadJSON("madar_books", []);
-  const existingArts = safeReadJSON("madar_articles", []);
+  if (!oldMaps.some(m => m.id === demoMap.id)) oldMaps.push(demoMap);
+  if (!oldBooks.some(b => b.id === demoBook.id)) oldBooks.push(demoBook);
+  if (!oldArts.some(a => a.id === demoArticle.id)) oldArts.push(demoArticle);
 
-  if (!existingMaps.some(m => m.id === demoMap.id)) existingMaps.push(demoMap);
-  if (!existingBooks.some(b => b.id === demoBook.id)) existingBooks.push(demoBook);
-  if (!existingArts.some(a => a.id === demoArticle.id)) existingArts.push(demoArticle);
-
-  safeWriteJSON("madar_maps", existingMaps);
-  safeWriteJSON("madar_books", existingBooks);
-  safeWriteJSON("madar_articles", existingArts);
-  try { localStorage.setItem("madar_demo_v5", "1"); } catch (e) {}
+  safeWriteJSON("madar_maps", oldMaps);
+  safeWriteJSON("madar_books", oldBooks);
+  safeWriteJSON("madar_articles", oldArts);
+  try { localStorage.setItem("madar_demo_v6", "1"); } catch (e) {}
 }
 
 ensureDemoWorldsSeeded();
@@ -338,6 +354,9 @@ const state = {
   mapTool: "brush",
   mapZoom: 1,
   mapDrawingSnapshot: "",
+  mapUndoStack: [],
+  pendingPinPlacement: null,
+  draggingPinId: null,
   mapPins: [],
   mapCharacters: [],
   mapEvents: [],
@@ -345,6 +364,7 @@ const state = {
   mapSpoilerVal: "open",
   adminTargetVal: "all",
   humanVerified: false,
+  feedbackVerified: false,
   lastSupportTime: 0,
   animToggle: false
 };
@@ -353,10 +373,7 @@ function saveAllState() {
   safeWriteJSON("madar_users", state.users);
   safeWriteJSON("madar_books", state.books);
   safeWriteJSON("madar_articles", state.articles);
-  const mapsOk = safeWriteJSON("madar_maps", state.maps);
-  if (!mapsOk) {
-    showToast("تم الحفظ مع ضغط إضافي للذاكرة المحلية.", false);
-  }
+  safeWriteJSON("madar_maps", state.maps);
   safeWriteJSON("madar_notifs", state.notifications);
   safeWriteJSON("madar_reports", state.reports);
   safeWriteJSON("madar_support", state.supportMsgs);
@@ -373,18 +390,6 @@ function sanitizePlainText(str) {
 
 function containsSpecialOrEmoji(str) {
   return /[^\p{L}\p{N}\s_.-]/u.test(String(str || ""));
-}
-
-function formatDate(ts) {
-  const date = new Date(ts || Date.now());
-  try {
-    if (state.calendar === "hijri") {
-      return new Intl.DateTimeFormat("ar-SA-u-ca-islamic", { year: "numeric", month: "short", day: "numeric" }).format(date);
-    }
-    return new Intl.DateTimeFormat(state.lang === "ar" ? "ar-SA" : "en-US", { year: "numeric", month: "short", day: "numeric" }).format(date);
-  } catch (e) {
-    return date.toLocaleDateString();
-  }
 }
 
 function getRankInfo(xp) {
@@ -427,7 +432,11 @@ function getRatingSummary(item) {
 }
 
 function renderFormattedText(raw) {
-  const escaped = String(raw || "")
+  const str = String(raw || "");
+  if (/<(p|div|h2|h3|blockquote|strong|b|br)\b/i.test(str)) {
+    return str;
+  }
+  const escaped = str
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;");
@@ -439,15 +448,27 @@ function renderFormattedText(raw) {
     .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 }
 
+function stripHtmlTags(html) {
+  const tmp = document.createElement("div");
+  tmp.innerHTML = html || "";
+  return tmp.textContent || tmp.innerText || "";
+}
+
 function defaultAvatarSVG(letter = "م") {
   const safeChar = (letter || "م").charAt(0);
   const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><rect width='100%' height='100%' fill='#12453b'/><text x='50%' y='54%' dominant-baseline='middle' text-anchor='middle' fill='#e6dcc8' font-size='48' font-family='Tajawal'>${safeChar}</text></svg>`;
   return "data:image/svg+xml;utf8," + encodeURIComponent(svg);
 }
 
-function awardReaderXP(username, amount) {
+function awardReaderXP(username, amount, onceKey = null) {
   const user = state.users.find(u => u.username === username);
   if (!user || user.xp >= 35000) return;
+
+  if (onceKey) {
+    user.earnedKeys = user.earnedKeys || [];
+    if (user.earnedKeys.includes(onceKey)) return;
+    user.earnedKeys.push(onceKey);
+  }
 
   user.xp = Math.min(35000, user.xp + amount);
   const newRank = getRankInfo(user.xp);
@@ -466,7 +487,7 @@ function awardReaderXP(username, amount) {
           to: user.username,
           from: "مؤسس الموقع",
           title: "تهانينا العظيمة! لقد بلغت المستوى 60 (أسطورة مَدار)",
-          body: "شكراً لك من القلب على وقتك وتفاعلك الاستثنائي. نبارك لك وصولك إلى قمة مَدار في لائحة المتصدرين!",
+          body: "نبارك لك وصولك إلى قمة مَدار في لائحة المتصدرين!",
           actionPage: "leaderboard",
           readBy: [],
           createdAt: Date.now()
@@ -477,7 +498,7 @@ function awardReaderXP(username, amount) {
           to: user.username,
           from: "إدارة مَدار",
           title: `ترقية مستحقة إلى لقب: ${tier.title}`,
-          body: `تهانينا! بفضل قراءتك وتفاعلك وصلت إلى المستوى ${tier.level} وحصلت على لقب (${tier.title}).`,
+          body: `تهانينا! وصلت إلى المستوى ${tier.level} وحصلت على لقب (${tier.title}).`,
           actionPage: "library",
           readBy: [],
           createdAt: Date.now()
@@ -497,14 +518,99 @@ window.onTurnstileSuccess = function (token) {
   state.humanVerified = Boolean(token);
 };
 
+window.onFeedbackTurnstileSuccess = function (token) {
+  state.feedbackVerified = Boolean(token);
+};
+
+// دالة رسم الأيقونات الهندسية والرموز الخاصة الواضحة على الخريطة
+function drawCustomMapSymbol(ctx, p) {
+  const sub = p.subType || p.type;
+  ctx.fillStyle = "#12453b";
+  ctx.strokeStyle = "#12453b";
+  ctx.lineWidth = 2.4;
+
+  // دائرة خلفية دافئة لوضوح الرمز فوق أي لون
+  ctx.save();
+  ctx.fillStyle = "rgba(255, 252, 245, 0.92)";
+  ctx.beginPath();
+  ctx.arc(0, 0, 16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = "#12453b";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+
+  ctx.fillStyle = "#12453b";
+  ctx.strokeStyle = "#12453b";
+  ctx.font = "bold 18px serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  if (sub === "عاصمة") {
+    ctx.fillText("♛", 0, 1);
+  } else if (sub === "ميناء") {
+    ctx.fillText("⚓", 0, 1);
+  } else if (sub === "قلعة") {
+    ctx.fillText("♜", 0, 1);
+  } else if (sub === "مخيم عسكري") {
+    // رسم خيمة هندسية واضحة
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(10, 8);
+    ctx.lineTo(-10, 8);
+    ctx.closePath();
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(0, -10);
+    ctx.lineTo(0, 8);
+    ctx.stroke();
+  } else if (sub === "قرية") {
+    // رسم بيتين متجاورين
+    ctx.strokeRect(-8, -2, 7, 8);
+    ctx.strokeRect(1, -2, 7, 8);
+    ctx.beginPath();
+    ctx.moveTo(-9, -2); ctx.lineTo(-4.5, -8); ctx.lineTo(0, -2);
+    ctx.moveTo(0, -2); ctx.lineTo(4.5, -8); ctx.lineTo(9, -2);
+    ctx.stroke();
+  } else if (sub === "معركة") {
+    ctx.fillStyle = "#8b1e2b";
+    ctx.fillText("⚔", 0, 1);
+  } else if (sub === "تتويج") {
+    ctx.fillStyle = "#b58119";
+    ctx.fillText("♔", 0, 1);
+  } else if (sub === "زواج سياسي") {
+    // حلقتان متشابكتان
+    ctx.strokeStyle = "#8b1e2b";
+    ctx.beginPath(); ctx.arc(-4, 0, 5, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(4, 0, 5, 0, Math.PI * 2); ctx.stroke();
+  } else if (sub === "تحالف") {
+    // درع هندسي
+    ctx.beginPath();
+    ctx.moveTo(-7, -8); ctx.lineTo(7, -8); ctx.lineTo(7, 1);
+    ctx.quadraticCurveTo(0, 10, 0, 10);
+    ctx.quadraticCurveTo(0, 10, -7, 1);
+    ctx.closePath();
+    ctx.stroke();
+  } else if (sub === "كارثة") {
+    ctx.fillStyle = "#8b1e2b";
+    ctx.fillText("❖", 0, 1);
+  } else if (p.type === "army") {
+    ctx.fillText("⚑", 0, 1);
+  } else {
+    ctx.fillText("◈", 0, 1);
+  }
+}
+
 const app = {
   _initialized: false,
   _xpInterval: null,
   _animInterval: null,
-  _draftTimer: null,
-  _mapAutoSaveTimer: null,
   _tempCroppedImage: "",
   _resumeData: null,
+  _bookDraft: null,
+  _editorPageIdx: 0,
+  _editingExistingBookId: null,
+  _miniMapZoom: 1,
 
   init() {
     if (this._initialized) return;
@@ -519,11 +625,11 @@ const app = {
     this.renderGuidesAndFAQ();
     this.checkSmartResume();
     this.startLogoAnimationsSafe();
+    this.setupVisualEditorBehavior();
 
     this.handleHashRouting();
     window.addEventListener("hashchange", () => this.handleHashRouting());
 
-    // إغلاق القوائم المنسدلة أو النافذة المنبثقة عند الضغط خارجها (متوافق مع Safari iOS)
     document.addEventListener("click", e => {
       if (!e.target.closest(".custom-select-wrap")) {
         document.querySelectorAll(".custom-select-menu").forEach(m => m.classList.remove("open"));
@@ -537,11 +643,12 @@ const app = {
     setTimeout(() => {
       const intro = document.getElementById("intro-overlay");
       if (intro) intro.classList.add("fade-out");
-      if (!localStorage.getItem("madar_hide_whatsnew_v5")) {
+      if (!localStorage.getItem("madar_hide_whatsnew_v6")) {
         this.openWhatsNewModal(false);
       }
-    }, 1400);
+    }, 1300);
 
+    // مكافأة التواجد الفعلي (+3 XP كل 15 دقيقة)
     let activeSeconds = 0;
     let lastTick = Date.now();
     clearInterval(this._xpInterval);
@@ -904,12 +1011,8 @@ const app = {
   },
 
   quickGoogleSignIn() {
-    const emailInput = document.getElementById("quick-google-email");
-    const email = emailInput?.value.trim().toLowerCase() || "";
-    if (!email || !email.includes("@")) {
-      showToast("يرجى كتابة بريد Google صحيح أولاً.", true);
-      return;
-    }
+    const email = document.getElementById("quick-google-email")?.value.trim().toLowerCase() || "";
+    if (!email || !email.includes("@")) return showToast("يرجى إدخال بريد إلكتروني صحيح.", true);
     let user = state.users.find(u => u.email === email);
     if (!user) {
       const base = sanitizePlainText(email.split("@")[0]).toLowerCase() || "writer";
@@ -931,19 +1034,19 @@ const app = {
     saveAllState();
     this.updateUserUI();
     this.closeModal();
-    showToast(`أهلاً بك يا ${user.nickname}!`);
+    showToast(`مرحباً بك يا ${user.nickname}.`);
   },
 
   submitLogin() {
     const email = document.getElementById("login-email")?.value.trim().toLowerCase();
     if (!email || !email.includes("@")) return showToast("يرجى إدخال بريد إلكتروني صحيح.", true);
     const found = state.users.find(u => u.email === email);
-    if (!found) return showToast("لا يوجد حساب مسجل بهذا البريد. انتقل لإنشاء حساب جديد.", true);
+    if (!found) return showToast("لا يوجد حساب مسجل بهذا البريد.", true);
     state.currentUser = found;
     saveAllState();
     this.updateUserUI();
     this.closeModal();
-    showToast(`تم تسجيل الدخول بنجاح.`);
+    showToast("تم تسجيل الدخول بنجاح.");
   },
 
   suggestUsernames() {
@@ -961,13 +1064,13 @@ const app = {
     const rawNick = document.getElementById("reg-nickname")?.value.trim();
 
     if (!email || !email.includes("@")) return showToast("يرجى إدخال بريد إلكتروني صحيح.", true);
-    if (state.users.some(u => u.email === email)) return showToast("هذا البريد مسجل بالفعل، استخدم تسجيل الدخول.", true);
+    if (state.users.some(u => u.email === email)) return showToast("هذا البريد مسجل بالفعل.", true);
     if (containsSpecialOrEmoji(rawUser) || containsSpecialOrEmoji(rawNick)) {
-      return showToast("يُمنع استخدام الرموز الخاصة أو الإيموجيات في الاسم.", true);
+      return showToast("يُمنع استخدام الرموز الخاصة في الاسم.", true);
     }
     if (!rawUser || rawUser.length < 4) return showToast("اسم المستخدم يجب ألا يقل عن 4 أحرف.", true);
     if (state.users.some(u => u.username.toLowerCase() === rawUser.toLowerCase())) {
-      return showToast("اسم المستخدم مستخدم بالفعل، اختر اسماً آخر.", true);
+      return showToast("اسم المستخدم مستخدم بالفعل.", true);
     }
 
     const newUser = {
@@ -987,7 +1090,7 @@ const app = {
     saveAllState();
     this.updateUserUI();
     this.closeModal();
-    showToast("تم إنشاء حسابك بنجاح!");
+    showToast("تم إنشاء الحساب بنجاح.");
   },
 
   openSettingsModal() {
@@ -1021,6 +1124,8 @@ const app = {
       try { localStorage.setItem("madar_calendar", val); } catch (e) {}
       this.renderHomeContent();
       this.renderArticles();
+      this.renderLibrary();
+      showToast(val === "hijri" ? "تم التبديل إلى التقويم الهجري." : "تم التبديل إلى التقويم الميلادي.");
     });
   },
 
@@ -1054,7 +1159,7 @@ const app = {
       navigator.clipboard.writeText(text).catch(() => {});
     }
     if (btnEl) btnEl.textContent = "تم النسخ ✓";
-    showToast("تم النسخ إلى الحافظة.");
+    showToast("تم النسخ.");
   },
 
   openNotificationsModal() {
@@ -1152,7 +1257,7 @@ const app = {
                 <img src="${u.avatar || defaultAvatarSVG(u.nickname)}" class="nav-avatar" style="width:48px;height:48px;" />
                 <div>
                   <button type="button" class="author-link-btn" onclick="app.openCreatorProfile('${u.username}')">${u.nickname}</button>
-                  <div><span class="rank-badge" style="background:${rank.color};">${rank.title} (Lv.${rank.level})</span></div>
+                  <div><span class="rank-badge" style="background:${rank.color};">${rank.title} (المستوى ${rank.level})</span></div>
                 </div>
               </div>
               <p class="card-excerpt">${u.bio || ""}</p>
@@ -1174,6 +1279,7 @@ const app = {
     const faved = (state.favorites.books || []).includes(b.id);
     const coverImg = b.cover || defaultAvatarSVG(b.title);
     const rSum = getRatingSummary(b);
+    const firstSnippet = b.summary || stripHtmlTags(b.pages[0]?.html || b.pages[0]?.text || "");
 
     return `
       <div class="work-card">
@@ -1185,16 +1291,20 @@ const app = {
             <button type="button" class="author-link-btn" onclick="app.openCreatorProfile('${b.author}')">${b.authorNick}</button>
             <span class="category-pill">${b.category || "فانتازيا ملحمية"}</span>
           </div>
+          <div class="card-date-badge">${formatDate(b.createdAt)}</div>
           <button type="button" class="card-clickable-btn" onclick="app.openWorkDetails('books','${b.id}')">
             <h3 class="card-title">${b.title}</h3>
-            <p class="card-excerpt">${b.summary || b.pages[0]?.text || ""}</p>
+            <p class="card-excerpt">${firstSnippet}</p>
           </button>
           <div class="card-actions">
             <button type="button" class="btn-primary-sm" onclick="app.openReader('${b.id}')">قراءة (${b.pages.length} ص)</button>
             <span class="rating-badge ${rSum.colorClass}">${rSum.avg} ★</span>
             <button type="button" class="action-chip ${liked ? "active" : ""}" onclick="app.toggleLike('books','${b.id}')">${UI_ICONS.heart} ${b.likes.length}</button>
             <button type="button" class="action-chip ${faved ? "active" : ""}" onclick="app.toggleFavorite('books','${b.id}')">${UI_ICONS.star}</button>
-            ${showOwnerControls ? `<button type="button" class="btn-danger-sm" onclick="app.confirmDeleteWork('books','${b.id}')">حذف</button>` : ""}
+            ${showOwnerControls ? `
+              <button type="button" class="btn-sm" onclick="app.openEditBookMetaModal('${b.id}')">تعديل</button>
+              <button type="button" class="btn-danger-sm" onclick="app.confirmDeleteWork('books','${b.id}')">حذف</button>
+            ` : ""}
           </div>
         </div>
       </div>
@@ -1217,9 +1327,10 @@ const app = {
             <button type="button" class="author-link-btn" onclick="app.openCreatorProfile('${art.author}')">${art.authorNick}</button>
             <span class="category-pill">${art.category || "تاريخ قديم"}</span>
           </div>
+          <div class="card-date-badge">${formatDate(art.createdAt)}</div>
           <button type="button" class="card-clickable-btn" onclick="app.openWorkDetails('articles','${art.id}')">
             <h3 class="card-title">${art.title}</h3>
-            <p class="card-excerpt">${art.summary || art.content}</p>
+            <p class="card-excerpt">${art.summary || stripHtmlTags(art.content)}</p>
           </button>
           <div class="card-actions">
             <button type="button" class="btn-primary-sm" onclick="app.openArticleFullPage('${art.id}')">قراءة المقال</button>
@@ -1249,9 +1360,10 @@ const app = {
             <button type="button" class="author-link-btn" onclick="app.openCreatorProfile('${m.author}')">${m.authorNick}</button>
             <span class="category-pill">${m.category || "بناء عوالم وسلالات"}</span>
           </div>
+          <div class="card-date-badge">${formatDate(m.createdAt)}</div>
           <button type="button" class="card-clickable-btn" onclick="app.openWorkDetails('maps','${m.id}')">
             <h3 class="card-title">${m.title}</h3>
-            <p class="card-excerpt">${m.loreGeography || m.lore || "خريطة عالم تفاعلية."}</p>
+            <p class="card-excerpt">${m.loreGeography || "خريطة عالم تفاعلية."}</p>
           </button>
           <div class="card-actions">
             <button type="button" class="btn-primary-sm" onclick="app.openMapStudio('${m.id}')">استعراض الخريطة</button>
@@ -1274,7 +1386,7 @@ const app = {
     const faved = (state.favorites[kind] || []).includes(item.id);
     const rSum = getRatingSummary(item);
     const userLevel = state.currentUser ? getRankInfo(state.currentUser.xp).level : 0;
-    const canWriteReview = userLevel >= 25;
+    const canRateAndReview = userLevel >= 25;
 
     const myPrevRating = state.currentUser
       ? (item.ratings || []).find(r => r.user === state.currentUser.username)?.stars || 0
@@ -1302,7 +1414,7 @@ const app = {
             <button type="button" class="author-link-btn" onclick="app.openCreatorProfile('${item.author}')">${item.authorNick}</button>
           </div>
 
-          <p style="line-height:1.9;color:var(--text-main);">${item.summary || item.loreGeography || item.content || ""}</p>
+          <p style="line-height:1.9;color:var(--text-main);">${item.summary || item.loreGeography || stripHtmlTags(item.content) || ""}</p>
 
           <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border-color);">
             ${startActionBtn}
@@ -1313,24 +1425,23 @@ const app = {
           </div>
 
           <div class="form-card" style="margin-top:12px;">
-            <h4>قيّم هذا العمل من 5 نجوم</h4>
-            <div class="star-picker">
-              ${[1, 2, 3, 4, 5].map(num => `
-                <button type="button" class="star-pick-btn ${myPrevRating >= num ? "active" : ""}" onclick="app.rateWork('${kind}','${item.id}',${num})">${num}★</button>
-              `).join("")}
-            </div>
-
-            <div style="margin-top:8px;">
-              <strong>المراجعات النقدية (حصرية لأصحاب المستوى 25 فأعلى):</strong>
-              ${canWriteReview ? `
-                <div style="display:flex;gap:8px;margin-top:8px;">
-                  <input type="text" id="work-review-input" placeholder="اكتب مراجعتك الأدبية المفصلة..." style="flex:1;" />
-                  <button type="button" class="btn-primary-sm" onclick="app.submitWorkReview('${kind}','${item.id}')">نشر المراجعة</button>
-                </div>
-              ` : `
-                <p style="font-size:0.84rem;color:var(--text-muted);margin-top:4px;">كتابة المراجعات متاحة حصرياً عند وصولك للمستوى 25 (مستواك الحالي: ${userLevel}).</p>
-              `}
-            </div>
+            <h4>التقييمات والمراجعات النقدية</h4>
+            ${canRateAndReview ? `
+              <p style="font-size:0.85rem;color:var(--text-muted);">اختر تقييمك من 5 نجوم:</p>
+              <div class="star-picker">
+                ${[1, 2, 3, 4, 5].map(num => `
+                  <button type="button" class="star-pick-btn ${myPrevRating >= num ? "active" : ""}" onclick="app.rateWork('${kind}','${item.id}',${num})">${num}★</button>
+                `).join("")}
+              </div>
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <input type="text" id="work-review-input" placeholder="اكتب مراجعتك الأدبية المفصلة..." style="flex:1;" />
+                <button type="button" class="btn-primary-sm" onclick="app.submitWorkReview('${kind}','${item.id}')">نشر المراجعة</button>
+              </div>
+            ` : `
+              <p style="font-size:0.86rem;color:var(--text-muted);padding:8px;border-radius:8px;background:var(--bg-main);">
+                تقييم الأعمال بالنجوم وكتابة المراجعات متاح حصرياً عند وصولك إلى المستوى 25 (مستواك الحالي: ${userLevel}).
+              </p>
+            `}
 
             <div style="margin-top:8px;">
               ${(item.reviews || []).map(rev => `
@@ -1360,6 +1471,9 @@ const app = {
 
   rateWork(kind, id, stars) {
     if (!this.requireAuth()) return;
+    const lvl = getRankInfo(state.currentUser.xp).level;
+    if (lvl < 25) return showToast("التقييم متاح لأصحاب المستوى 25 فأعلى.", true);
+
     const item = (state[kind] || []).find(x => x.id === id);
     if (!item) return;
     item.ratings = item.ratings || [];
@@ -1367,14 +1481,14 @@ const app = {
     if (existing) existing.stars = stars;
     else item.ratings.push({ user: state.currentUser.username, stars });
     saveAllState();
-    showToast(`تم تسجيل تقييمك (${stars} نجوم).`);
+    showToast(`تم تسجيل التقييم (${stars} نجوم).`);
     this.openWorkDetails(kind, id);
   },
 
   submitWorkReview(kind, id) {
     if (!this.requireAuth()) return;
     const lvl = getRankInfo(state.currentUser.xp).level;
-    if (lvl < 25) return showToast("كتابة المراجعات حصرية لأصحاب المستوى 25 فأعلى.", true);
+    if (lvl < 25) return showToast("المراجعات متاحة للمستوى 25 فأعلى.", true);
     const text = document.getElementById("work-review-input")?.value.trim();
     if (!text) return;
     const item = (state[kind] || []).find(x => x.id === id);
@@ -1386,7 +1500,7 @@ const app = {
       text
     });
     saveAllState();
-    showToast("تم نشر مراجعتك.");
+    showToast("تم نشر المراجعة.");
     this.openWorkDetails(kind, id);
   },
 
@@ -1411,8 +1525,8 @@ const app = {
 
     const chunks = [];
     const fullText = art.content || "";
-    for (let i = 0; i < fullText.length; i += 500) {
-      chunks.push(fullText.slice(i, i + 500));
+    for (let i = 0; i < fullText.length; i += 1400) {
+      chunks.push(fullText.slice(i, i + 1400));
     }
     if (chunks.length === 0) chunks.push("");
     art._pages = chunks;
@@ -1421,6 +1535,10 @@ const app = {
     this.navigate("article-reader");
     this.renderArticleReaderPage();
     this.renderCommentsBox("articles", art.id, "article-comments-section", "منشئ المقال");
+
+    if (state.currentUser) {
+      awardReaderXP(state.currentUser.username, 8, `read_art_${art.id}`);
+    }
   },
 
   renderArticleReaderPage() {
@@ -1453,26 +1571,42 @@ const app = {
     this.renderArticleReaderPage();
   },
 
-  renderFormattingToolbar(textareaId) {
-    return `
-      <div class="editor-format-toolbar">
-        <button type="button" class="fmt-btn" onclick="app.insertFormatTag('${textareaId}', '## ', '')">عنوان رئيسي</button>
-        <button type="button" class="fmt-btn" onclick="app.insertFormatTag('${textareaId}', '### ', '')">عنوان فرعي</button>
-        <button type="button" class="fmt-btn" onclick="app.insertFormatTag('${textareaId}', '**', '**')">خط عريض</button>
-        <button type="button" class="fmt-btn" onclick="app.insertFormatTag('${textareaId}', '> ', '')">اقتباس</button>
-        <button type="button" class="fmt-btn" onclick="app.insertFormatTag('${textareaId}', '«', '»')">تنصيص «»</button>
-      </div>
-    `;
+  // إعداد المحرر البصري المباشر بحيث يعود للنص العادي تلقائياً عند النزول لسطر جديد (Enter)
+  setupVisualEditorBehavior() {
+    const editor = document.getElementById("visual-page-editor");
+    if (!editor) return;
+
+    editor.addEventListener("keydown", e => {
+      if (e.key === "Enter") {
+        setTimeout(() => {
+          try {
+            document.execCommand("formatBlock", false, "p");
+            if (document.queryCommandState("bold")) {
+              document.execCommand("bold", false, null);
+            }
+          } catch (err) {}
+          this.syncCurrentEditorPage();
+        }, 10);
+      }
+    });
+
+    editor.addEventListener("input", () => {
+      this.syncCurrentEditorPage();
+    });
   },
 
-  insertFormatTag(textareaId, prefix, suffix) {
-    const ta = document.getElementById(textareaId);
-    if (!ta) return;
-    const start = ta.selectionStart;
-    const end = ta.selectionEnd;
-    const selected = ta.value.substring(start, end) || "نص";
-    ta.value = ta.value.substring(0, start) + prefix + selected + suffix + ta.value.substring(end);
-    ta.focus();
+  applyVisualFormat(fmt) {
+    const editor = document.getElementById("visual-page-editor");
+    if (!editor) return;
+    editor.focus();
+    try {
+      if (fmt === "h2") document.execCommand("formatBlock", false, "h2");
+      else if (fmt === "h3") document.execCommand("formatBlock", false, "h3");
+      else if (fmt === "quote") document.execCommand("formatBlock", false, "blockquote");
+      else if (fmt === "bold") document.execCommand("bold", false, null);
+      else document.execCommand("formatBlock", false, "p");
+    } catch (e) {}
+    this.syncCurrentEditorPage();
   },
 
   switchEncycTab(tab) {
@@ -1527,7 +1661,7 @@ const app = {
           if (state.encycFilterVal === "all" || c.status === state.encycFilterVal) {
             items.push({
               kind: "characters", mapId: m.id, mapTitle: m.title, id: c.id, name: c.name,
-              sub: c.status, desc: `المملكة: ${c.house || "-"} • المنصب: ${c.role || "-"}`, likes: c.likes || []
+              sub: c.status, desc: `${c.titleAlias ? `اللقب: ${c.titleAlias} • ` : ""}الانتماء: ${c.house || "-"} • المنصب: ${c.role || "-"}`, likes: c.likes || []
             });
           }
         });
@@ -1535,9 +1669,14 @@ const app = {
       if (state.encycSubTab === "all" || state.encycSubTab === "events") {
         (m.events || []).forEach(e => {
           if (state.encycFilterVal === "all" || e.subType === state.encycFilterVal) {
+            const summary = e.subType === "زواج سياسي"
+              ? `الطرفان: ${e.partnerA || "-"} و ${e.partnerB || "-"}`
+              : e.subType === "تتويج"
+              ? `المتوَّج: ${e.crownedPerson || "-"} • التاج: ${e.crownTitle || "-"}`
+              : `الجيوش: ${e.armies || 0} • المنتصر: ${e.winner || "-"}`;
             items.push({
               kind: "events", mapId: m.id, mapTitle: m.title, id: e.id, name: e.name,
-              sub: e.subType, desc: `الجيوش: ${e.armies || 0} • المنتصر: ${e.winner || "-"}`, likes: e.likes || []
+              sub: e.subType, desc: summary, likes: e.likes || []
             });
           }
         });
@@ -1561,7 +1700,7 @@ const app = {
       return `
         <div class="work-card">
           <div class="card-body">
-            <div class="card-top-meta"><span>عالم: ${it.mapTitle}</span><span>${it.sub}</span></div>
+            <div class="card-top-meta"><span>عالم: ${it.mapTitle}</span><span class="category-pill">${it.sub}</span></div>
             <h3 class="card-title">${it.name}</h3>
             <p class="card-excerpt">${it.desc}</p>
             <div class="card-actions">
@@ -1593,15 +1732,32 @@ const app = {
     if (!item) return;
     item.comments = item.comments || [];
 
-    const detailsHTML = kind === "characters"
-      ? `<p><strong>الحالة:</strong> ${item.status} | <strong>العمر:</strong> ${item.age || "-"} | <strong>الوفاة:</strong> ${item.deathDate || "-"} | <strong>القاتل:</strong> ${item.killer || "-"}</p>
-         <p><strong>العائلة/المملكة:</strong> ${item.house || "-"} | <strong>المنصب:</strong> ${item.role || "-"}</p>
-         <p><strong>الحلفاء:</strong> ${item.allies || "-"} | <strong>الأعداء:</strong> ${item.enemies || "-"}</p>`
-      : kind === "events"
-      ? `<p><strong>النوع:</strong> ${item.subType} | <strong>الجيوش:</strong> ${item.armies || 0} | <strong>المنتصر:</strong> ${item.winner || "-"}</p>
-         <p><strong>الحلفاء:</strong> ${item.hasAllies === "نعم" ? item.alliesNames : "لا يوجد"}</p>
-         <p>${item.desc || ""}</p>`
-      : `<p><strong>التصنيف:</strong> ${item.subType}</p><p>${item.desc || ""}</p>`;
+    let detailsHTML = "";
+    if (kind === "characters") {
+      detailsHTML = `
+        <p><strong>الحالة:</strong> ${item.status} ${item.age ? `| <strong>العمر:</strong> ${item.age}` : ""}</p>
+        ${item.titleAlias ? `<p><strong>اللقب:</strong> ${item.titleAlias}</p>` : ""}
+        ${item.birthplace ? `<p><strong>مكان الميلاد:</strong> ${item.birthplace}</p>` : ""}
+        ${item.weaponOrTrait ? `<p><strong>السلاح أو الميزة:</strong> ${item.weaponOrTrait}</p>` : ""}
+        ${item.status === "متوفى" ? `<p><strong>تاريخ الوفاة:</strong> ${item.deathDate || "-"} | <strong>القاتل (إن وُجد):</strong> ${item.killer || "-"}</p>` : ""}
+        ${item.house ? `<p><strong>العائلة أو المملكة:</strong> ${item.house}</p>` : ""}
+        ${item.role ? `<p><strong>المنصب:</strong> ${item.role}</p>` : ""}
+        ${item.allies ? `<p><strong>الحلفاء:</strong> ${item.allies}</p>` : ""}
+        ${item.enemies ? `<p><strong>الأعداء:</strong> ${item.enemies}</p>` : ""}
+      `;
+    } else if (kind === "events") {
+      if (item.subType === "زواج سياسي") {
+        detailsHTML = `<p><strong>النوع:</strong> زواج سياسي</p><p><strong>الطرفان / السلالتان:</strong> ${item.partnerA || "-"} و ${item.partnerB || "-"}</p><p><strong>هدف المصاهرة:</strong> ${item.treatyTerms || "-"}</p><p>${item.desc || ""}</p>`;
+      } else if (item.subType === "تتويج") {
+        detailsHTML = `<p><strong>النوع:</strong> تتويج ملكي</p><p><strong>الشخصية المتوَّجة:</strong> ${item.crownedPerson || "-"} | <strong>التاج / المملكة:</strong> ${item.crownTitle || "-"}</p><p>${item.desc || ""}</p>`;
+      } else if (item.subType === "تحالف") {
+        detailsHTML = `<p><strong>النوع:</strong> تحالف</p><p><strong>أطراف التحالف:</strong> ${item.partnerA || "-"} و ${item.partnerB || "-"}</p><p><strong>بنود التحالف:</strong> ${item.treatyTerms || "-"}</p><p>${item.desc || ""}</p>`;
+      } else {
+        detailsHTML = `<p><strong>النوع:</strong> ${item.subType} | <strong>الجيوش:</strong> ${item.armies || 0} | <strong>المنتصر:</strong> ${item.winner || "-"}</p><p>${item.desc || ""}</p>`;
+      }
+    } else {
+      detailsHTML = `<p><strong>التصنيف:</strong> ${item.subType}</p><p>${item.desc || ""}</p>`;
+    }
 
     this.openModal(`
       <h2>${item.name}</h2>
@@ -1644,7 +1800,7 @@ const app = {
             ${u ? `<img src="${u.avatar || defaultAvatarSVG(u.nickname)}" alt="${u.nickname}" />` : `<span>#${idx + 1}</span>`}
           </div>
           <strong>${u ? u.nickname : "مقعد شاغر"}</strong>
-          <span style="font-size:0.8rem;color:var(--gold);">${u ? "أسطورة مَدار (Lv.60)" : "بانتظار أول الواصلين"}</span>
+          <span style="font-size:0.8rem;color:var(--gold);">${u ? "أسطورة مَدار (المستوى 60)" : "بانتظار أول الواصلين"}</span>
         </div>
       `;
     }).join("");
@@ -1668,7 +1824,7 @@ const app = {
           <span>المستوى ${r.level} (${u.xp} XP)</span>
         </div>
       `;
-    }).join("") || `<div class="empty-state">لا يوجد متنافسون في اللائحة بعد. ابدأ القراءة والتفاعل لتتصدر!</div>`;
+    }).join("") || `<div class="empty-state">لا يوجد متنافسون في اللائحة بعد. ابدأ القراءة والتفاعل لتتصدر.</div>`;
   },
 
   switchFavTab(tab) {
@@ -1706,10 +1862,10 @@ const app = {
     const idx = arr.indexOf(id);
     if (idx >= 0) {
       arr.splice(idx, 1);
-      showToast("تمت الإزالة من المفضلة.");
+      showToast("أُزيل من المفضلة.");
     } else {
       arr.push(id);
-      showToast("تمت الإضافة إلى المفضلة ★");
+      showToast("أُضيف إلى المفضلة.");
     }
     saveAllState();
     if (state.currentPage === "home") this.renderHomeContent();
@@ -1725,7 +1881,7 @@ const app = {
 
   renderLibrary() {
     if (!state.currentUser) {
-      document.getElementById("library-grid").innerHTML = `<div class="empty-state">يرجى تسجيل الدخول أو إنشاء حساب لإدارة مكتبتك وأعمالك.</div>`;
+      document.getElementById("library-grid").innerHTML = `<div class="empty-state">يرجى تسجيل الدخول لإدارة مكتبتك وأعمالك.</div>`;
       return;
     }
     const u = state.currentUser;
@@ -1737,7 +1893,8 @@ const app = {
     const badge = document.getElementById("lib-rank-badge");
     badge.textContent = r.title;
     badge.style.background = r.color;
-    document.getElementById("lib-level-text").textContent = `المستوى ${r.level} / 60`;
+    // عرض المستوى الحالي فقط بدون سقف 60 /
+    document.getElementById("lib-level-text").textContent = `المستوى ${r.level}`;
     document.getElementById("lib-xp-fill").style.width = `${Math.min(100, (u.xp / 35000) * 100)}%`;
     document.getElementById("lib-xp-current").textContent = `${u.xp} XP`;
     document.getElementById("lib-limits-summary").textContent = `الكتب: ${myBooks.length}/3 • المقالات: ${myArticles.length}/5 • الخرائط: ${myMaps.length}/3`;
@@ -1769,7 +1926,7 @@ const app = {
     this.openModal(`
       <h2>ماذا تريد أن تنشئ اليوم؟</h2>
       <div class="form-card" style="margin-top:12px;">
-        <button type="button" class="btn-primary" ${bCount >= 3 ? "disabled" : ""} onclick="app.openCreateBookModal()">
+        <button type="button" class="btn-primary" ${bCount >= 3 ? "disabled" : ""} onclick="app.openCreateBookSetupModal()">
           إنشاء كتاب جديد (${bCount}/3)
         </button>
         <button type="button" class="btn-primary" ${aCount >= 5 ? "disabled" : ""} onclick="app.openCreateArticleModal()">
@@ -1782,135 +1939,358 @@ const app = {
     `);
   },
 
-  openCreateBookModal() {
+  // الخطوة ١ من إنشاء الكتاب: إدخال البيانات الأساسية ثم الانتقال لمحرر الصفحات
+  openCreateBookSetupModal() {
     const u = state.currentUser;
     if (state.books.filter(b => b.author === u.username).length >= 3) {
-      return showToast("وصلت للحد الأقصى المسموح به للكتب (3 كتب).", true);
+      return showToast("بلغت الحد الأقصى للكتب (3 كتب).", true);
     }
     const myMaps = state.maps.filter(m => m.author === u.username);
-    if (myMaps.length === 0) {
-      return showToast("يجب أن تنشئ خريطة أولاً لربط كتابك بها قبل النشر.", true);
-    }
+    const mapOptions = [
+      { value: "", label: "بدون خريطة حالياً (يمكن الربط لاحقاً)" },
+      ...myMaps.map(m => ({ value: m.id, label: m.title }))
+    ];
 
-    const draft = safeReadJSON("madar_draft_book", {});
-    this._selectedBookMapId = myMaps[0].id;
+    this._selectedBookMapId = myMaps[0]?.id || "";
     this._selectedBookCat = WORK_CATEGORIES[0].value;
+    this._tempCroppedImage = "";
 
     this.openModal(`
-      <h2>إنشاء كتاب جديد</h2>
+      <h2>بيانات الكتاب الجديد</h2>
       <div class="form-card" style="margin-top:10px;">
-        <input type="text" id="new-book-title" placeholder="عنوان الكتاب" value="${draft.title || ""}" />
+        <input type="text" id="setup-book-title" placeholder="عنوان الكتاب (مطلوب)" />
         <label>التصنيف الأدبي:</label>
-        <div id="new-book-cat-dropdown" class="custom-select-wrap" style="width:100%;"></div>
-        <textarea id="new-book-summary" rows="2" placeholder="نبذة مختصرة عن الرواية وعالمها..."></textarea>
+        <div id="setup-book-cat-dropdown" class="custom-select-wrap" style="width:100%;"></div>
+        <textarea id="setup-book-summary" rows="3" placeholder="نبذة مختصرة عن الكتاب وعالمه..."></textarea>
         <label>غلاف / صورة رمزية للكتاب:</label>
         <input type="file" accept="image/*" onchange="app.handleImageCropUpload(event, 'bookCover')" />
-        <label>الخريطة المرتبطة بالكتاب (إلزامي):</label>
-        <div id="new-book-map-dropdown" class="custom-select-wrap" style="width:100%;"></div>
-
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="checkbox" id="toggle-chapter-p1" onchange="document.getElementById('new-book-ch1').classList.toggle('hidden', !this.checked)" />
-          <span>إضافة عنوان فصل لهذه الصفحة (اختياري)</span>
-        </label>
-        <input type="text" id="new-book-ch1" class="hidden" placeholder="مثال: الفصل الأول: عرش الرماد" />
-
-        <input type="text" id="new-book-loc" placeholder="موقع أحداث الصفحة الأولى على الخريطة" />
-        ${this.renderFormattingToolbar("new-book-page1")}
-        <textarea id="new-book-page1" rows="5" maxlength="500" placeholder="نص الصفحة الأولى (500 حرف كحد أقصى)...">${draft.page1 || ""}</textarea>
-        <button type="button" class="btn-primary" onclick="app.publishBook()">نشر الكتاب</button>
+        <label>الخريطة المرتبطة بالكتاب:</label>
+        <div id="setup-book-map-dropdown" class="custom-select-wrap" style="width:100%;"></div>
+        <button type="button" class="btn-primary" onclick="app.startBookPagesEditor()">ابدأ كتابة الصفحات</button>
       </div>
     `);
 
-    this.renderCustomDropdown("new-book-cat-dropdown", WORK_CATEGORIES, this._selectedBookCat, val => { this._selectedBookCat = val; });
-    this.renderCustomDropdown("new-book-map-dropdown", myMaps.map(m => ({ value: m.id, label: m.title })), this._selectedBookMapId, val => { this._selectedBookMapId = val; });
-
-    clearInterval(this._draftTimer);
-    this._draftTimer = setInterval(() => {
-      const t = document.getElementById("new-book-title")?.value || "";
-      const p = document.getElementById("new-book-page1")?.value || "";
-      if (t || p) {
-        safeWriteJSON("madar_draft_book", { title: t, page1: p });
-        safeWriteJSON("madar_resume_state", { type: "draft_book", title: t || "مسودة كتاب غير منشورة" });
-      }
-    }, 10000);
+    this.renderCustomDropdown("setup-book-cat-dropdown", WORK_CATEGORIES, this._selectedBookCat, val => { this._selectedBookCat = val; });
+    this.renderCustomDropdown("setup-book-map-dropdown", mapOptions, this._selectedBookMapId, val => { this._selectedBookMapId = val; });
   },
 
-  publishBook() {
-    const u = state.currentUser;
-    if (state.books.filter(b => b.author === u.username).length >= 3) return;
-    const title = document.getElementById("new-book-title").value.trim();
-    const summary = document.getElementById("new-book-summary").value.trim();
-    const mapId = this._selectedBookMapId;
-    const location = document.getElementById("new-book-loc").value.trim();
-    const chEnabled = document.getElementById("toggle-chapter-p1").checked;
-    const chapterTitle = chEnabled ? document.getElementById("new-book-ch1").value.trim() : "";
-    const page1 = document.getElementById("new-book-page1").value.trim();
+  startBookPagesEditor() {
+    const title = document.getElementById("setup-book-title")?.value.trim();
+    if (!title) return showToast("يرجى إدخال عنوان الكتاب أولاً.", true);
 
-    if (!title || !page1) return showToast("يرجى إكمال عنوان الكتاب ونص الصفحة الأولى.", true);
-
-    state.books.unshift({
-      id: "book-" + Date.now(),
+    const summary = document.getElementById("setup-book-summary")?.value.trim() || "";
+    this._editingExistingBookId = null;
+    this._bookDraft = {
       title,
-      author: u.username,
-      authorNick: u.nickname,
       category: this._selectedBookCat,
       summary,
       cover: this._tempCroppedImage || "",
-      mapId,
+      mapId: this._selectedBookMapId || "",
+      pages: [{ chapterTitle: "", location: "", pinX: null, pinY: null, html: "" }]
+    };
+    this._editorPageIdx = 0;
+
+    this.closeModal();
+    this.navigate("book-editor");
+    this.renderBookEditorPage();
+  },
+
+  openBookEditorForExisting() {
+    const book = state.books.find(b => b.id === state.activeBookId);
+    if (!book || !state.currentUser || book.author !== state.currentUser.username) return;
+
+    this._editingExistingBookId = book.id;
+    this._bookDraft = {
+      title: book.title,
+      category: book.category,
+      summary: book.summary,
+      cover: book.cover,
+      mapId: book.mapId,
+      pages: JSON.parse(JSON.stringify(book.pages)).map(p => ({
+        chapterTitle: p.chapterTitle || "",
+        location: p.location || "",
+        pinX: p.pinX ?? null,
+        pinY: p.pinY ?? null,
+        html: p.html || renderFormattedText(p.text || "")
+      }))
+    };
+    this._editorPageIdx = state.activePageIndex || 0;
+    this.navigate("book-editor");
+    this.renderBookEditorPage();
+  },
+
+  openEditBookMetaModal(bookId) {
+    const book = state.books.find(b => b.id === bookId);
+    if (!book) return;
+    const myMaps = state.maps.filter(m => m.author === state.currentUser.username);
+    const mapOptions = [
+      { value: "", label: "بدون خريطة" },
+      ...myMaps.map(m => ({ value: m.id, label: m.title }))
+    ];
+    this._selectedBookMapId = book.mapId || "";
+    this._selectedBookCat = book.category || WORK_CATEGORIES[0].value;
+    this._tempCroppedImage = book.cover || "";
+
+    this.openModal(`
+      <h2>تعديل الكتاب</h2>
+      <div class="form-card" style="margin-top:10px;">
+        <input type="text" id="edit-book-title" value="${book.title}" placeholder="عنوان الكتاب" />
+        <div id="edit-book-cat-dropdown" class="custom-select-wrap" style="width:100%;"></div>
+        <textarea id="edit-book-summary" rows="3" placeholder="النبذة...">${book.summary || ""}</textarea>
+        <label>تغيير الغلاف:</label>
+        <input type="file" accept="image/*" onchange="app.handleImageCropUpload(event, 'bookCover')" />
+        <label>الخريطة المرتبطة:</label>
+        <div id="edit-book-map-dropdown" class="custom-select-wrap" style="width:100%;"></div>
+        <div style="display:flex;gap:8px;">
+          <button type="button" class="btn-primary" style="flex:1;" onclick="app.saveBookMetaEdits('${book.id}')">حفظ البيانات</button>
+          <button type="button" class="btn-outline" onclick="app.closeModal();app.activeBookId='${book.id}';app.openBookEditorForExisting()">تحرير الصفحات</button>
+        </div>
+      </div>
+    `);
+
+    this.renderCustomDropdown("edit-book-cat-dropdown", WORK_CATEGORIES, this._selectedBookCat, val => { this._selectedBookCat = val; });
+    this.renderCustomDropdown("edit-book-map-dropdown", mapOptions, this._selectedBookMapId, val => { this._selectedBookMapId = val; });
+  },
+
+  saveBookMetaEdits(bookId) {
+    const book = state.books.find(b => b.id === bookId);
+    if (!book) return;
+    const title = document.getElementById("edit-book-title")?.value.trim();
+    if (!title) return showToast("العنوان مطلوب.", true);
+    book.title = title;
+    book.category = this._selectedBookCat;
+    book.summary = document.getElementById("edit-book-summary")?.value.trim() || "";
+    book.mapId = this._selectedBookMapId;
+    if (this._tempCroppedImage) book.cover = this._tempCroppedImage;
+    saveAllState();
+    this.closeModal();
+    this.renderLibrary();
+    showToast("تم تحديث بيانات الكتاب.");
+  },
+
+  renderBookEditorPage() {
+    if (!this._bookDraft) return;
+    document.getElementById("editor-book-heading").textContent = this._bookDraft.title;
+
+    const pillsBox = document.getElementById("editor-pages-pills");
+    pillsBox.innerHTML = this._bookDraft.pages.map((p, i) => `
+      <button type="button" class="pill-tab ${i === this._editorPageIdx ? "active" : ""}" onclick="app.switchEditorPage(${i})">
+        الصفحة ${i + 1}
+      </button>
+    `).join("");
+
+    const page = this._bookDraft.pages[this._editorPageIdx];
+    const chToggle = document.getElementById("editor-chapter-toggle");
+    const chInput = document.getElementById("editor-chapter-input");
+    chToggle.checked = Boolean(page.chapterTitle);
+    chInput.classList.toggle("hidden", !page.chapterTitle);
+    chInput.value = page.chapterTitle || "";
+
+    document.getElementById("editor-location-display").value = page.location || "";
+    const pickBtn = document.getElementById("btn-pick-location-on-map");
+    pickBtn.disabled = !this._bookDraft.mapId;
+    pickBtn.title = this._bookDraft.mapId ? "اضغط لتحديد موقع الصفحة على الخريطة" : "اربط الكتاب بخريطة أولاً";
+
+    const editor = document.getElementById("visual-page-editor");
+    editor.innerHTML = page.html || "";
+    const plainLen = stripHtmlTags(page.html).length;
+    document.getElementById("editor-char-counter").textContent = `${plainLen} / 1800 حرف`;
+    document.getElementById("btn-delete-editor-page").disabled = this._bookDraft.pages.length <= 1;
+  },
+
+  toggleEditorChapterInput(checked) {
+    const chInput = document.getElementById("editor-chapter-input");
+    chInput.classList.toggle("hidden", !checked);
+    if (!checked) chInput.value = "";
+    this.syncCurrentEditorPage();
+  },
+
+  syncCurrentEditorPage() {
+    if (!this._bookDraft) return;
+    const page = this._bookDraft.pages[this._editorPageIdx];
+    if (!page) return;
+    const chOn = document.getElementById("editor-chapter-toggle")?.checked;
+    page.chapterTitle = chOn ? (document.getElementById("editor-chapter-input")?.value.trim() || "") : "";
+    const editor = document.getElementById("visual-page-editor");
+    if (editor) {
+      page.html = editor.innerHTML;
+      const plainLen = stripHtmlTags(page.html).length;
+      document.getElementById("editor-char-counter").textContent = `${plainLen} / 1800 حرف`;
+    }
+    safeWriteJSON("madar_resume_state", { type: "draft_book", title: this._bookDraft.title });
+  },
+
+  switchEditorPage(idx) {
+    this.syncCurrentEditorPage();
+    this._editorPageIdx = idx;
+    this.renderBookEditorPage();
+  },
+
+  addEditorPage() {
+    this.syncCurrentEditorPage();
+    this._bookDraft.pages.push({ chapterTitle: "", location: "", pinX: null, pinY: null, html: "" });
+    this._editorPageIdx = this._bookDraft.pages.length - 1;
+    this.renderBookEditorPage();
+  },
+
+  deleteEditorPage() {
+    if (this._bookDraft.pages.length <= 1) return;
+    this._bookDraft.pages.splice(this._editorPageIdx, 1);
+    this._editorPageIdx = Math.max(0, this._editorPageIdx - 1);
+    this.renderBookEditorPage();
+  },
+
+  clearEditorPageLocation() {
+    const page = this._bookDraft?.pages[this._editorPageIdx];
+    if (!page) return;
+    page.location = "";
+    page.pinX = null;
+    page.pinY = null;
+    this.renderBookEditorPage();
+  },
+
+  // نافذة تفاعلية للكاتب لتحديد موقع أحداث الصفحة مباشرة على خريطته
+  openInteractiveLocationPicker() {
+    const map = state.maps.find(m => m.id === this._bookDraft?.mapId);
+    if (!map) return showToast("اربط الكتاب بخريطة أولاً.", true);
+
+    const existingPinsHTML = (map.pins || []).map(p => {
+      const px = Math.min(92, Math.max(8, (p.x / 1000) * 100));
+      const py = Math.min(90, Math.max(10, (p.y / 620) * 100));
+      return `<button type="button" class="interactive-pin-dot" style="left:${px}%;top:${py}%;" onclick="app.selectExistingPinForPage('${p.name.replace(/'/g, "")}', ${p.x}, ${p.y})">${p.name}</button>`;
+    }).join("");
+
+    this.openModal(`
+      <h3>تحديد موقع أحداث الصفحة ${this._editorPageIdx + 1}</h3>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0;">اضغط على أي معلم موجود على الخريطة أو المس أي نقطة لتحديد موقع الحدث:</p>
+      <div class="interactive-mini-map-wrap" id="picker-map-wrap">
+        <div class="interactive-mini-stage" id="picker-map-stage">
+          ${map.imageData ? `<img src="${map.imageData}" alt="${map.title}" />` : ""}
+          ${existingPinsHTML}
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px;">
+        <input type="text" id="custom-spot-name" placeholder="اسم الموقع المختار..." style="flex:1;" />
+        <button type="button" class="btn-primary-sm" onclick="app.confirmCustomSpotForPage()">اعتماد الموقع</button>
+      </div>
+    `);
+
+    const stage = document.getElementById("picker-map-stage");
+    this._pickedCoord = { x: 500, y: 310 };
+    stage.onclick = e => {
+      if (e.target.closest(".interactive-pin-dot")) return;
+      const rect = stage.getBoundingClientRect();
+      const relX = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      const relY = Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height));
+      this._pickedCoord = { x: Math.round(relX * 1000), y: Math.round(relY * 620) };
+
+      stage.querySelectorAll(".active-target").forEach(el => el.remove());
+      const dot = document.createElement("span");
+      dot.className = "interactive-pin-dot active-target";
+      dot.style.left = `${relX * 100}%`;
+      dot.style.top = `${relY * 100}%`;
+      dot.textContent = "الموقع المختار";
+      stage.appendChild(dot);
+    };
+  },
+
+  selectExistingPinForPage(name, x, y) {
+    const page = this._bookDraft?.pages[this._editorPageIdx];
+    if (!page) return;
+    page.location = name;
+    page.pinX = x;
+    page.pinY = y;
+    this.closeModal();
+    this.renderBookEditorPage();
+    showToast(`تم ربط الصفحة بموقع: ${name}`);
+  },
+
+  confirmCustomSpotForPage() {
+    const name = document.getElementById("custom-spot-name")?.value.trim();
+    if (!name) return showToast("يرجى كتابة اسم للموقع.", true);
+    const page = this._bookDraft?.pages[this._editorPageIdx];
+    if (!page) return;
+    page.location = name;
+    page.pinX = this._pickedCoord?.x || 500;
+    page.pinY = this._pickedCoord?.y || 310;
+    this.closeModal();
+    this.renderBookEditorPage();
+    showToast(`تم اعتماد الموقع: ${name}`);
+  },
+
+  finalizePublishBook() {
+    this.syncCurrentEditorPage();
+    const u = state.currentUser;
+    if (!u || !this._bookDraft) return;
+
+    const validPages = this._bookDraft.pages.filter(p => stripHtmlTags(p.html).trim().length > 0);
+    if (validPages.length === 0) return showToast("اكتب نص صفحة واحدة على الأقل قبل النشر.", true);
+
+    if (this._editingExistingBookId) {
+      const existing = state.books.find(b => b.id === this._editingExistingBookId);
+      if (existing) existing.pages = validPages;
+      saveAllState();
+      this._bookDraft = null;
+      this.openReader(existing.id, 0);
+      showToast("تم حفظ التعديلات.");
+      return;
+    }
+
+    if (state.books.filter(b => b.author === u.username).length >= 3) {
+      return showToast("بلغت الحد الأقصى للكتب (3 كتب).", true);
+    }
+
+    state.books.unshift({
+      id: "book-" + Date.now(),
+      title: this._bookDraft.title,
+      author: u.username,
+      authorNick: u.nickname,
+      category: this._bookDraft.category,
+      summary: this._bookDraft.summary,
+      cover: this._bookDraft.cover,
+      mapId: this._bookDraft.mapId,
       createdAt: Date.now(),
       likes: [],
       ratings: [],
       reviews: [],
       comments: [],
-      pages: [{ chapterTitle, text: page1.slice(0, 500), location }]
+      pages: validPages
     });
 
-    this._tempCroppedImage = "";
-    try {
-      localStorage.removeItem("madar_draft_book");
-      localStorage.removeItem("madar_resume_state");
-    } catch (e) {}
-    clearInterval(this._draftTimer);
+    if (this._bookDraft.mapId) {
+      awardReaderXP(u.username, 25, `pub_book_map_${Date.now()}`);
+    }
+
+    this._bookDraft = null;
+    try { localStorage.removeItem("madar_resume_state"); } catch (e) {}
     saveAllState();
-    this.closeModal();
-    this.renderLibrary();
-    showToast("تم نشر الكتاب بنجاح!");
+    this.navigate("library");
+    showToast("تم نشر الكتاب بنجاح.");
   },
 
   openCreateArticleModal() {
     const u = state.currentUser;
     if (state.articles.filter(a => a.author === u.username).length >= 5) {
-      return showToast("وصلت للحد الأقصى المسموح به للمقالات (5 مقالات).", true);
+      return showToast("بلغت الحد الأقصى للمقالات (5 مقالات).", true);
     }
-    const draft = safeReadJSON("madar_draft_art", {});
     this._selectedArtCat = WORK_CATEGORIES[2].value;
+    this._tempCroppedImage = "";
 
     this.openModal(`
       <h2>كتابة مقال جديد</h2>
       <div class="form-card" style="margin-top:10px;">
-        <input type="text" id="new-art-title" placeholder="عنوان المقال" value="${draft.title || ""}" />
+        <input type="text" id="new-art-title" placeholder="عنوان المقال" />
         <label>التصنيف:</label>
         <div id="new-art-cat-dropdown" class="custom-select-wrap" style="width:100%;"></div>
         <textarea id="new-art-summary" rows="2" placeholder="نبذة مختصرة عن المقال..."></textarea>
         <label>صورة رمزية للمقال:</label>
         <input type="file" accept="image/*" onchange="app.handleImageCropUpload(event, 'artCover')" />
-        ${this.renderFormattingToolbar("new-art-content")}
-        <textarea id="new-art-content" rows="6" maxlength="1000" placeholder="نص المقال (1000 حرف كحد أقصى)...">${draft.content || ""}</textarea>
+        <textarea id="new-art-content" rows="7" maxlength="2500" placeholder="نص المقال..."></textarea>
         <button type="button" class="btn-primary" onclick="app.publishArticle()">نشر المقال</button>
       </div>
     `);
 
     this.renderCustomDropdown("new-art-cat-dropdown", WORK_CATEGORIES, this._selectedArtCat, val => { this._selectedArtCat = val; });
-
-    clearInterval(this._draftTimer);
-    this._draftTimer = setInterval(() => {
-      const t = document.getElementById("new-art-title")?.value || "";
-      const c = document.getElementById("new-art-content")?.value || "";
-      if (t || c) {
-        safeWriteJSON("madar_draft_art", { title: t, content: c });
-        safeWriteJSON("madar_resume_state", { type: "draft_article", title: t || "مسودة مقال غير منشورة" });
-      }
-    }, 10000);
   },
 
   publishArticle() {
@@ -1934,19 +2314,14 @@ const app = {
       ratings: [],
       reviews: [],
       comments: [],
-      content: content.slice(0, 1000)
+      content
     });
 
     this._tempCroppedImage = "";
-    try {
-      localStorage.removeItem("madar_draft_art");
-      localStorage.removeItem("madar_resume_state");
-    } catch (e) {}
-    clearInterval(this._draftTimer);
     saveAllState();
     this.closeModal();
     this.renderLibrary();
-    showToast("تم نشر المقال بنجاح!");
+    showToast("تم نشر المقال.");
   },
 
   confirmDeleteWork(kind, id) {
@@ -1965,7 +2340,7 @@ const app = {
     saveAllState();
     this.closeModal();
     this.renderLibrary();
-    showToast("تم حذف العمل.");
+    showToast("تم الحذف.");
   },
 
   handleImageCropUpload(event, targetType) {
@@ -1976,8 +2351,7 @@ const app = {
       const img = new Image();
       img.onload = () => {
         this.openModal(`
-          <h3>تحديد وقص الصورة بدقة</h3>
-          <p style="font-size:0.84rem;color:var(--text-muted);text-align:center;">اسحب الصورة بإصبعك داخل الإطار وحدد مستوى التقريب:</p>
+          <h3>تحديد وقص الصورة</h3>
           <div class="cropper-stage" id="cropper-stage">
             <canvas id="crop-preview-canvas" width="300" height="200"></canvas>
             <div class="cropper-grid-overlay"></div>
@@ -2027,7 +2401,6 @@ const app = {
         stage.addEventListener("touchend", endDrag);
 
         document.getElementById("confirm-crop-btn").onclick = () => {
-          // ضغط الصورة بصيغة JPEG لتفادي امتلاء ذاكرة Safari
           const croppedData = cCanvas.toDataURL("image/jpeg", 0.72);
           if (targetType === "avatar" && state.currentUser) {
             state.currentUser.avatar = croppedData;
@@ -2037,7 +2410,7 @@ const app = {
             this.updateUserUI();
             this.closeModal();
             this.openCreatorProfile(state.currentUser.username);
-            showToast("تم تحديث الصورة الشخصية.");
+            showToast("تم التحديث.");
           } else if (targetType === "cover" && state.currentUser) {
             state.currentUser.cover = croppedData;
             const u = state.users.find(x => x.username === state.currentUser.username);
@@ -2045,23 +2418,24 @@ const app = {
             saveAllState();
             this.closeModal();
             this.openCreatorProfile(state.currentUser.username);
-            showToast("تم تحديث صورة الغلاف.");
+            showToast("تم التحديث.");
           } else if (targetType === "map") {
             const mCanvas = document.getElementById("world-map-canvas");
             const mCtx = mCanvas.getContext("2d");
             const finalImg = new Image();
             finalImg.onload = () => {
+              state.mapUndoStack.push(mCanvas.toDataURL("image/jpeg", 0.72));
               mCtx.drawImage(finalImg, 0, 0, mCanvas.width, mCanvas.height);
               state.mapDrawingSnapshot = mCanvas.toDataURL("image/jpeg", 0.72);
               this.redrawPinsOnCanvas();
             };
             finalImg.src = croppedData;
             this.closeModal();
-            showToast("تم إدراج الصورة في الخريطة.");
+            showToast("تم إدراج الصورة.");
           } else {
             this._tempCroppedImage = croppedData;
             this.closeModal();
-            showToast("تم اعتماد الغلاف بنجاح.");
+            showToast("تم اعتماد الغلاف.");
           }
         };
       };
@@ -2089,7 +2463,7 @@ const app = {
     rBadge.textContent = `${rank.title} (المستوى ${rank.level})`;
     rBadge.style.background = rank.color;
 
-    document.getElementById("prof-level-label").textContent = `المستوى ${rank.level} / 60`;
+    document.getElementById("prof-level-label").textContent = `المستوى ${rank.level}`;
     document.getElementById("prof-xp-label").textContent = `${user.xp} XP`;
     document.getElementById("prof-xp-fill").style.width = `${Math.min(100, (user.xp / 35000) * 100)}%`;
     document.getElementById("profile-bio-display").textContent = user.bio || "";
@@ -2148,9 +2522,9 @@ const app = {
         <input type="text" id="edit-nick" value="${u.nickname}" ${getRankInfo(u.xp).level >= 60 ? "disabled" : ""} />
         <label>النبذة التعريفية:</label>
         <textarea id="edit-bio" rows="3">${u.bio || ""}</textarea>
-        <label>تغيير الصورة الشخصية (مع أداة القص البصرية):</label>
+        <label>تغيير الصورة الشخصية:</label>
         <input type="file" accept="image/*" onchange="app.handleImageCropUpload(event, 'avatar')" />
-        <label>تغيير صورة الغلاف (مع أداة القص البصرية):</label>
+        <label>تغيير صورة الغلاف:</label>
         <input type="file" accept="image/*" onchange="app.handleImageCropUpload(event, 'cover')" />
         <button type="button" class="btn-primary" onclick="app.saveProfileEdits()">حفظ التعديلات</button>
       </div>
@@ -2162,7 +2536,7 @@ const app = {
     if (!u) return;
     const nick = document.getElementById("edit-nick").value.trim();
     const bio = document.getElementById("edit-bio").value.trim();
-    if (containsSpecialOrEmoji(nick)) return showToast("يُمنع استخدام الرموز الخاصة والإيموجيات.", true);
+    if (containsSpecialOrEmoji(nick)) return showToast("يُمنع استخدام الرموز الخاصة.", true);
     if (getRankInfo(u.xp).level < 60 && nick) u.nickname = nick;
     u.bio = bio;
     state.currentUser = { ...u };
@@ -2170,7 +2544,7 @@ const app = {
     this.updateUserUI();
     this.closeModal();
     this.openCreatorProfile(u.username);
-    showToast("تم حفظ التعديلات.");
+    showToast("تم الحفظ.");
   },
 
   toggleLike(kind, id) {
@@ -2209,19 +2583,10 @@ const app = {
     const idx = target.followers.indexOf(me);
     if (idx >= 0) {
       target.followers.splice(idx, 1);
-      showToast("تم إلغاء المتابعة.");
+      showToast("أُلغيت المتابعة.");
     } else {
       target.followers.push(me);
-      showToast(`أنت تتابع ${target.nickname} الآن.`);
-      state.notifications.unshift({
-        id: "n-" + Date.now(),
-        to: targetUsername,
-        from: state.currentUser.nickname,
-        title: "متابع جديد لحسابك",
-        body: `بدأ ${state.currentUser.nickname} بمتابعة أعمالك في مَدار.`,
-        readBy: [],
-        createdAt: Date.now()
-      });
+      showToast(`تتابع ${target.nickname} الآن.`);
     }
     saveAllState();
     this.renderHomeContent();
@@ -2279,6 +2644,9 @@ const app = {
       text,
       replies: []
     });
+    if (text.length >= 15) {
+      awardReaderXP(state.currentUser.username, 2, `cmt_${itemId}_${item.comments.length}`);
+    }
     saveAllState();
     this.renderCommentsBox(kind, itemId, containerId, ownerBadgeLabel);
   },
@@ -2321,9 +2689,19 @@ const app = {
       pageIndex: state.activePageIndex
     });
 
-    const addPageBtn = document.getElementById("reader-add-page-btn");
-    if (state.currentUser && state.currentUser.username === book.author) addPageBtn.classList.remove("hidden");
-    else addPageBtn.classList.add("hidden");
+    const editBtn = document.getElementById("reader-edit-book-btn");
+    if (state.currentUser && state.currentUser.username === book.author) editBtn.classList.remove("hidden");
+    else editBtn.classList.add("hidden");
+
+    // بناء قائمة الفصول (الفهرس)
+    const tocOpts = book.pages.map((p, i) => ({
+      value: String(i),
+      label: p.chapterTitle ? `${i + 1}. ${p.chapterTitle}` : `الصفحة ${i + 1}`
+    }));
+    this.renderCustomDropdown("reader-toc-dropdown", tocOpts, String(state.activePageIndex), val => {
+      state.activePageIndex = Number(val);
+      this.renderReaderPage();
+    });
 
     this.renderReaderPage();
     this.renderCommentsBox("books", book.id, "reader-comments-section", "منشئ الكتاب");
@@ -2351,7 +2729,11 @@ const app = {
 
     const paper = document.getElementById("reader-paper");
     paper.style.fontSize = state.readerFontSize + "px";
-    document.getElementById("reader-content").innerHTML = renderFormattedText(pageObj.text || "");
+    document.getElementById("reader-content").innerHTML = pageObj.html || renderFormattedText(pageObj.text || "");
+
+    if (idx === total - 1 && state.currentUser) {
+      awardReaderXP(state.currentUser.username, 15, `finish_book_${book.id}`);
+    }
   },
 
   turnPage(delta) {
@@ -2370,65 +2752,56 @@ const app = {
     document.getElementById("reader-paper").classList.toggle("sepia-mode");
   },
 
+  // نافذة موقع الأحداث التفاعلية القابلة للتكبير والضغط على المعالم
   openEventLocationModal() {
     const book = state.books.find(b => b.id === state.activeBookId);
     if (!book) return;
     const map = state.maps.find(m => m.id === book.mapId);
-    const pageObj = book.pages[state.activePageIndex];
-    const locName = (pageObj?.location || "").trim();
+    const pageObj = book.pages[state.activePageIndex] || {};
+    const locName = (pageObj.location || "").trim();
 
-    if (!map) return this.openModal(`<h3>موقع الأحداث</h3><p>لم يتم العثور على خريطة مرتبطة بهذا الكتاب.</p>`);
+    if (!map) return this.openModal(`<h3>موقع الأحداث</h3><p>لم يتم ربط خريطة بهذا الكتاب بعد.</p>`);
 
     const matchedPin = (map.pins || []).find(p => locName && p.name.includes(locName));
-    const px = matchedPin ? Math.min(90, Math.max(10, (matchedPin.x / 1000) * 100)) : 50;
-    const py = matchedPin ? Math.min(85, Math.max(15, (matchedPin.y / 620) * 100)) : 50;
+    const targetX = pageObj.pinX ?? matchedPin?.x ?? 500;
+    const targetY = pageObj.pinY ?? matchedPin?.y ?? 310;
+    const px = Math.min(92, Math.max(8, (targetX / 1000) * 100));
+    const py = Math.min(90, Math.max(10, (targetY / 620) * 100));
+
+    this._miniMapZoom = 1;
+    const otherPinsHTML = (map.pins || []).map(p => {
+      const xPct = Math.min(92, Math.max(8, (p.x / 1000) * 100));
+      const yPct = Math.min(90, Math.max(10, (p.y / 620) * 100));
+      return `<button type="button" class="interactive-pin-dot" style="left:${xPct}%;top:${yPct}%;" onclick="document.getElementById('mini-pin-info').textContent='${p.name}: ${(p.desc || "").replace(/'/g, "")}'">${p.name}</button>`;
+    }).join("");
 
     this.openModal(`
-      <div style="display:flex;justify-content:space-between;align-items:center;">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;">
         <h3>موقع أحداث الصفحة ${state.activePageIndex + 1}</h3>
-        <span style="font-size:0.84rem;color:var(--accent);font-weight:700;">${map.title}</span>
+        <div style="display:flex;gap:4px;">
+          <button type="button" class="btn-sm" onclick="app.zoomMiniMap(0.2)">+</button>
+          <button type="button" class="btn-sm" onclick="app.zoomMiniMap(-0.2)">-</button>
+        </div>
       </div>
-      <div class="mini-map-viewer">
-        ${map.imageData ? `<img src="${map.imageData}" alt="${map.title}" />` : ""}
-        ${locName ? `<span class="pulse-beacon" style="left:${px}%;top:${py}%;" title="${locName}"></span>` : ""}
+      <div class="interactive-mini-map-wrap">
+        <div class="interactive-mini-stage" id="reader-mini-stage">
+          ${map.imageData ? `<img src="${map.imageData}" alt="${map.title}" />` : ""}
+          ${otherPinsHTML}
+          ${locName ? `<span class="interactive-pin-dot active-target" style="left:${px}%;top:${py}%;">${locName}</span>` : ""}
+        </div>
       </div>
       <div class="form-card">
-        <strong>الموقع المذكور: ${locName || "لم يحدد الكاتب موقعاً خاصاً لهذه الصفحة"}</strong>
-        ${matchedPin ? `<p style="font-size:0.9rem;">${matchedPin.desc || ""}</p>` : ""}
-        <button type="button" class="btn-primary-sm" onclick="app.closeModal();app.openMapStudio('${map.id}')">استكشاف الخريطة الكاملة</button>
+        <strong>الموقع المحدد: ${locName || "لم يحدد الكاتب موقعاً لهذه الصفحة"}</strong>
+        <p id="mini-pin-info" style="font-size:0.88rem;color:var(--text-muted);">${matchedPin?.desc || "اسحب الخريطة للتنقل أو اضغط على أي معلم لعرض نبذته."}</p>
+        <button type="button" class="btn-primary-sm" onclick="app.closeModal();app.openMapStudio('${map.id}')">فتح خريطة «${map.title}» بالكامل</button>
       </div>
     `);
   },
 
-  openAddPageModal() {
-    this.openModal(`
-      <h2>إضافة صفحة جديدة للكتاب</h2>
-      <div class="form-card" style="margin-top:10px;">
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
-          <input type="checkbox" id="toggle-new-chapter" onchange="document.getElementById('add-page-chapter').classList.toggle('hidden', !this.checked)" />
-          <span>بدء فصل جديد وإضافة عنوان (اختياري)</span>
-        </label>
-        <input type="text" id="add-page-chapter" class="hidden" placeholder="مثال: الفصل الثاني: حصار الشمال" />
-        <input type="text" id="add-page-loc" placeholder="موقع الأحداث على الخريطة" />
-        ${this.renderFormattingToolbar("add-page-text")}
-        <textarea id="add-page-text" rows="6" maxlength="500" placeholder="اكتب نص الصفحة (500 حرف كحد أقصى)..."></textarea>
-        <button type="button" class="btn-primary" onclick="app.confirmAddPage()">إضافة الصفحة</button>
-      </div>
-    `);
-  },
-
-  confirmAddPage() {
-    const book = state.books.find(b => b.id === state.activeBookId);
-    const text = document.getElementById("add-page-text").value.trim();
-    const location = document.getElementById("add-page-loc").value.trim();
-    const chOn = document.getElementById("toggle-new-chapter").checked;
-    const chapterTitle = chOn ? document.getElementById("add-page-chapter").value.trim() : "";
-    if (!book || !text) return;
-    book.pages.push({ chapterTitle, text: text.slice(0, 500), location });
-    saveAllState();
-    this.closeModal();
-    this.openReader(book.id, book.pages.length - 1);
-    showToast("تمت إضافة الصفحة.");
+  zoomMiniMap(delta) {
+    this._miniMapZoom = Math.max(0.7, Math.min(2.2, this._miniMapZoom + delta));
+    const st = document.getElementById("reader-mini-stage");
+    if (st) st.style.transform = `scale(${this._miniMapZoom})`;
   },
 
   openWorldLoreModal() {
@@ -2453,21 +2826,30 @@ const app = {
         <strong>القوانين والأساطير:</strong><p>${map.loreMyths || "-"}</p>
       </div>
       <h4>الشخصيات (${(map.characters || []).filter(c => !c.hidden).length})</h4>
-      ${(map.characters || []).filter(c => !c.hidden).map(c => `<div class="comment-item"><strong>${c.name}</strong> - ${c.role} (${c.house})</div>`).join("")}
+      ${(map.characters || []).filter(c => !c.hidden).map(c => `<div class="comment-item"><strong>${c.name}</strong> - ${c.role || "-"} (${c.house || "-"})</div>`).join("")}
     `);
   },
 
+  // استوديو الخريطة التفاعلي
   openMapStudio(mapId) {
     state.activeMapId = mapId;
+    state.pendingPinPlacement = null;
+    document.getElementById("map-placement-banner").classList.add("hidden");
     this.navigate("map-studio");
+
     const existing = state.maps.find(m => m.id === mapId);
     const isOwner = !existing || (state.currentUser && existing.author === state.currentUser.username);
     state.mapReadOnly = !isOwner;
+
+    if (existing && state.currentUser && !isOwner) {
+      awardReaderXP(state.currentUser.username, 5, `visit_map_${existing.id}`);
+    }
 
     document.getElementById("map-title-input").value = existing ? existing.title : "";
     document.getElementById("map-title-input").disabled = state.mapReadOnly;
     document.getElementById("save-map-btn").classList.toggle("hidden", state.mapReadOnly);
     document.getElementById("map-draw-toolbar").classList.toggle("hidden", state.mapReadOnly);
+    document.getElementById("map-reader-zoombar").classList.toggle("hidden", !state.mapReadOnly);
     document.getElementById("map-bottom-toolbar").classList.toggle("hidden", state.mapReadOnly);
     document.getElementById("add-char-btn").classList.toggle("hidden", state.mapReadOnly);
     document.getElementById("add-event-btn").classList.toggle("hidden", state.mapReadOnly);
@@ -2478,429 +2860,599 @@ const app = {
     state.mapEvents = existing ? JSON.parse(JSON.stringify(existing.events || [])) : [];
     state.mapCities = existing ? JSON.parse(JSON.stringify(existing.cities || [])) : [];
 
-    ["map-lore-geography", "map-lore-ancestors", "map-lore-kingdoms", "map-lore-myths"].forEach(id => {
-      document.getElementById(id).disabled = state.mapReadOnly;
-    });
-    document.getElementById("map-lore-geography").value = existing?.loreGeography || "";
-    document.getElementById("map-lore-ancestors").value = existing?.loreAncestors || "";
-    document.getElementById("map-lore-kingdoms").value = existing?.loreKingdoms || "";
-    document.getElementById("map-lore-myths").value = existing?.loreMyths || "";
+    const geoEl = document.getElementById("map-lore-geography");
+    const ancEl = document.getElementById("map-lore-ancestors");
+    const kinEl = document.getElementById("map-lore-kingdoms");
+    const mythEl = document.getElementById("map-lore-myths");
+
+    geoEl.value = existing?.loreGeography || "";
+    ancEl.value = existing?.loreAncestors || "";
+    kinEl.value = existing?.loreKingdoms || "";
+    mythEl.value = existing?.loreMyths || "";
+    [geoEl, ancEl, kinEl, mythEl].forEach(el => { el.disabled = state.mapReadOnly; });
 
     state.mapSpoilerVal = existing?.spoilerMode || "open";
     const ownerSpoilerBox = document.getElementById("map-spoiler-owner-box");
     const readonlySpoilerBadge = document.getElementById("map-spoiler-readonly-badge");
+    const spoilerLabels = {
+      open: "مفتوحة للجميع",
+      after_finish: "تُفتح بعد إتمام الكتاب",
+      locked: "مقفلة لمنع الحرق"
+    };
 
     if (state.mapReadOnly) {
       ownerSpoilerBox.classList.add("hidden");
       readonlySpoilerBadge.classList.remove("hidden");
-      const labelMap = {
-        open: "حالة الحرق: مفتوح لجميع القرّاء (يحدده صاحب الخريطة فقط)",
-        after_finish: "حالة الحرق: يفتح بعد إنهاء القارئ للكتاب (يحدده صاحب الخريطة فقط)",
-        locked: "حالة الحرق: مقفل لمنع الحرق (يحدده صاحب الخريطة فقط)"
-      };
-      readonlySpoilerBadge.textContent = labelMap[state.mapSpoilerVal] || labelMap.open;
+      readonlySpoilerBadge.textContent = `حالة الحماية: ${spoilerLabels[state.mapSpoilerVal]}`;
     } else {
       ownerSpoilerBox.classList.remove("hidden");
       readonlySpoilerBadge.classList.add("hidden");
       this.renderCustomDropdown("map-spoiler-dropdown", [
-        { value: "open", label: "مفتوح لجميع القرّاء" },
-        { value: "after_finish", label: "يفتح بعد إنهاء القارئ للكتاب" },
-        { value: "locked", label: "مقفل لمنع الحرق" }
+        { value: "open", label: "مفتوحة للجميع" },
+        { value: "after_finish", label: "تُفتح بعد إتمام الكتاب" },
+        { value: "locked", label: "مقفلة لمنع الحرق" }
       ], state.mapSpoilerVal, val => { state.mapSpoilerVal = val; });
     }
 
-    state.mapDrawingSnapshot = existing?.drawingData || existing?.imageData || "";
-    this.initMapCanvas();
-    this.refreshMapSubLists();
-
-    clearInterval(this._mapAutoSaveTimer);
-    if (!state.mapReadOnly && existing && state.currentUser) {
-      this._mapAutoSaveTimer = setInterval(() => {
-        if (state.currentPage === "map-studio" && !state.mapReadOnly) {
-          this.saveMap(true);
-          const badge = document.getElementById("map-autosave-badge");
-          badge.classList.remove("hidden");
-          setTimeout(() => badge.classList.add("hidden"), 2500);
-        }
-      }, 15000);
-    }
-
-    if (existing) this.renderCommentsBox("maps", existing.id, "map-comments-section", "صاحب الخريطة");
-    else document.getElementById("map-comments-section").innerHTML = "";
-  },
-
-  redrawPinsOnCanvas() {
-    const canvas = document.getElementById("world-map-canvas");
-    const ctx = canvas.getContext("2d");
-    state.mapPins.forEach(p => {
-      const s = (p.scale || 100) / 100;
-      ctx.save();
-      ctx.translate(p.x, p.y);
-      ctx.scale(s, s);
-      ctx.fillStyle = "#12453b";
-      ctx.strokeStyle = "#12453b";
-      ctx.lineWidth = 2.4;
-
-      if (p.type === "event") {
-        ctx.beginPath();
-        ctx.moveTo(-10, -10);
-        ctx.lineTo(10, 10);
-        ctx.moveTo(10, -10);
-        ctx.lineTo(-10, 10);
-        ctx.stroke();
-      } else if (p.type === "army") {
-        ctx.beginPath();
-        ctx.moveTo(0, -12);
-        ctx.lineTo(10, 10);
-        ctx.lineTo(-10, 10);
-        ctx.closePath();
-        ctx.fill();
-      } else {
-        ctx.fillRect(-8, -8, 16, 16);
-      }
-
-      ctx.font = "bold 13px Tajawal";
-      ctx.textAlign = "center";
-      ctx.fillText(p.name, 0, 24);
-      ctx.restore();
-    });
-  },
-
-  initMapCanvas() {
     const canvas = document.getElementById("world-map-canvas");
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#f5efe0";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    if (state.mapDrawingSnapshot) {
+    if (existing?.drawingData || existing?.imageData) {
       const img = new Image();
       img.onload = () => {
         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        state.mapDrawingSnapshot = canvas.toDataURL("image/jpeg", 0.72);
+        state.mapUndoStack = [state.mapDrawingSnapshot];
         this.redrawPinsOnCanvas();
       };
-      img.src = state.mapDrawingSnapshot;
+      img.src = existing.drawingData || existing.imageData;
     } else {
+      state.mapDrawingSnapshot = canvas.toDataURL("image/jpeg", 0.72);
+      state.mapUndoStack = [state.mapDrawingSnapshot];
       this.redrawPinsOnCanvas();
     }
 
-    const getX = cx => ((cx - canvas.getBoundingClientRect().left) / canvas.getBoundingClientRect().width) * canvas.width;
-    const getY = cy => ((cy - canvas.getBoundingClientRect().top) / canvas.getBoundingClientRect().height) * canvas.height;
-    let drawing = false;
-
-    const handleStart = (cx, cy) => {
-      const x = getX(cx), y = getY(cy);
-      const hit = state.mapPins.find(p => Math.hypot(p.x - x, p.y - y) < 26);
-      if (hit) {
-        this.openModal(`
-          <h3>${hit.name} (${hit.subType || hit.type})</h3>
-          <p style="margin:8px 0;">${hit.desc || "لا يوجد وصف إضافي."}</p>
-          ${hit.armies ? `<p><strong>الجيوش:</strong> ${hit.armies} | <strong>المنتصر:</strong> ${hit.winner || "-"}</p>` : ""}
-          ${hit.hasAllies === "نعم" ? `<p><strong>الحلفاء:</strong> ${hit.alliesNames}</p>` : ""}
-          ${!state.mapReadOnly ? `<button type="button" class="btn-danger-sm" style="margin-top:10px;" onclick="app.deleteMapPin('${hit.id}')">حذف هذا المعلم</button>` : ""}
-        `);
-        return;
-      }
-
-      if (state.mapReadOnly || state.mapTool === "pan") return;
-
-      if (state.mapTool === "fill") {
-        ctx.fillStyle = document.getElementById("map-color-picker").value;
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        state.mapDrawingSnapshot = canvas.toDataURL("image/jpeg", 0.72);
-        this.redrawPinsOnCanvas();
-        return;
-      }
-
-      drawing = true;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-    };
-
-    const handleMove = (cx, cy) => {
-      if (!drawing || state.mapReadOnly) return;
-      const x = getX(cx), y = getY(cy);
-      const size = Number(document.getElementById("map-brush-size").value);
-      const color = document.getElementById("map-color-picker").value;
-
-      ctx.lineWidth = size;
-      ctx.lineCap = "round";
-      if (state.mapTool === "eraser") { ctx.strokeStyle = "#f5efe0"; ctx.setLineDash([]); }
-      else if (state.mapTool === "border") { ctx.strokeStyle = color; ctx.setLineDash([12, 8]); }
-      else { ctx.strokeStyle = color; ctx.setLineDash([]); }
-      ctx.lineTo(x, y);
-      ctx.stroke();
-    };
-
-    const handleEnd = () => {
-      if (drawing) {
-        drawing = false;
-        ctx.setLineDash([]);
-        state.mapDrawingSnapshot = canvas.toDataURL("image/jpeg", 0.72);
-      }
-    };
-
-    canvas.onmousedown = e => handleStart(e.clientX, e.clientY);
-    canvas.onmousemove = e => handleMove(e.clientX, e.clientY);
-    canvas.onmouseup = handleEnd;
-    canvas.ontouchstart = e => { if (state.mapTool !== "pan") e.preventDefault(); if (e.touches[0]) handleStart(e.touches[0].clientX, e.touches[0].clientY); };
-    canvas.ontouchmove = e => { if (state.mapTool !== "pan") e.preventDefault(); if (e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY); };
-    canvas.ontouchend = handleEnd;
+    this.setupCanvasEvents();
+    this.updateMapListsUI();
+    if (existing) {
+      this.renderCommentsBox("maps", existing.id, "map-comments-section", "منشئ الخريطة");
+    } else {
+      document.getElementById("map-comments-section").innerHTML = "";
+    }
   },
 
-  deleteMapPin(pinId) {
-    state.mapPins = state.mapPins.filter(p => p.id !== pinId);
-    state.mapEvents = state.mapEvents.filter(e => e.id !== pinId);
-    state.mapCities = state.mapCities.filter(c => c.id !== pinId);
-    this.closeModal();
-    this.initMapCanvas();
-    this.refreshMapSubLists();
+  switchMapPanel(sec) {
+    document.querySelectorAll(".map-sec-btn").forEach(b => b.classList.toggle("active", b.dataset.msec === sec));
+    document.querySelectorAll(".map-panel").forEach(p => p.classList.toggle("active", p.id === "map-panel-" + sec));
   },
 
   setMapTool(tool) {
     state.mapTool = tool;
     document.querySelectorAll(".tool-btn[data-tool]").forEach(b => b.classList.toggle("active", b.dataset.tool === tool));
+    const canvas = document.getElementById("world-map-canvas");
+    if (canvas) {
+      canvas.style.cursor = tool === "pan" ? "grab" : "crosshair";
+    }
   },
 
   zoomMap(delta) {
-    state.mapZoom = Math.max(0.5, Math.min(2, state.mapZoom + delta));
-    document.getElementById("world-map-canvas").style.transform = `scale(${state.mapZoom})`;
+    state.mapZoom = Math.max(0.6, Math.min(2.2, state.mapZoom + delta));
+    const canvas = document.getElementById("world-map-canvas");
+    if (canvas) canvas.style.transform = `scale(${state.mapZoom})`;
   },
 
   resetMapZoom() {
     state.mapZoom = 1;
-    document.getElementById("world-map-canvas").style.transform = "scale(1)";
+    const canvas = document.getElementById("world-map-canvas");
+    if (canvas) canvas.style.transform = "scale(1)";
   },
 
-  switchMapPanel(panel) {
-    document.querySelectorAll(".map-sec-btn").forEach(b => b.classList.toggle("active", b.dataset.msec === panel));
-    document.querySelectorAll(".map-panel").forEach(p => p.classList.toggle("active", p.id === "map-panel-" + panel));
+  undoMapStroke() {
+    if (state.mapReadOnly || state.mapUndoStack.length <= 1) return;
+    state.mapUndoStack.pop();
+    const prevSnap = state.mapUndoStack[state.mapUndoStack.length - 1];
+    state.mapDrawingSnapshot = prevSnap;
+    this.redrawPinsOnCanvas();
+    showToast("تم التراجع عن آخر خطوة.");
   },
 
-  openPinCreator(type) {
+  setupCanvasEvents() {
+    const canvas = document.getElementById("world-map-canvas");
+    const viewport = document.getElementById("canvas-viewport");
+    const ctx = canvas.getContext("2d");
+    let isDrawing = false;
+    let isPanning = false;
+    let panStartX = 0, panStartY = 0, scrollLeftStart = 0, scrollTopStart = 0;
+
+    const getPos = e => {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height,
+        rawX: clientX,
+        rawY: clientY
+      };
+    };
+
+    const start = e => {
+      const pos = getPos(e);
+
+      // ١. وضع التثبيت اليدوي لمعلم جديد على الخريطة
+      if (!state.mapReadOnly && state.pendingPinPlacement) {
+        e.preventDefault();
+        const newPin = {
+          ...state.pendingPinPlacement,
+          x: Math.round(pos.x),
+          y: Math.round(pos.y)
+        };
+        state.mapPins.push(newPin);
+        if (newPin.type === "city") state.mapCities.push({ ...newPin, likes: [], comments: [] });
+        if (newPin.type === "event") state.mapEvents.push({ ...newPin, likes: [], comments: [] });
+
+        state.pendingPinPlacement = null;
+        document.getElementById("map-placement-banner").classList.add("hidden");
+        this.redrawPinsOnCanvas();
+        this.updateMapListsUI();
+        showToast(`تم تثبيت «${newPin.name}» على الخريطة.`);
+        return;
+      }
+
+      // ٢. التحقق من الضغط على دبوس موجود (لسحبه أو عرض تفاصيله)
+      const hit = state.mapPins.find(p => Math.hypot(p.x - pos.x, p.y - pos.y) < 26);
+      if (hit) {
+        e.preventDefault();
+        if (!state.mapReadOnly && state.mapTool === "pan") {
+          state.draggingPinId = hit.id;
+          return;
+        }
+        this.openModal(`
+          <h3>${hit.name}</h3>
+          <p style="margin:6px 0;"><span class="category-pill">${hit.subType || hit.type}</span></p>
+          <p style="line-height:1.8;">${hit.desc || "معلم مسجل على خريطة العالم."}</p>
+          ${!state.mapReadOnly ? `
+            <div style="display:flex;gap:8px;margin-top:12px;">
+              <button type="button" class="btn-sm" onclick="app.relocateExistingPin('${hit.id}')">تغيير موقعه على الخريطة</button>
+              <button type="button" class="btn-danger-sm" onclick="app.removePin('${hit.id}')">حذف المعلم</button>
+            </div>
+          ` : ""}
+        `);
+        return;
+      }
+
+      // ٣. تحريك الخريطة بالسحب (للقارئ دائماً، وللكاتب عند اختيار أداة سحب)
+      if (state.mapReadOnly || state.mapTool === "pan") {
+        isPanning = true;
+        panStartX = pos.rawX;
+        panStartY = pos.rawY;
+        scrollLeftStart = viewport.scrollLeft;
+        scrollTopStart = viewport.scrollTop;
+        return;
+      }
+
+      // ٤. الرسم على الخريطة
+      e.preventDefault();
+      if (state.mapTool === "fill") {
+        ctx.fillStyle = document.getElementById("map-color-picker").value;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        state.mapDrawingSnapshot = canvas.toDataURL("image/jpeg", 0.72);
+        state.mapUndoStack.push(state.mapDrawingSnapshot);
+        this.redrawPinsOnCanvas();
+        return;
+      }
+
+      isDrawing = true;
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    };
+
+    const move = e => {
+      const pos = getPos(e);
+
+      if (state.draggingPinId) {
+        e.preventDefault();
+        const pin = state.mapPins.find(p => p.id === state.draggingPinId);
+        if (pin) {
+          pin.x = Math.round(pos.x);
+          pin.y = Math.round(pos.y);
+          this.redrawPinsOnCanvas();
+        }
+        return;
+      }
+
+      if (isPanning) {
+        e.preventDefault();
+        const dx = pos.rawX - panStartX;
+        const dy = pos.rawY - panStartY;
+        viewport.scrollLeft = scrollLeftStart - dx;
+        viewport.scrollTop = scrollTopStart - dy;
+        return;
+      }
+
+      if (!isDrawing || state.mapReadOnly) return;
+      e.preventDefault();
+      const size = Number(document.getElementById("map-brush-size").value);
+      const color = document.getElementById("map-color-picker").value;
+
+      ctx.lineWidth = size;
+      ctx.lineCap = "round";
+      ctx.strokeStyle = state.mapTool === "eraser" ? "#f5efe0" : color;
+      ctx.setLineDash(state.mapTool === "border" ? [12, 8] : []);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    };
+
+    const end = () => {
+      if (state.draggingPinId) {
+        state.draggingPinId = null;
+        showToast("تم تحديث موقع المعلم.");
+      }
+      isPanning = false;
+      if (isDrawing) {
+        isDrawing = false;
+        ctx.setLineDash([]);
+        state.mapDrawingSnapshot = canvas.toDataURL("image/jpeg", 0.72);
+        state.mapUndoStack.push(state.mapDrawingSnapshot);
+        this.redrawPinsOnCanvas();
+      }
+    };
+
+    canvas.onmousedown = start;
+    canvas.onmousemove = move;
+    canvas.onmouseup = end;
+    canvas.onmouseleave = end;
+    canvas.ontouchstart = start;
+    canvas.ontouchmove = move;
+    canvas.ontouchend = end;
+  },
+
+  relocateExistingPin(pinId) {
+    const pin = state.mapPins.find(p => p.id === pinId);
+    if (!pin) return;
+    this.closeModal();
+    this.switchMapPanel("canvas");
+    state.mapPins = state.mapPins.filter(p => p.id !== pinId);
+    state.pendingPinPlacement = pin;
+    document.getElementById("map-placement-text").textContent = `اضغط على المكان الجديد لتثبيت «${pin.name}»`;
+    document.getElementById("map-placement-banner").classList.remove("hidden");
+    this.redrawPinsOnCanvas();
+  },
+
+  cancelPinPlacement() {
+    state.pendingPinPlacement = null;
+    document.getElementById("map-placement-banner").classList.add("hidden");
+  },
+
+  redrawPinsOnCanvas() {
+    const canvas = document.getElementById("world-map-canvas");
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    const drawAllPins = () => {
+      state.mapPins.forEach(p => {
+        const s = (p.scale || 100) / 100;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.scale(s, s);
+        drawCustomMapSymbol(ctx, p);
+        ctx.font = "bold 13px Tajawal";
+        ctx.fillStyle = "#102a24";
+        ctx.textAlign = "center";
+        ctx.fillText(p.name, 0, 27);
+        ctx.restore();
+      });
+    };
+
+    if (state.mapDrawingSnapshot) {
+      const img = new Image();
+      img.onload = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        drawAllPins();
+      };
+      img.src = state.mapDrawingSnapshot;
+    } else {
+      drawAllPins();
+    }
+  },
+
+  removePin(pinId) {
+    state.mapPins = state.mapPins.filter(p => p.id !== pinId);
+    state.mapCities = state.mapCities.filter(c => c.id !== pinId);
+    state.mapEvents = state.mapEvents.filter(e => e.id !== pinId);
+    this.closeModal();
+    this.redrawPinsOnCanvas();
+    this.updateMapListsUI();
+  },
+
+  // نافذة إضافة معلم على الخريطة مع حقول ديناميكية حسب نوع الحدث أو المدينة
+  openPinCreator(kind) {
     if (state.mapReadOnly) return;
-    if (type === "event" && state.mapEvents.length >= 20) return showToast("الحد الأقصى للأحداث 20 حدثاً.", true);
-    if (type === "city" && state.mapCities.length >= 15) return showToast("الحد الأقصى للمدن 15 مدينة.", true);
+    if (kind === "city" && state.mapCities.length >= 15) return showToast("الحد الأقصى للمدن 15.", true);
+    if (kind === "event" && state.mapEvents.length >= 25) return showToast("الحد الأقصى للأحداث 25.", true);
 
-    const subOpts = type === "city"
-      ? [{ value: "عاصمة", label: "مدينة كبرى / عاصمة" }, { value: "قرية", label: "قرية" }, { value: "ميناء", label: "ميناء" }, { value: "مخيم عسكري", label: "مخيم عسكري" }, { value: "قلعة", label: "قلعة وحصن" }]
-      : type === "event"
-      ? [{ value: "معركة", label: "معركة" }, { value: "تحالف", label: "تحالف" }, { value: "زواج سياسي", label: "زواج سياسي" }, { value: "تتويج", label: "تتويج" }, { value: "كارثة", label: "كارثة / سقوط" }]
-      : [{ value: "قائد عسكري", label: "تحرك قائد عسكري" }, { value: "معسكر", label: "معسكر جيش" }];
+    const subOptions = kind === "city"
+      ? [{ value: "عاصمة", label: "عاصمة (♛)" }, { value: "قرية", label: "قرية" }, { value: "ميناء", label: "ميناء (⚓)" }, { value: "مخيم عسكري", label: "مخيم عسكري" }, { value: "قلعة", label: "قلعة وحصن (♜)" }]
+      : kind === "event"
+      ? [{ value: "معركة", label: "معركة (⚔)" }, { value: "تتويج", label: "تتويج ملكي (♔)" }, { value: "زواج سياسي", label: "زواج سياسي (⚭)" }, { value: "تحالف", label: "تحالف وميثاق" }, { value: "كارثة", label: "كارثة / سقوط (❖)" }]
+      : [{ value: "قائد", label: "قائد وجيش (⚑)" }];
 
-    this._pinSubTypeVal = subOpts[0].value;
-    this._pinHasAlliesVal = "لا";
-
-    const eventExtra = type === "event" ? `
-      <input type="number" id="pin-armies" placeholder="عدد الجيوش المشاركة" />
-      <input type="text" id="pin-winner" placeholder="الطرف المنتصر" />
-      <label>هل كان هناك حلفاء؟</label>
-      <div id="pin-allies-dropdown" class="custom-select-wrap" style="width:100%;"></div>
-      <input type="text" id="pin-allies-box" class="hidden" placeholder="اذكر أسماء الحلفاء..." />
-    ` : "";
+    this._selectedPinSubType = subOptions[0].value;
 
     this.openModal(`
       <h3>إضافة معلم جديد على الخريطة</h3>
       <div class="form-card" style="margin-top:10px;">
         <div id="pin-subtype-dropdown" class="custom-select-wrap" style="width:100%;"></div>
-        <input type="text" id="pin-name" placeholder="الاسم..." />
-        ${eventExtra}
-        <textarea id="pin-desc" rows="3" placeholder="التفاصيل التاريخية..."></textarea>
-        <button type="button" class="btn-primary" onclick="app.confirmPinCreation('${type}')">تثبيت على الخريطة</button>
+        <input type="text" id="pin-name" placeholder="اسم المعلم أو الحدث (مطلوب)..." />
+        <div id="pin-dynamic-fields"></div>
+        <textarea id="pin-desc" rows="3" placeholder="التفاصيل والوصف التاريخي..."></textarea>
+        <button type="button" class="btn-primary" onclick="app.preparePinPlacement('${kind}')">التالي: تحديد المكان على الخريطة</button>
       </div>
     `);
 
-    this.renderCustomDropdown("pin-subtype-dropdown", subOpts, this._pinSubTypeVal, val => { this._pinSubTypeVal = val; });
+    this.renderPinDynamicFields(kind, this._selectedPinSubType);
 
-    if (type === "event") {
-      this.renderCustomDropdown("pin-allies-dropdown", [
-        { value: "لا", label: "لا يوجد حلفاء" },
-        { value: "نعم", label: "نعم، يوجد حلفاء" }
-      ], "لا", val => {
-        this._pinHasAlliesVal = val;
-        document.getElementById("pin-allies-box").classList.toggle("hidden", val !== "نعم");
-      });
+    this.renderCustomDropdown("pin-subtype-dropdown", subOptions, this._selectedPinSubType, val => {
+      this._selectedPinSubType = val;
+      this.renderPinDynamicFields(kind, val);
+    });
+  },
+
+  renderPinDynamicFields(kind, subType) {
+    const box = document.getElementById("pin-dynamic-fields");
+    if (!box) return;
+
+    if (kind === "city") {
+      box.innerHTML = `<input type="text" id="pin-region" placeholder="الإقليم أو المملكة التي تتبع لها..." style="width:100%;" />`;
+      return;
+    }
+    if (kind !== "event") {
+      box.innerHTML = "";
+      return;
+    }
+
+    if (subType === "زواج سياسي") {
+      box.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input type="text" id="ev-partner-a" placeholder="الطرف الأول / السلالة الأولى..." />
+          <input type="text" id="ev-partner-b" placeholder="الطرف الثاني / السلالة الثانية..." />
+          <input type="text" id="ev-treaty-terms" placeholder="هدف المصاهرة أو التحالف الناتج..." />
+        </div>
+      `;
+    } else if (subType === "تتويج") {
+      box.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input type="text" id="ev-crowned-person" placeholder="اسم الملك أو الحاكم المتوَّج..." />
+          <input type="text" id="ev-crown-title" placeholder="اسم التاج أو المملكة..." />
+        </div>
+      `;
+    } else if (subType === "تحالف") {
+      box.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input type="text" id="ev-partner-a" placeholder="أطراف التحالف..." />
+          <input type="text" id="ev-treaty-terms" placeholder="أبرز بنود الميثاق..." />
+        </div>
+      `;
+    } else if (subType === "كارثة") {
+      box.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input type="text" id="ev-treaty-terms" placeholder="حجم الخسائر أو الأثر على المنطقة..." />
+        </div>
+      `;
+    } else {
+      // معركة
+      box.innerHTML = `
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <input type="number" id="ev-armies" placeholder="عدد الجيوش المشاركة" />
+          <input type="text" id="ev-winner" placeholder="الطرف المنتصر" />
+        </div>
+      `;
     }
   },
 
-  confirmPinCreation(type) {
-    const subType = this._pinSubTypeVal;
+  preparePinPlacement(kind) {
     const name = document.getElementById("pin-name").value.trim();
+    if (!name) return showToast("يرجى إدخال اسم المعلم.", true);
+
     const desc = document.getElementById("pin-desc").value.trim();
     const scale = Number(document.getElementById("map-icon-scale")?.value || 100);
-    if (!name) return showToast("يرجى كتابة الاسم.", true);
+    const id = "pin-" + Date.now();
 
-    const pin = {
-      id: "p-" + Date.now(),
-      type,
-      subType,
+    const pinData = {
+      id,
+      type: kind,
+      subType: this._selectedPinSubType,
       name,
       desc,
       scale,
-      x: 180 + Math.random() * 540,
-      y: 140 + Math.random() * 340
+      region: document.getElementById("pin-region")?.value.trim() || "",
+      armies: document.getElementById("ev-armies")?.value || "",
+      winner: document.getElementById("ev-winner")?.value.trim() || "",
+      partnerA: document.getElementById("ev-partner-a")?.value.trim() || "",
+      partnerB: document.getElementById("ev-partner-b")?.value.trim() || "",
+      treatyTerms: document.getElementById("ev-treaty-terms")?.value.trim() || "",
+      crownedPerson: document.getElementById("ev-crowned-person")?.value.trim() || "",
+      crownTitle: document.getElementById("ev-crown-title")?.value.trim() || ""
     };
 
-    if (type === "event") {
-      pin.armies = Number(document.getElementById("pin-armies")?.value || 0);
-      pin.winner = document.getElementById("pin-winner")?.value.trim() || "-";
-      pin.hasAllies = this._pinHasAlliesVal || "لا";
-      pin.alliesNames = document.getElementById("pin-allies-box")?.value.trim() || "";
-      state.mapEvents.push({ ...pin, likes: [], comments: [] });
-    } else if (type === "city") {
-      state.mapCities.push({ ...pin, region: "إقليم رئيسي", likes: [], comments: [] });
-    }
-
-    state.mapPins.push(pin);
+    state.pendingPinPlacement = pinData;
     this.closeModal();
-    this.initMapCanvas();
-    this.refreshMapSubLists();
-    showToast("تم تثبيت المعلم على الخريطة.");
+    this.switchMapPanel("canvas");
+
+    const banner = document.getElementById("map-placement-banner");
+    document.getElementById("map-placement-text").textContent = `اضغط على المكان المطلوب في الخريطة لتثبيت «${name}»`;
+    banner.classList.remove("hidden");
   },
 
+  // نموذج إضافة شخصية باللغة الفصحى مع إخفاء الحقول غير المهمة تلقائياً
   openCharacterForm() {
     if (state.mapReadOnly) return;
-    if (state.mapCharacters.length >= 30) return showToast("الحد الأقصى للشخصيات في الخريطة 30 شخصية.", true);
-    this._charStatusVal = "حي";
+    if (state.mapCharacters.length >= 30) return showToast("الحد الأقصى للشخصيات 30.", true);
+    this._selectedCharStatus = "حي";
 
     this.openModal(`
       <h3>إضافة شخصية جديدة للسجل</h3>
       <div class="form-card" style="margin-top:10px;">
-        <input type="text" id="ch-name" placeholder="اسم الشخصية" />
-        <div id="ch-status-dropdown" class="custom-select-wrap" style="width:100%;"></div>
-        <input type="text" id="ch-age" placeholder="العمر" />
-        <input type="text" id="ch-death" placeholder="تاريخ الوفاة (إن وجد)" />
-        <input type="text" id="ch-killer" placeholder="من قتله / ذبحه (إن وجد)" />
-        <input type="text" id="ch-house" placeholder="العائلة أو المملكة التي ينتمي إليها" />
-        <input type="text" id="ch-role" placeholder="منصب الشخصية" />
-        <input type="text" id="ch-allies" placeholder="حلفاء الشخصية" />
-        <input type="text" id="ch-enemies" placeholder="أعداء الشخصية" />
-        <label><input type="checkbox" id="ch-hidden" /> إخفاء الشخصية عن القرّاء مؤقتاً</label>
-        <button type="button" class="btn-primary" onclick="app.saveCharacterForm()">حفظ الشخصية</button>
+        <input type="text" id="ch-name" placeholder="اسم الشخصية (مطلوب)" />
+        <input type="text" id="ch-title-alias" placeholder="اللقب أو الكنية (مثال: حارس الثغر)" />
+        <div id="char-status-dropdown" class="custom-select-wrap" style="width:100%;"></div>
+        <input type="text" id="ch-house" placeholder="العائلة أو المملكة التي تنتمي إليها" />
+        <input type="text" id="ch-role" placeholder="منصب الشخصية أو دورها" />
+
+        <div id="ch-death-fields" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <input type="text" id="ch-death-date" placeholder="تاريخ الوفاة" />
+          <input type="text" id="ch-killer" placeholder="القاتل (إن وُجد)" />
+        </div>
+
+        <button type="button" class="btn-sm" id="toggle-extra-char-btn" onclick="app.toggleExtraCharFields()">+ إظهار التفاصيل الإضافية (العمر، السلاح، الحلفاء...)</button>
+        <div id="ch-extra-fields" class="hidden" style="display:flex;flex-direction:column;gap:8px;">
+          <input type="text" id="ch-age" placeholder="العمر" />
+          <input type="text" id="ch-birthplace" placeholder="مكان الميلاد" />
+          <input type="text" id="ch-weapon" placeholder="السلاح المميز أو القدرة" />
+          <input type="text" id="ch-allies" placeholder="حلفاء الشخصية" />
+          <input type="text" id="ch-enemies" placeholder="أعداء الشخصية" />
+        </div>
+
+        <label style="display:flex;align-items:center;gap:8px;">
+          <input type="checkbox" id="ch-hidden" />
+          <span>إخفاء الشخصية عن القرّاء مؤقتاً</span>
+        </label>
+        <button type="button" class="btn-primary" onclick="app.saveCharacter()">حفظ الشخصية</button>
       </div>
     `);
 
-    this.renderCustomDropdown("ch-status-dropdown", [
-      { value: "حي", label: "حي" },
-      { value: "متوفى", label: "متوفى" },
-      { value: "مجهول", label: "مجهول المصير" }
-    ], "حي", val => { this._charStatusVal = val; });
+    this.renderCustomDropdown("char-status-dropdown", [
+      { value: "حي", label: "الحالة: حي" },
+      { value: "متوفى", label: "الحالة: متوفى" },
+      { value: "مجهول", label: "الحالة: مجهول المصير" }
+    ], this._selectedCharStatus, val => {
+      this._selectedCharStatus = val;
+      const deathBox = document.getElementById("ch-death-fields");
+      if (deathBox) deathBox.classList.toggle("hidden", val !== "متوفى");
+    });
   },
 
-  saveCharacterForm() {
+  toggleExtraCharFields() {
+    const box = document.getElementById("ch-extra-fields");
+    const btn = document.getElementById("toggle-extra-char-btn");
+    if (!box || !btn) return;
+    const isHidden = box.classList.toggle("hidden");
+    btn.textContent = isHidden ? "+ إظهار التفاصيل الإضافية (العمر، السلاح، الحلفاء...)" : "- إخفاء التفاصيل الإضافية";
+  },
+
+  saveCharacter() {
     const name = document.getElementById("ch-name").value.trim();
-    if (!name) return showToast("يرجى كتابة اسم الشخصية.", true);
+    if (!name) return showToast("يرجى إدخال اسم الشخصية.", true);
     state.mapCharacters.push({
       id: "ch-" + Date.now(),
       name,
-      status: this._charStatusVal,
-      age: document.getElementById("ch-age").value.trim(),
-      deathDate: document.getElementById("ch-death").value.trim(),
-      killer: document.getElementById("ch-killer").value.trim(),
-      house: document.getElementById("ch-house").value.trim(),
-      role: document.getElementById("ch-role").value.trim(),
-      allies: document.getElementById("ch-allies").value.trim(),
-      enemies: document.getElementById("ch-enemies").value.trim(),
-      hidden: document.getElementById("ch-hidden").checked,
+      titleAlias: document.getElementById("ch-title-alias")?.value.trim() || "",
+      status: this._selectedCharStatus,
+      age: document.getElementById("ch-age")?.value.trim() || "",
+      birthplace: document.getElementById("ch-birthplace")?.value.trim() || "",
+      weaponOrTrait: document.getElementById("ch-weapon")?.value.trim() || "",
+      deathDate: document.getElementById("ch-death-date")?.value.trim() || "",
+      killer: document.getElementById("ch-killer")?.value.trim() || "",
+      house: document.getElementById("ch-house")?.value.trim() || "",
+      role: document.getElementById("ch-role")?.value.trim() || "",
+      allies: document.getElementById("ch-allies")?.value.trim() || "",
+      enemies: document.getElementById("ch-enemies")?.value.trim() || "",
+      hidden: Boolean(document.getElementById("ch-hidden")?.checked),
       likes: [],
       comments: []
     });
     this.closeModal();
-    this.refreshMapSubLists();
+    this.updateMapListsUI();
     showToast("تمت إضافة الشخصية.");
   },
 
-  refreshMapSubLists() {
-    document.getElementById("count-chars").textContent = state.mapCharacters.length;
-    document.getElementById("count-events").textContent = state.mapEvents.length;
-    document.getElementById("count-cities").textContent = state.mapCities.length;
-
+  updateMapListsUI() {
     const visibleChars = state.mapReadOnly ? state.mapCharacters.filter(c => !c.hidden) : state.mapCharacters;
+
+    // إخفاء السقف (/30 و /25 و /15) عن القارئ وإظهاره للكاتب فقط
+    document.getElementById("tab-map-chars").textContent = state.mapReadOnly
+      ? `الشخصيات (${visibleChars.length})`
+      : `الشخصيات (${state.mapCharacters.length}/30)`;
+    document.getElementById("tab-map-events").textContent = state.mapReadOnly
+      ? `الْأَحْداث (${state.mapEvents.length})`
+      : `الْأَحْداث (${state.mapEvents.length}/25)`;
+    document.getElementById("tab-map-cities").textContent = state.mapReadOnly
+      ? `المدن (${state.mapCities.length})`
+      : `المدن (${state.mapCities.length}/15)`;
+
     document.getElementById("map-characters-list").innerHTML = visibleChars.map(c => `
-      <div class="work-card"><div class="card-body">
-        <h4>${c.name} (${c.role || "-"})</h4>
-        <p style="font-size:0.86rem;">الحالة: ${c.status} | المملكة: ${c.house || "-"} | الحلفاء: ${c.allies || "-"}</p>
-        ${!state.mapReadOnly ? `<button type="button" class="btn-danger-sm" onclick="app.deleteMapSubItem('characters','${c.id}')">حذف</button>` : ""}
-      </div></div>
-    `).join("") || `<div class="empty-state">لا توجد شخصيات مضافة بعد.</div>`;
+      <div class="work-card">
+        <div class="card-body">
+          <h4>${c.name} ${c.titleAlias ? `<small>(${c.titleAlias})</small>` : ""} <span class="category-pill">${c.status}</span></h4>
+          <p>${c.house || "-"} • ${c.role || "-"}</p>
+          ${c.status === "متوفى" && c.killer ? `<p style="font-size:0.84rem;color:var(--text-muted);">القاتل: ${c.killer}</p>` : ""}
+          ${!state.mapReadOnly ? `<button type="button" class="btn-danger-sm" onclick="app.deleteMapChar('${c.id}')">حذف</button>` : ""}
+        </div>
+      </div>
+    `).join("") || `<div class="empty-state">لا توجد شخصيات مسجلة.</div>`;
 
     document.getElementById("map-events-list").innerHTML = state.mapEvents.map(e => `
-      <div class="work-card"><div class="card-body">
-        <h4>${e.name} (${e.subType})</h4>
-        <p style="font-size:0.86rem;">الجيوش: ${e.armies || 0} | المنتصر: ${e.winner || "-"}</p>
-        ${!state.mapReadOnly ? `<button type="button" class="btn-danger-sm" onclick="app.deleteMapPin('${e.id}')">حذف</button>` : ""}
-      </div></div>
-    `).join("") || `<div class="empty-state">لا توجد أحداث مضافة بعد.</div>`;
+      <div class="work-card">
+        <div class="card-body">
+          <h4>${e.name} <span class="category-pill">${e.subType}</span></h4>
+          <p>${e.desc || ""}</p>
+        </div>
+      </div>
+    `).join("") || `<div class="empty-state">لا توجد أحداث مسجلة.</div>`;
 
     document.getElementById("map-cities-list").innerHTML = state.mapCities.map(ct => `
-      <div class="work-card"><div class="card-body">
-        <h4>${ct.name} (${ct.subType})</h4>
-        <p style="font-size:0.86rem;">${ct.desc || ""}</p>
-        ${!state.mapReadOnly ? `<button type="button" class="btn-danger-sm" onclick="app.deleteMapPin('${ct.id}')">حذف</button>` : ""}
-      </div></div>
-    `).join("") || `<div class="empty-state">لا توجد مدن مضافة بعد.</div>`;
+      <div class="work-card">
+        <div class="card-body">
+          <h4>${ct.name} <span class="category-pill">${ct.subType}</span></h4>
+          <p>${ct.desc || ""}</p>
+        </div>
+      </div>
+    `).join("") || `<div class="empty-state">لا توجد مدن مسجلة.</div>`;
   },
 
-  deleteMapSubItem(kind, id) {
-    if (kind === "characters") state.mapCharacters = state.mapCharacters.filter(c => c.id !== id);
-    this.refreshMapSubLists();
+  deleteMapChar(id) {
+    state.mapCharacters = state.mapCharacters.filter(c => c.id !== id);
+    this.updateMapListsUI();
   },
 
-  exportMapPNG() {
-    const srcCanvas = document.getElementById("world-map-canvas");
-    const out = document.createElement("canvas");
-    out.width = srcCanvas.width;
-    out.height = srcCanvas.height;
-    const ctx = out.getContext("2d");
-    ctx.drawImage(srcCanvas, 0, 0);
-
-    ctx.save();
-    ctx.fillStyle = "rgba(18, 69, 59, 0.88)";
-    ctx.font = "bold 28px 'Aref Ruqaa', serif";
-    ctx.textAlign = "left";
-    ctx.fillText("منصة مَدار", 24, out.height - 22);
-    ctx.restore();
-
-    const dataUrl = out.toDataURL("image/png");
-    this.openModal(`
-      <h3>تم تجهيز صورة الخريطة</h3>
-      <img src="${dataUrl}" alt="خريطة مَدار" style="width:100%;border-radius:12px;margin:10px 0;border:1px solid var(--border-color);" />
-      <a href="${dataUrl}" download="madar-map-${Date.now()}.png" class="btn-primary" style="width:100%;text-decoration:none;">تحميل الصورة إلى جهازك</a>
-    `);
-  },
-
-  saveMap(isSilentAutoSave = false) {
+  saveMap() {
     if (!this.requireAuth()) return;
     const u = state.currentUser;
-    const title = document.getElementById("map-title-input").value.trim() || "خريطة عالم جديد";
-    const imageData = document.getElementById("world-map-canvas").toDataURL("image/jpeg", 0.72);
-    const loreGeography = document.getElementById("map-lore-geography").value.trim();
-    const loreAncestors = document.getElementById("map-lore-ancestors").value.trim();
-    const loreKingdoms = document.getElementById("map-lore-kingdoms").value.trim();
-    const loreMyths = document.getElementById("map-lore-myths").value.trim();
-    const spoilerMode = state.mapSpoilerVal;
+    const title = document.getElementById("map-title-input").value.trim() || "خريطة بلا عنوان";
+    const canvas = document.getElementById("world-map-canvas");
+    const finalImgData = canvas.toDataURL("image/jpeg", 0.72);
+
+    const loreGeo = document.getElementById("map-lore-geography").value.trim();
+    const loreAnc = document.getElementById("map-lore-ancestors").value.trim();
+    const loreKin = document.getElementById("map-lore-kingdoms").value.trim();
+    const loreMyth = document.getElementById("map-lore-myths").value.trim();
 
     if (state.activeMapId) {
       const m = state.maps.find(x => x.id === state.activeMapId);
-      if (m && m.author === u.username) {
+      if (m) {
         m.title = title;
-        m.imageData = imageData;
-        m.drawingData = state.mapDrawingSnapshot;
-        m.loreGeography = loreGeography;
-        m.loreAncestors = loreAncestors;
-        m.loreKingdoms = loreKingdoms;
-        m.loreMyths = loreMyths;
-        m.spoilerMode = spoilerMode;
+        m.imageData = finalImgData;
+        m.drawingData = state.mapDrawingSnapshot || finalImgData;
         m.pins = state.mapPins;
         m.characters = state.mapCharacters;
         m.events = state.mapEvents;
         m.cities = state.mapCities;
+        m.loreGeography = loreGeo;
+        m.loreAncestors = loreAnc;
+        m.loreKingdoms = loreKin;
+        m.loreMyths = loreMyth;
+        m.spoilerMode = state.mapSpoilerVal;
       }
-    } else if (!isSilentAutoSave) {
+    } else {
       if (state.maps.filter(m => m.author === u.username).length >= 3) {
-        return showToast("وصلت للحد الأقصى المسموح به للخرائط (3 خرائط).", true);
+        return showToast("بلغت الحد الأقصى للخرائط (3 خرائط).", true);
       }
+      const newId = "map-" + Date.now();
+      state.activeMapId = newId;
       state.maps.unshift({
-        id: "map-" + Date.now(),
+        id: newId,
         title,
         author: u.username,
         authorNick: u.nickname,
@@ -2910,85 +3462,91 @@ const app = {
         ratings: [],
         reviews: [],
         comments: [],
-        imageData,
-        drawingData: state.mapDrawingSnapshot,
-        loreGeography,
-        loreAncestors,
-        loreKingdoms,
-        loreMyths,
-        spoilerMode,
+        imageData: finalImgData,
+        drawingData: state.mapDrawingSnapshot || finalImgData,
         pins: state.mapPins,
         characters: state.mapCharacters,
         events: state.mapEvents,
-        cities: state.mapCities
+        cities: state.mapCities,
+        loreGeography: loreGeo,
+        loreAncestors: loreAnc,
+        loreKingdoms: loreKin,
+        loreMyths: loreMyth,
+        spoilerMode: state.mapSpoilerVal
       });
     }
 
-    saveAllState();
-    if (!isSilentAutoSave) {
-      this.navigate("library");
-      showToast("تم حفظ الخريطة بنجاح!");
+    if (!saveAllState()) {
+      return showToast("ذاكرة المتصفح ممتلئة.", true);
     }
+    showToast("تم حفظ الخريطة.");
+  },
+
+  exportMapPNG() {
+    const canvas = document.getElementById("world-map-canvas");
+    const link = document.createElement("a");
+    link.download = (document.getElementById("map-title-input").value.trim() || "madar-map") + ".png";
+    link.href = canvas.toDataURL("image/png");
+    link.click();
   },
 
   performGlobalSearch() {
-    const q = (document.getElementById("global-search-input")?.value || "").trim().toLowerCase();
-    const typeF = state.searchTypeVal;
-    const sortF = state.searchSortVal;
+    const q = document.getElementById("global-search-input")?.value.trim().toLowerCase() || "";
+    const type = state.searchTypeVal;
+    const sort = state.searchSortVal;
     const grid = document.getElementById("search-results-grid");
-
     if (!q) {
-      grid.innerHTML = `<div class="empty-state">اكتب اسم العنوان في مربع البحث أعلاه للوصول السريع.</div>`;
+      grid.innerHTML = `<div class="empty-state">اكتب عنوان الكتاب أو المقال أو اسم الشخصية أو المدينة للبحث...</div>`;
       return;
     }
 
     let results = [];
-    if (typeF === "all" || typeF === "books") {
-      state.books.filter(b => b.title.toLowerCase().includes(q))
-        .forEach(b => results.push({ title: b.title, likes: b.likes.length, date: b.createdAt, html: this.renderBookCard(b) }));
+    if (type === "all" || type === "books") {
+      state.books.filter(b => b.title.toLowerCase().includes(q)).forEach(b => results.push({ kind: "books", title: b.title, likes: b.likes.length, date: b.createdAt, html: this.renderBookCard(b) }));
     }
-    if (typeF === "all" || typeF === "articles") {
-      state.articles.filter(a => a.title.toLowerCase().includes(q))
-        .forEach(a => results.push({ title: a.title, likes: a.likes.length, date: a.createdAt, html: this.renderArticleCard(a) }));
+    if (type === "all" || type === "articles") {
+      state.articles.filter(a => a.title.toLowerCase().includes(q)).forEach(a => results.push({ kind: "articles", title: a.title, likes: a.likes.length, date: a.createdAt, html: this.renderArticleCard(a) }));
     }
-    if (typeF === "all" || typeF === "maps") {
-      state.maps.filter(m => m.title.toLowerCase().includes(q))
-        .forEach(m => results.push({ title: m.title, likes: m.likes.length, date: m.createdAt, html: this.renderMapCard(m) }));
+    if (type === "all" || type === "maps") {
+      state.maps.filter(m => m.title.toLowerCase().includes(q)).forEach(m => results.push({ kind: "maps", title: m.title, likes: m.likes.length, date: m.createdAt, html: this.renderMapCard(m) }));
     }
     state.maps.forEach(m => {
-      if (typeF === "all" || typeF === "characters") {
-        (m.characters || []).filter(c => !c.hidden && c.name.toLowerCase().includes(q))
-          .forEach(c => results.push({
-            title: c.name, likes: (c.likes || []).length, date: m.createdAt,
-            html: `<div class="work-card"><div class="card-body"><span style="font-size:0.8rem;color:var(--accent);">شخصية في ${m.title}</span><h3>${c.name}</h3><p>${c.role || ""}</p></div></div>`
-          }));
+      if (type === "all" || type === "characters") {
+        (m.characters || []).filter(c => !c.hidden && c.name.toLowerCase().includes(q)).forEach(c => {
+          results.push({
+            kind: "characters", title: c.name, likes: (c.likes || []).length, date: m.createdAt,
+            html: `<div class="work-card"><div class="card-body"><div class="card-top-meta"><span>شخصية في: ${m.title}</span><span class="category-pill">${c.status}</span></div><h3>${c.name}</h3><p>${c.role || "-"}</p><button type="button" class="btn-sm" onclick="app.openEncycDetails('${m.id}','characters','${c.id}')">عرض السجل</button></div></div>`
+          });
+        });
       }
-      if (typeF === "all" || typeF === "events") {
-        (m.events || []).filter(e => e.name.toLowerCase().includes(q))
-          .forEach(e => results.push({
-            title: e.name, likes: (e.likes || []).length, date: m.createdAt,
-            html: `<div class="work-card"><div class="card-body"><span style="font-size:0.8rem;color:var(--accent);">حدث في ${m.title}</span><h3>${e.name}</h3><p>${e.desc || ""}</p></div></div>`
-          }));
+      if (type === "all" || type === "events") {
+        (m.events || []).filter(e => e.name.toLowerCase().includes(q)).forEach(e => {
+          results.push({
+            kind: "events", title: e.name, likes: (e.likes || []).length, date: m.createdAt,
+            html: `<div class="work-card"><div class="card-body"><div class="card-top-meta"><span>حدث في: ${m.title}</span><span class="category-pill">${e.subType}</span></div><h3>${e.name}</h3><button type="button" class="btn-sm" onclick="app.openEncycDetails('${m.id}','events','${e.id}')">عرض السجل</button></div></div>`
+          });
+        });
       }
-      if (typeF === "all" || typeF === "cities") {
-        (m.cities || []).filter(ct => ct.name.toLowerCase().includes(q))
-          .forEach(ct => results.push({
-            title: ct.name, likes: (ct.likes || []).length, date: m.createdAt,
-            html: `<div class="work-card"><div class="card-body"><span style="font-size:0.8rem;color:var(--accent);">مدينة في ${m.title}</span><h3>${ct.name}</h3><p>${ct.desc || ""}</p></div></div>`
-          }));
+      if (type === "all" || type === "cities") {
+        (m.cities || []).filter(ct => ct.name.toLowerCase().includes(q)).forEach(ct => {
+          results.push({
+            kind: "cities", title: ct.name, likes: (ct.likes || []).length, date: m.createdAt,
+            html: `<div class="work-card"><div class="card-body"><div class="card-top-meta"><span>مدينة في: ${m.title}</span><span class="category-pill">${ct.subType}</span></div><h3>${ct.name}</h3><button type="button" class="btn-sm" onclick="app.openEncycDetails('${m.id}','cities','${ct.id}')">عرض السجل</button></div></div>`
+          });
+        });
       }
     });
 
     results.sort((a, b) => {
-      if (sortF === "likes") return b.likes - a.likes;
-      if (sortF === "alpha") return a.title.localeCompare(b.title, "ar");
+      if (sort === "likes") return b.likes - a.likes;
+      if (sort === "alpha") return a.title.localeCompare(b.title, "ar");
       return b.date - a.date;
     });
 
-    grid.innerHTML = results.map(r => r.html).join("") || `<div class="empty-state">لا توجد نتائج مطابقة لهذا العنوان.</div>`;
+    grid.innerHTML = results.map(r => r.html).join("") || `<div class="empty-state">لا توجد نتائج مطابقة لعبارة «${q}».</div>`;
   },
 
-  selectHowToDemo(stepIdx, btnEl) {
+  selectHowToDemo(stepIdx, btnEl = null) {
     if (btnEl) {
       document.querySelectorAll("#howto-tabs .pill-tab").forEach(b => b.classList.remove("active"));
       btnEl.classList.add("active");
@@ -2998,139 +3556,135 @@ const app = {
 
     const demos = [
       `
-        <span class="mock-step-badge">الخطوة ١ من ٤ • إنشاء حساب كاتب</span>
-        <h3>سجّل دخولك خلال ثوانٍ واختر اسمك الفريد</h3>
-        <p style="font-size:0.9rem;color:var(--text-muted);">اضغط على زر «دخول / حساب جديد» في الأعلى، ثم أدخل بريدك واختر اسم المستخدم الخاص بك.</p>
+        <span class="mock-step-badge">الخطوة الأولى: إنشاء حساب كاتب</span>
+        <h4>سجّل دخولك خلال ثوانٍ واحصل على مكتبتك الخاصة</h4>
         <div class="mock-ui-frame">
-          <div style="display:flex;flex-direction:column;gap:8px;max-width:340px;">
-            <div style="padding:8px 12px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-main);">writer@madar.world</div>
-            <div style="padding:8px 12px;border:1px solid var(--border-color);border-radius:8px;background:var(--bg-main);">@lord_orion</div>
-            <button type="button" class="btn-primary-sm" onclick="app.openAuthModal('register')">جرّب إنشاء حسابك الآن</button>
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+            <div><strong>دخول سريع عبر Google أو البريد</strong><p style="font-size:0.85rem;color:var(--text-muted);">ابدأ برتبة «كاتب مبتدئ (المستوى 1)» وارتقِ بقراءتك وتفاعلك.</p></div>
+            <button type="button" class="btn-primary-sm" onclick="app.openAuthModal('register')">جرّب التسجيل الآن</button>
           </div>
         </div>
       `,
       `
-        <span class="mock-step-badge">الخطوة ٢ من ٤ • رسم خريطة العالم</span>
-        <h3>ابنِ خريطة قاراتك وثبّت المدن والجيوش</h3>
-        <p style="font-size:0.9rem;color:var(--text-muted);">من تبويب «مكتبتي» اضغط على زر «+ إنشاء جديد» ثم اختر رسم خريطة عالم، واستخدم الفرشاة والدبابيس.</p>
+        <span class="mock-step-badge">الخطوة الثانية: رسم خريطة عالمك</span>
+        <h4>ارسم القارات وثبّت المدن والأحداث بالضغط المباشر على الخريطة</h4>
         <div class="mock-ui-frame">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
-            <span class="tool-btn active">فرشاة</span>
-            <span class="tool-btn">الحدود</span>
-            <span class="tool-btn">+ مدينة</span>
-            <span class="tool-btn">+ قادة وجيوش</span>
-            <span class="tool-btn">+ حدث</span>
-          </div>
-          <button type="button" class="btn-primary-sm" onclick="app.openMapStudio('map-demo-lunaris')">استعرض خريطة تجريبية حية</button>
+          <p style="font-size:0.88rem;">اختر نوع المعلم (عاصمة، ميناء، معركة، زواج سياسي) ثم اضغط على النقطة المطلوبة في الخريطة لتثبيته وتعديل مكانه في أي وقت.</p>
+          <button type="button" class="btn-primary-sm" style="margin-top:8px;" onclick="app.openMapStudio(null)">افتح استوديو الخريطة</button>
         </div>
       `,
       `
-        <span class="mock-step-badge">الخطوة ٣ من ٤ • نشر كتاب وربطه</span>
-        <h3>اربط روايتك بخريطتك واكتب فصولك</h3>
-        <p style="font-size:0.9rem;color:var(--text-muted);">اختر الخريطة المرتبطة بكتابك، وحدد موقع الأحداث في كل صفحة مع تنسيق العناوين والاقتباسات.</p>
+        <span class="mock-step-badge">الخطوة الثالثة: كتابة الصفحات بالتنسيق المباشر</span>
+        <h4>نسّق عناوينك واقتباساتك بضغطة زر دون رموز معقدة</h4>
         <div class="mock-ui-frame">
-          <div style="padding:10px;border-radius:8px;background:var(--bg-main);border:1px solid var(--border-color);margin-bottom:8px;">
-            <strong>الخريطة المرتبطة:</strong> أطلس قارة لوناريس<br/>
-            <strong>موقع أحداث الصفحة:</strong> معركة معبر الرماد
-          </div>
-          <button type="button" class="btn-primary-sm" onclick="app.openReader('book-demo-chronicles')">افتح كتاباً تجريبياً في القارئ</button>
+          <p style="font-size:0.88rem;">أنشئ الكتاب أولاً، ثم انتقل لمساحة الصفحات لتكتب بحرية وتضيف صفحات جديدة وتنشر روايتك.</p>
+          <button type="button" class="btn-primary-sm" style="margin-top:8px;" onclick="app.navigate('library')">اذهب إلى مكتبتي</button>
         </div>
       `,
       `
-        <span class="mock-step-badge">الخطوة ٤ من ٤ • تتبع موقع الأحداث</span>
-        <h3>اعرف أين تقع أحداث الصفحة بنقرة واحدة</h3>
-        <p style="font-size:0.9rem;color:var(--text-muted);">أثناء قراءتك لأي كتاب، اضغط على زر «موقع الأحداث» في شريط القارئ العلوي لتظهر لك الخريطة المصغرة ونقطة الحدث النابضة.</p>
+        <span class="mock-step-badge">الخطوة الرابعة: تتبع موقع الأحداث تفاعلياً</span>
+        <h4>اربط كل صفحة بنقطتها الحقيقية على خريطة العالم</h4>
         <div class="mock-ui-frame">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <span class="btn-sm">موقع الأحداث</span>
-            <span class="btn-primary-sm">معلومات العالم</span>
-          </div>
+          <p style="font-size:0.88rem;">أثناء القراءة، يضغط القارئ على زر «موقع الأحداث» لتظهر له الخريطة التفاعلية مكبّرة عند موقع الفصل.</p>
+          <button type="button" class="btn-primary-sm" style="margin-top:8px;" onclick="app.openReader('book-demo-emerald', 0)">جرّب القارئ التفاعلي</button>
         </div>
       `
     ];
+
     stage.innerHTML = demos[stepIdx] || demos[0];
   },
 
+  // نافذة الاقتراحات مع تحقق الروبوت وإرسال مباشر إلى maznh7080@gmail.com
   openFeedbackModal() {
+    state.feedbackVerified = false;
     this.openModal(`
       <h2>اقترح ميزة أو بلّغ عن مشكلة</h2>
-      <p style="font-size:0.88rem;color:var(--text-muted);margin:6px 0 12px;">تصل رسالتك مباشرة إلى لوحة الإدارة وإلى بريد المؤسس (${FEEDBACK_EMAIL}).</p>
+      <p style="font-size:0.88rem;color:var(--text-muted);margin:6px 0 12px;">تُرسل رسالتك إلى لوحة الإدارة وإلى بريد المؤسس (${FEEDBACK_EMAIL}).</p>
       <div class="form-card">
         <input type="text" id="fb-title" placeholder="عنوان الاقتراح أو المشكلة..." />
         <textarea id="fb-body" rows="4" placeholder="اشرح فكرتك أو المشكلة بالتفصيل..."></textarea>
-        <button type="button" class="btn-primary" onclick="app.submitFeedback()">إرسال الآن</button>
+        <div id="fb-turnstile-box"></div>
+        <button type="button" class="btn-primary" onclick="app.submitFeedbackModal()">إرسال الآن</button>
       </div>
     `);
+
+    const tsBox = document.getElementById("fb-turnstile-box");
+    if (window.turnstile && tsBox) {
+      try {
+        window.turnstile.render(tsBox, {
+          sitekey: "0x4AAAAAAG8lpsJKNxDt7980",
+          callback: window.onFeedbackTurnstileSuccess
+        });
+      } catch (e) {}
+    } else if (tsBox) {
+      tsBox.innerHTML = `
+        <label style="display:flex;align-items:center;gap:8px;padding:8px;border:1px solid var(--border-color);border-radius:10px;cursor:pointer;">
+          <input type="checkbox" onchange="state.feedbackVerified = this.checked" />
+          <span>أؤكد أنني لست برنامج روبوت</span>
+        </label>
+      `;
+    }
   },
 
-  submitFeedback() {
+  submitFeedbackModal() {
+    if (!state.feedbackVerified) return showToast("يرجى إتمام التحقق من أنك لست روبوت أولاً.", true);
     const title = document.getElementById("fb-title")?.value.trim();
     const body = document.getElementById("fb-body")?.value.trim();
     if (!title || !body) return showToast("يرجى كتابة العنوان والتفاصيل.", true);
 
     const sender = state.currentUser ? `${state.currentUser.nickname} (@${state.currentUser.username})` : "زائر";
-    const email = state.currentUser?.email || "غير مسجل";
-
     state.supportMsgs.unshift({
       id: "fb-" + Date.now(),
       name: sender,
-      email,
-      subject: "[اقتراح/ملاحظة] " + title,
+      email: state.currentUser?.email || "زائر",
+      subject: "[اقتراح/بلاغ] " + title,
       message: body,
       createdAt: Date.now()
     });
     saveAllState();
 
+    // فتح إرسال البريد الإلكتروني الفعلي للمؤسس بالإضافة لحفظه في الإدارة
+    const mailtoUrl = `mailto:${FEEDBACK_EMAIL}?subject=${encodeURIComponent("[مَدار] " + title)}&body=${encodeURIComponent(`المرسل: ${sender}\n\n${body}`)}`;
+    const link = document.createElement("a");
+    link.href = mailtoUrl;
+    link.click();
+
     this.closeModal();
-    showToast("تم إرسال رسالتك إلى الإدارة بنجاح!");
+    showToast("تم تسجيل رسالتك وتجهيز الإرسال للبريد.");
   },
 
   openReportModal(kind, title) {
     if (!this.requireAuth()) return;
+    this._selectedReportReason = "محتوى مخالف";
     this.openModal(`
-      <h3>إبلاغ عن محتوى</h3>
-      <p style="font-size:0.88rem;color:var(--text-muted);margin:6px 0 10px;">العمل المُبلّغ عنه: <strong>${title}</strong></p>
-      <div class="form-card">
-        <textarea id="report-reason-input" rows="3" placeholder="اذكر سبب الإبلاغ بوضوح..."></textarea>
-        <button type="button" class="btn-danger-sm" onclick="app.submitReportModal('${kind}','${title}')">إرسال البلاغ للإدارة</button>
+      <h3>إبلاغ عن: ${title}</h3>
+      <div class="form-card" style="margin-top:10px;">
+        <div id="report-reason-dropdown" class="custom-select-wrap" style="width:100%;"></div>
+        <textarea id="report-details" rows="3" placeholder="تفاصيل إضافية..."></textarea>
+        <button type="button" class="btn-danger-sm" onclick="app.submitReport('${kind}','${title}')">إرسال البلاغ للإدارة</button>
       </div>
     `);
+
+    this.renderCustomDropdown("report-reason-dropdown", [
+      { value: "محتوى مخالف", label: "محتوى مخالف لشروط المنصة" },
+      { value: "انتحال وسرقة", label: "انتحال ملكية فكرية أو سرقة خريطة" },
+      { value: "ألفاظ مسيئة", label: "ألفاظ مسيئة أو سب" }
+    ], this._selectedReportReason, val => { this._selectedReportReason = val; });
   },
 
-  submitReportModal(kind, title) {
-    const reason = document.getElementById("report-reason-input")?.value.trim();
-    if (!reason) return showToast("يرجى كتابة سبب الإبلاغ.", true);
+  submitReport(kind, title) {
     state.reports.unshift({
       id: "rep-" + Date.now(),
       reporter: state.currentUser.username,
       kind,
       title,
-      reason,
+      reason: this._selectedReportReason,
+      details: document.getElementById("report-details").value.trim(),
       createdAt: Date.now()
     });
     saveAllState();
     this.closeModal();
-    showToast("تم إرسال بلاغك إلى الإدارة.");
-  },
-
-  submitSupportForm(e) {
-    e.preventDefault();
-    if (document.getElementById("support-honeypot").value) return;
-    const now = Date.now();
-    if (now - state.lastSupportTime < 30000) return showToast("يرجى الانتظار 30 ثانية قبل إرسال رسالة أخرى.", true);
-
-    state.supportMsgs.unshift({
-      id: "sup-" + now,
-      name: document.getElementById("support-name").value.trim(),
-      email: document.getElementById("support-email").value.trim(),
-      subject: document.getElementById("support-subject").value.trim(),
-      message: document.getElementById("support-message").value.trim(),
-      createdAt: now
-    });
-    state.lastSupportTime = now;
-    saveAllState();
-    e.target.reset();
-    showToast("تم إرسال رسالتك إلى فريق الدعم بنجاح.");
+    showToast("تم رفع البلاغ للإدارة.");
   },
 
   renderAdminPanel() {
@@ -3138,37 +3692,32 @@ const app = {
       this.navigate("home");
       return;
     }
-
-    document.getElementById("admin-support-list").innerHTML = state.supportMsgs.map(s => `
+    const supList = document.getElementById("admin-support-list");
+    supList.innerHTML = state.supportMsgs.map(s => `
       <div class="comment-item">
-        <div style="display:flex;justify-content:space-between;font-size:0.8rem;color:var(--accent);">
-          <strong>${s.name} (${s.email})</strong>
-          <span>${formatDate(s.createdAt)}</span>
-        </div>
-        <div><strong>${s.subject}</strong></div>
+        <strong>${s.name} (${s.email}) - ${s.subject}</strong>
         <p>${s.message}</p>
       </div>
-    `).join("") || `<p style="font-size:0.86rem;color:var(--text-muted);">لا توجد اقتراحات أو رسائل دعم واردة بعد.</p>`;
+    `).join("") || "<p>لا توجد رسائل دعم حالياً.</p>";
 
-    document.getElementById("admin-reports-list").innerHTML = state.reports.map(r => `
+    const repList = document.getElementById("admin-reports-list");
+    repList.innerHTML = state.reports.map(r => `
       <div class="comment-item">
-        <strong>بلاغ ضد (${r.kind}): ${r.title}</strong> - من @${r.reporter}
-        <p>${r.reason}</p>
+        <strong>بلاغ على: ${r.title} (${r.reason})</strong>
+        <p>المُبلّغ: @${r.reporter} — ${r.details}</p>
       </div>
-    `).join("") || `<p style="font-size:0.86rem;color:var(--text-muted);">لا توجد بلاغات واردة حالياً.</p>`;
+    `).join("") || "<p>لا توجد بلاغات واردة حالياً.</p>";
   },
 
   sendAdminBroadcast() {
-    if (!state.currentUser || state.currentUser.email !== ADMIN_EMAIL) return;
-    const to = state.adminTargetVal || "all";
     const title = document.getElementById("admin-broadcast-title").value.trim();
     const body = document.getElementById("admin-broadcast-body").value.trim();
-    if (!title || !body) return showToast("أكمل عنوان ونص الرسالة الإدارية.", true);
+    if (!title || !body) return showToast("أكمل عنوان ونص الرسالة.", true);
 
     state.notifications.unshift({
       id: "adm-" + Date.now(),
-      to,
-      from: "إدارة مَدار",
+      to: state.adminTargetVal,
+      from: "مؤسس مَدار",
       title,
       body,
       readBy: [],
@@ -3177,76 +3726,100 @@ const app = {
     saveAllState();
     document.getElementById("admin-broadcast-title").value = "";
     document.getElementById("admin-broadcast-body").value = "";
-    this.updateUserUI();
-    showToast("تم إرسال الرسالة الإدارية بنجاح.");
+    showToast("تم إرسال الإشعار.");
+  },
+
+  submitSupportForm(e) {
+    e.preventDefault();
+    if (document.getElementById("support-honeypot").value) return;
+    if (!state.humanVerified) return showToast("يرجى إتمام التحقق الأمني أولاً.", true);
+    if (Date.now() - state.lastSupportTime < 60000) return showToast("يرجى الانتظار دقيقة قبل الإرسال مجدداً.", true);
+
+    const name = document.getElementById("support-name").value.trim();
+    const email = document.getElementById("support-email").value.trim();
+    const subject = document.getElementById("support-subject").value.trim();
+    const message = document.getElementById("support-message").value.trim();
+
+    state.lastSupportTime = Date.now();
+    state.supportMsgs.unshift({ id: "sup-" + Date.now(), name, email, subject, message, createdAt: Date.now() });
+    saveAllState();
+    e.target.reset();
+    showToast("تم إرسال رسالتك إلى فريق الدعم.");
   },
 
   checkSmartResume() {
     const saved = safeReadJSON("madar_resume_state", null);
     if (!saved) return;
     this._resumeData = saved;
-
     const banner = document.getElementById("resume-banner");
-    const textEl = document.getElementById("resume-text");
+    const txt = document.getElementById("resume-text");
     const bar = document.getElementById("resume-timer-bar");
-    if (!banner || !textEl || !bar) return;
 
-    textEl.textContent = saved.type === "read"
-      ? `كنت تقرأ «${saved.bookTitle}» (الصفحة ${saved.pageIndex + 1})`
-      : `لديك مسودة محفوظة: ${saved.title}`;
+    if (saved.type === "read") {
+      txt.textContent = `كنت تقرأ «${saved.bookTitle}» (الصفحة ${saved.pageIndex + 1})`;
+    } else if (saved.type === "draft_book") {
+      txt.textContent = `لديك مسودة كتاب غير منشورة: «${saved.title}»`;
+    } else {
+      return;
+    }
 
     banner.classList.remove("hidden");
-    let sec = 30;
+    let left = 10;
     const t = setInterval(() => {
-      sec--;
-      bar.style.width = `${(sec / 30) * 100}%`;
-      if (sec <= 0) {
+      left--;
+      bar.style.width = `${left * 10}%`;
+      if (left <= 0) {
         clearInterval(t);
-        this.dismissResume();
+        banner.classList.add("hidden");
       }
     }, 1000);
   },
 
   executeResume() {
-    const d = this._resumeData;
-    this.dismissResume();
-    if (!d) return;
-    if (d.type === "read") this.openReader(d.bookId, d.pageIndex);
-    else if (d.type === "draft_book") this.openCreateBookModal();
-    else if (d.type === "draft_article") this.openCreateArticleModal();
+    const saved = this._resumeData;
+    document.getElementById("resume-banner").classList.add("hidden");
+    if (!saved) return;
+    if (saved.type === "read") this.openReader(saved.bookId, saved.pageIndex);
+    else if (saved.type === "draft_book" && this._bookDraft) {
+      this.navigate("book-editor");
+      this.renderBookEditorPage();
+    }
   },
 
   dismissResume() {
-    document.getElementById("resume-banner")?.classList.add("hidden");
+    document.getElementById("resume-banner").classList.add("hidden");
   },
 
-  openWhatsNewModal(forceShow) {
-    if (!forceShow && localStorage.getItem("madar_hide_whatsnew_v5")) return;
+  openWhatsNewModal(manual = false) {
     this.openModal(`
-      <h2>ما أَضَفْنا في تحديث مَدار</h2>
-      <ul style="margin:12px 18px;line-height:1.9;">
-        <li>تحسين كامل لاستجابة اللمس والأزرار في متصفح Safari على الآيفون.</li>
-        <li>ضغط تلقائي للصور وتحصين التخزين المحلي لمنع توقف الحفظ.</li>
-        <li>نوافذ داخلية أنيقة بدلاً من نوافذ المتصفح المنبثقة المحظورة.</li>
-        <li>دعم كامل للخرائط التفاعلية، القارئ، الموسوعة، ولائحة المتصدرين.</li>
+      <h2 style="font-family:'Amiri',serif;color:var(--accent);">ما أَضَفْنا في التحديث الجديد؟</h2>
+      <ul style="margin:12px 0;padding-inline-start:18px;line-height:1.9;">
+        <li><strong>تثبيت المعالم بالضغط المباشر:</strong> اختر الحدث أو المدينة ثم اضغط على مكانها في الخريطة لتثبيتها وتحريكها بحرية.</li>
+        <li><strong>أيقونات فيكتور خاصة وحقول ذكية:</strong> رموز واضحة للمعارك والتتويج والزواج السياسي، مع حقول مخصصة لكل حدث.</li>
+        <li><strong>محرر صفحات مباشر وفهرس فصول:</strong> اكتب ونسّق فصولك بضغطة زر مع إمكانية إضافة وحذف الصفحات وتحديد موقع كل صفحة على الخريطة.</li>
+        <li><strong>التقويم الهجري والميلادي وتواريخ النشر:</strong> عرض وقت النشر الكامل على جميع البطاقات والتبديل الفوري بين التقويمين.</li>
       </ul>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:14px;">
-        <label style="font-size:0.86rem;cursor:pointer;"><input type="checkbox" id="dont-show-whatsnew" /> عدم العرض مرة أخرى</label>
-        <button type="button" class="btn-primary-sm" onclick="app.closeWhatsNew()">فهمت</button>
-      </div>
+      ${!manual ? `
+        <label style="display:flex;align-items:center;gap:8px;margin:10px 0;">
+          <input type="checkbox" id="dont-show-whatsnew" />
+          <span>لا تُظهر هذه النافذة مجدداً</span>
+        </label>
+      ` : ""}
+      <button type="button" class="btn-primary" onclick="app.closeWhatsNewModal()">ابدأ الاستكشاف</button>
     `);
   },
 
-  closeWhatsNew() {
-    if (document.getElementById("dont-show-whatsnew")?.checked) {
-      try { localStorage.setItem("madar_hide_whatsnew_v5", "1"); } catch (e) {}
+  closeWhatsNewModal() {
+    const chk = document.getElementById("dont-show-whatsnew");
+    if (chk && chk.checked) {
+      try { localStorage.setItem("madar_hide_whatsnew_v6", "1"); } catch (e) {}
     }
     this.closeModal();
   },
 
   renderGuidesAndFAQ() {
     document.getElementById("icons-guide-grid").innerHTML = ICONS_GUIDE.map(ic => `
-      <div class="work-card"><div class="card-body"><h3>${ic.name}</h3><p>${ic.desc}</p></div></div>
+      <div class="work-card"><div class="card-body"><h4>${ic.name}</h4><p>${ic.desc}</p></div></div>
     `).join("");
 
     document.getElementById("faq-list").innerHTML = FAQ_DATA.map(([q, a]) => `
@@ -3254,19 +3827,19 @@ const app = {
     `).join("");
   },
 
-  openModal(htmlContent) {
-    const box = document.getElementById("app-modal-box");
-    const backdrop = document.getElementById("app-modal");
-    if (!box || !backdrop) return;
-    box.innerHTML = htmlContent;
-    backdrop.classList.remove("hidden");
+  openModal(html) {
+    document.getElementById("app-modal-box").innerHTML = html;
+    document.getElementById("app-modal").classList.remove("hidden");
   },
 
   closeModal() {
-    const backdrop = document.getElementById("app-modal");
-    if (backdrop) backdrop.classList.add("hidden");
+    document.getElementById("app-modal").classList.add("hidden");
   }
 };
 
-window.app = app;
-document.addEventListener("DOMContentLoaded", () => app.init());
+document.addEventListener("DOMContentLoaded", () => {
+  app.init();
+});
+if (document.readyState === "complete" || document.readyState === "interactive") {
+  app.init();
+}
