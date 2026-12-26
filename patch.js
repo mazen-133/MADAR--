@@ -4,7 +4,7 @@
 
   // ضع إعدادات مشروع Firebase هنا عند جاهزيتها (اتركها فارغة لاستخدام الحفظ الاحتياطي الآمن)
   const FIREBASE_CONFIG = {
-    apiKey: "",
+    apiKey:0x4AAAAAAG8lpsJKNxDt7980 "",
     authDomain: "",
     projectId: "",
     storageBucket: "",
