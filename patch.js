@@ -1,62 +1,64 @@
 (function () {
-  if (window.__MADAR_PATCH_LOADED_V2__) return;
-  window.__MADAR_PATCH_LOADED_V2__ = true;
+  if (window.__MADAR_PATCH_FINAL__) return;
+  window.__MADAR_PATCH_FINAL__ = true;
 
-  // ضع إعدادات مشروع Firebase هنا عند جاهزيتها (اتركها فارغة لاستخدام الحفظ الاحتياطي الآمن)
+  // ضع بيانات مشروع Firebase هنا لتفعيل الإرسال المباشر (اتركها فارغة للحفظ المحلي الآمن)
   const FIREBASE_CONFIG = {
-    apiKey:0x4AAAAAAG8lpsJKNxDt7980 "",
-    authDomain: "",
+    apiKey: "",
     projectId: "",
-    storageBucket: "",
-    messagingSenderId: "",
-    appId: "",
     databaseURL: ""
   };
 
-  // 1. تنسيقات إضافية للطبقات وزر الإبلاغ
+  // 1. حقن الأنماط المتوافقة مع متغيرات الثيم الثلاثة في style.css
   if (!document.getElementById("madar-patch-style")) {
-    const st = document.createElement("style");
-    st.id = "madar-patch-style";
-    st.textContent = `
-      .madar-patch-panel{margin:10px 0 14px;padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-color)}
-      .truth-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
-      .truth-tab{padding:6px 12px;border-radius:999px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-muted);font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
-      .truth-tab.active{background:var(--accent);color:var(--bg-main);border-color:var(--accent)}
-      .fault-box{background:var(--bg-main);border:1px solid var(--border-color);border-inline-start:3px solid var(--accent);border-radius:10px;padding:10px 12px;font-size:.92rem;line-height:1.75}
-      .madar-report-btn{padding:6px 12px;border-radius:9px;border:1px solid rgba(185,28,28,.45);background:rgba(185,28,28,.08);color:#b91c1c;font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
-      .madar-report-box{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-      .madar-report-box select,.madar-report-box textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-family:inherit}
+    const style = document.createElement("style");
+    style.id = "madar-patch-style";
+    style.textContent = `
+      .madar-layer-box{margin:10px 0 14px;padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-color)}
+      .madar-layer-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+      .madar-layer-tab{padding:5px 12px;border-radius:999px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-muted);font-family:inherit;font-size:.82rem;font-weight:700;cursor:pointer}
+      .madar-layer-tab.active{background:var(--accent);color:var(--bg-main);border-color:var(--accent)}
+      .madar-layer-text{padding:10px 12px;border-radius:10px;background:var(--bg-main);border:1px solid var(--border-color);border-inline-start:3px solid var(--accent);font-size:.94rem;line-height:1.8}
+      .madar-alert{margin-bottom:8px;padding:9px 12px;border-radius:10px;background:rgba(185,28,28,.09);border:1px solid rgba(185,28,28,.45);color:var(--text-main);font-size:.85rem;font-weight:700}
+      .madar-report-row{display:flex;justify-content:flex-end;margin-top:10px}
+      .madar-report-form{display:flex;flex-direction:column;gap:8px;margin-top:10px;padding:12px;border-radius:12px;background:var(--bg-card);border:1px solid var(--border-color)}
+      .madar-report-form select,.madar-report-form textarea{width:100%;padding:9px 11px;border-radius:10px;border:1px solid var(--border-color);background:var(--bg-main);color:var(--text-main);font-family:inherit;font-size:15px}
     `;
-    document.head.appendChild(st);
+    document.head.appendChild(style);
   }
 
-  // 2. إرسال البلاغ إلى Firebase (REST Firestore/RTDB إن وُجدت الإعدادات) + حفظ محلي مضمون
-  async function sendReportToFirebase(payload) {
-    try {
-      const existing = JSON.parse(localStorage.getItem("madar_reports") || "[]");
-      existing.unshift(payload);
-      localStorage.setItem("madar_reports", JSON.stringify(existing));
-    } catch (_) {}
+  // 2. إرسال البلاغ إلى Firebase + حفظه في state.reports و localStorage
+  async function dispatchReport(report) {
+    if (window.state) {
+      state.reports = Array.isArray(state.reports) ? state.reports : [];
+      state.reports.unshift(report);
+      if (typeof saveAllState === "function") saveAllState();
+    } else {
+      try {
+        const arr = JSON.parse(localStorage.getItem("madar_reports") || "[]");
+        arr.unshift(report);
+        localStorage.setItem("madar_reports", JSON.stringify(arr));
+      } catch (_) {}
+    }
 
     if (FIREBASE_CONFIG.projectId && FIREBASE_CONFIG.apiKey) {
       const url = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_CONFIG.projectId)}/databases/(default)/documents/reports?key=${encodeURIComponent(FIREBASE_CONFIG.apiKey)}`;
-      const body = {
-        fields: {
-          targetType: { stringValue: String(payload.targetType || "") },
-          targetId: { stringValue: String(payload.targetId || "") },
-          targetTitle: { stringValue: String(payload.targetTitle || "") },
-          reason: { stringValue: String(payload.reason || "") },
-          details: { stringValue: String(payload.details || "") },
-          reporter: { stringValue: String(payload.reporter || "guest") },
-          createdAt: { integerValue: String(payload.createdAt || Date.now()) }
-        }
-      };
       const res = await fetch(url, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(body)
+        body: JSON.stringify({
+          fields: {
+            kind: { stringValue: String(report.kind || "") },
+            targetId: { stringValue: String(report.targetId || "") },
+            title: { stringValue: String(report.title || "") },
+            reason: { stringValue: String(report.reason || "") },
+            details: { stringValue: String(report.details || "") },
+            reporter: { stringValue: String(report.reporter || "guest") },
+            createdAt: { integerValue: String(report.createdAt || Date.now()) }
+          }
+        })
       });
-      if (!res.ok) throw new Error("Firestore request failed");
+      if (!res.ok) throw new Error("Firestore failed");
       return "firebase";
     }
 
@@ -65,150 +67,145 @@
       const res = await fetch(`${base}/reports.json`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(report)
       });
-      if (!res.ok) throw new Error("RTDB request failed");
+      if (!res.ok) throw new Error("RTDB failed");
       return "firebase";
     }
 
     return "local";
   }
 
-  function findModalContainer() {
-    return (
-      document.getElementById("app-modal-box") ||
-      document.querySelector(".modal-box .modal-body, .modal-content, .modal-box")
-    );
+  // 3. فحص التناقض والاحتكاك داخل نفس الخريطة
+  function getContinuityAlerts(map, item, kind) {
+    const alerts = [];
+    if (!map || !item) return alerts;
+
+    if (kind === "events") {
+      const deadNames = new Set(
+        (map.characters || [])
+          .filter(c => c.status === "متوفى")
+          .map(c => (c.name || "").trim())
+          .filter(Boolean)
+      );
+      [item.crownedPerson, item.partnerA, item.partnerB, item.winner]
+        .map(v => (v || "").trim())
+        .filter(Boolean)
+        .forEach(name => {
+          if (deadNames.has(name)) {
+            alerts.push(`تنبيه تسلسل: «${name}» مسجّل كمتوفى في سجل العالم.`);
+          }
+        });
+    }
+
+    if (kind === "characters" && item.status === "متوفى" && !item.hiddenSecret && !item.regretDecision) {
+      alerts.push("ملاحظة بناء: شخصية متوفاة بدون سر خفي أو قرار ندم مسجّل.");
+    }
+
+    return alerts;
   }
 
-  function injectReportButton(targetType, targetId, targetTitle) {
-    const box = findModalContainer();
-    if (!box || box.querySelector(".madar-report-trigger-wrap")) return;
-
-    const wrap = document.createElement("div");
-    wrap.className = "madar-report-trigger-wrap";
-    wrap.style.cssText = "display:flex;justify-content:flex-end;margin-top:10px;";
-
-    const btn = document.createElement("button");
-    btn.type = "button";
-    btn.className = "madar-report-btn";
-    btn.textContent = "إبلاغ";
-    btn.onclick = function () {
-      if (wrap.querySelector(".madar-report-box")) return;
-      const form = document.createElement("div");
-      form.className = "madar-report-box";
-      form.innerHTML = `
-        <select data-report-reason>
-          <option value="محتوى مخالف">محتوى مخالف</option>
-          <option value="انتحال أو نسخ">انتحال أو نسخ</option>
-          <option value="حرق متعمد غير موسوم">حرق متعمد غير موسوم</option>
-          <option value="خطأ في السجل">خطأ في السجل</option>
-        </select>
-        <textarea rows="2" placeholder="اكتب تفاصيل البلاغ (اختياري)..." data-report-details></textarea>
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button type="button" class="truth-tab" data-cancel>إلغاء</button>
-          <button type="button" class="truth-tab active" data-send>إرسال البلاغ</button>
-        </div>
-      `;
-      form.querySelector("[data-cancel]").onclick = () => form.remove();
-      form.querySelector("[data-send]").onclick = async () => {
-        const reason = form.querySelector("[data-report-reason]").value;
-        const details = form.querySelector("[data-report-details]").value.trim();
-        const user = window.state?.currentUser;
-        const payload = {
-          id: "rep-" + Date.now(),
-          targetType,
-          targetId,
-          targetTitle,
-          reason,
-          details,
-          reporter: user?.username || user?.email || "guest",
-          createdAt: Date.now()
-        };
-        try {
-          const mode = await sendReportToFirebase(payload);
-          form.innerHTML = `<div class="fault-box">${mode === "firebase" ? "تم إرسال البلاغ إلى Firebase." : "تم حفظ البلاغ محلياً (أضف بيانات Firebase في patch.js لتفعيله)."}</div>`;
-        } catch (_) {
-          form.innerHTML = `<div class="fault-box">تعذر الوصول إلى Firebase حالياً، وتم حفظ البلاغ محلياً.</div>`;
-        }
-      };
-      wrap.appendChild(form);
-    };
-
-    wrap.appendChild(btn);
-    box.appendChild(wrap);
-  }
-
-  function renderTruthPanel(mapId, kind, itemId, activeLayer) {
-    const box = findModalContainer();
-    if (!box) return;
+  // 4. حقن لوحة الطبقات + زر الإبلاغ داخل #app-modal-box
+  function enhanceEncycModal(mapId, kind, itemId, activeLayer) {
+    const box = document.getElementById("app-modal-box");
     const map = (window.state?.maps || []).find(m => m.id === mapId);
     const item = map?.[kind]?.find(x => x.id === itemId);
-    if (!item) return;
+    if (!box || !map || !item) return;
 
+    const alerts = getContinuityAlerts(map, item, kind);
     const layers = item.truthLayers || {
       official: item.desc || item.role || "",
-      rumor: item.rumorText || "",
-      actual: item.actualTruth || item.hiddenSecret || item.desc || ""
+      rumor: item.rumorText || "لا توجد شائعات متداولة لهذا السجل.",
+      actual: item.actualTruth || item.hiddenSecret || item.desc || "لم يُكشف الواقع الخفي بعد."
     };
-    const text = layers[activeLayer] || layers.official || "لا يوجد نص مسجل في هذه الطبقة.";
+    const currentText = layers[activeLayer] || layers.official || "—";
 
-    let panel = box.querySelector(".madar-patch-panel");
-    if (!panel) {
-      panel = document.createElement("div");
-      panel.className = "madar-patch-panel";
-      box.prepend(panel);
-    }
-
+    const panel = document.createElement("div");
+    panel.className = "madar-layer-box";
     panel.innerHTML = `
-      <div class="truth-tabs">
-        <button type="button" class="truth-tab ${activeLayer === "official" ? "active" : ""}" data-layer="official">رسمي</button>
-        <button type="button" class="truth-tab ${activeLayer === "rumor" ? "active" : ""}" data-layer="rumor">إشاعة</button>
-        <button type="button" class="truth-tab ${activeLayer === "actual" ? "active" : ""}" data-layer="actual">واقع</button>
+      ${alerts.map(a => `<div class="madar-alert">${a}</div>`).join("")}
+      <div class="madar-layer-tabs">
+        <button type="button" class="madar-layer-tab ${activeLayer === "official" ? "active" : ""}" data-l="official">رسمي</button>
+        <button type="button" class="madar-layer-tab ${activeLayer === "rumor" ? "active" : ""}" data-l="rumor">إشاعة</button>
+        <button type="button" class="madar-layer-tab ${activeLayer === "actual" ? "active" : ""}" data-l="actual">واقع</button>
       </div>
-      <div class="fault-box">${text}</div>
+      <div class="madar-layer-text">${currentText}</div>
     `;
 
-    panel.querySelectorAll("[data-layer]").forEach(btn => {
-      btn.onclick = () => renderTruthPanel(mapId, kind, itemId, btn.dataset.layer);
+    panel.querySelectorAll("[data-l]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        if (typeof app.openEncycDetails === "function") {
+          app.openEncycDetails(mapId, kind, itemId, btn.dataset.l);
+        }
+      });
     });
 
-    injectReportButton(kind, itemId, item.name || item.title || itemId);
+    box.prepend(panel);
+
+    if (!box.querySelector(".madar-report-row")) {
+      const row = document.createElement("div");
+      row.className = "madar-report-row";
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "action-chip";
+      btn.textContent = "إبلاغ";
+      btn.addEventListener("click", () => {
+        if (row.querySelector(".madar-report-form")) return;
+        const form = document.createElement("div");
+        form.className = "madar-report-form";
+        form.innerHTML = `
+          <select data-reason>
+            <option value="محتوى مخالف">محتوى مخالف لشروط المنصة</option>
+            <option value="انتحال وسرقة">انتحال ملكية فكرية أو سرقة خريطة</option>
+            <option value="حرق غير موسوم">حرق أحداث غير موسوم</option>
+            <option value="خطأ في السجل">خطأ في السجل أو التسلسل</option>
+          </select>
+          <textarea rows="2" placeholder="تفاصيل إضافية (اختياري)..." data-details></textarea>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button type="button" class="btn-sm" data-cancel>إلغاء</button>
+            <button type="button" class="btn-danger-sm" data-submit>إرسال البلاغ</button>
+          </div>
+        `;
+        form.querySelector("[data-cancel]").onclick = () => form.remove();
+        form.querySelector("[data-submit]").onclick = async () => {
+          const payload = {
+            id: "rep-" + Date.now(),
+            kind,
+            targetId: itemId,
+            title: item.name || item.title || itemId,
+            reason: form.querySelector("[data-reason]").value,
+            details: form.querySelector("[data-details]").value.trim(),
+            reporter: window.state?.currentUser?.username || "guest",
+            createdAt: Date.now()
+          };
+          try {
+            const mode = await dispatchReport(payload);
+            form.innerHTML = `<div class="madar-layer-text">${mode === "firebase" ? "تم إرسال البلاغ إلى Firebase." : "تم حفظ البلاغ محلياً في السجل."}</div>`;
+            if (typeof showToast === "function") showToast("تم تسجيل البلاغ.");
+          } catch (_) {
+            form.innerHTML = `<div class="madar-layer-text">تعذر إرسال البلاغ لـ Firebase حالياً، وتم حفظه محلياً.</div>`;
+          }
+        };
+        row.appendChild(form);
+      });
+      row.appendChild(btn);
+      box.appendChild(row);
+    }
   }
 
-  function hookApp() {
-    if (!window.app) return;
+  // 5. ربط آمن بدالة app.openEncycDetails الأصلية
+  function installHooks() {
+    if (!window.app || typeof app.openEncycDetails !== "function" || app.__madarEncycHooked) return;
+    const orig = app.openEncycDetails.bind(app);
+    app.__madarEncycHooked = true;
 
-    if (typeof app.openEncycDetails === "function" && !app.__patchEncycV2) {
-      const orig = app.openEncycDetails.bind(app);
-      app.__patchEncycV2 = true;
-      app.openEncycDetails = function (mapId, kind, itemId, layer = "official") {
-        const res = orig(mapId, kind, itemId, layer);
-        setTimeout(() => renderTruthPanel(mapId, kind, itemId, layer), 40);
-        return res;
-      };
-    }
-
-    if (typeof app.openWorkDetails === "function" && !app.__patchWorkV2) {
-      const origWork = app.openWorkDetails.bind(app);
-      app.__patchWorkV2 = true;
-      app.openWorkDetails = function (kind, id) {
-        const res = origWork(kind, id);
-        const item = (window.state?.[kind] || []).find(x => x.id === id);
-        setTimeout(() => injectReportButton(kind, id, item?.title || id), 40);
-        return res;
-      };
-    }
-
-    window.madarReport = {
-      open: injectReportButton,
-      send: sendReportToFirebase
+    app.openEncycDetails = function (mapId, kind, itemId, layer = "official") {
+      const res = orig(mapId, kind, itemId);
+      enhanceEncycModal(mapId, kind, itemId, layer);
+      return res;
     };
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", () => setTimeout(hookApp, 80));
-  } else {
-    setTimeout(hookApp, 80);
-  }
+  installHooks();
+  document.addEventListener("DOMContentLoaded", installHooks);
 })();
